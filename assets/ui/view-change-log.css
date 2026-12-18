@@ -1,0 +1,33 @@
+/* ALTOS view: Tools > Change log. Only what the shared components do not cover. */
+/* Filters on one row: three selects share the room, the two dates keep the width of a date, then the button */
+.altos-ui .altos-cl-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, minmax(136px, 150px)) auto; align-items: end; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--altos-divider); }
+.altos-ui .altos-cl-filter { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.altos-ui .altos-cl-filter :is(select, input).altos-field { --altos-min-w: 0; width: 100%; max-width: none; }
+@container altos-main (max-width: 920px) {
+  .altos-ui .altos-cl-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.altos-ui .altos-cl-count { padding-top: 16px; }
+.altos-ui .altos-cl-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.altos-ui .altos-cl-row { margin: 0; padding: 12px 22px; border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-cl-main { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(120px, 180px) minmax(212px, max-content); gap: 4px 16px; align-items: center; }
+.altos-ui .altos-cl-what { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; overflow-wrap: anywhere; }
+/* Diff and Undo side by side, never stacked */
+.altos-ui .altos-cl-actions { justify-content: flex-end; flex-wrap: nowrap; white-space: nowrap; }
+.altos-ui .altos-cl-diff { margin-top: 10px; padding: 12px; border-radius: var(--altos-radius-small); background: var(--altos-sub); overflow-x: auto; }
+.altos-ui .altos-cl-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.altos-ui .altos-cl-table th,
+.altos-ui .altos-cl-table td { padding: 6px 8px; text-align: start; vertical-align: top; border-top: 1px solid var(--altos-divider); overflow-wrap: anywhere; }
+.altos-ui .altos-cl-table thead th { border-top: 0; color: var(--altos-muted); font-weight: 500; }
+.altos-ui .altos-cl-table tbody th { font-weight: 500; }
+.altos-ui .altos-cl-table code { font-family: var(--altos-font-mono); font-size: 12px; background: none; padding: 0; }
+.altos-ui .altos-cl-table tr[data-kind="removed"] td:last-child,
+.altos-ui .altos-cl-table tr[data-kind="added"] td:nth-child(2) { color: var(--altos-muted); }
+.altos-ui .altos-cl-pager { padding-top: 16px; border-top: 1px solid var(--altos-divider); }
+@media (max-width: 782px) {
+  .altos-ui .altos-cl-main { grid-template-columns: minmax(0, 1fr) auto; }
+  .altos-ui .altos-cl-when,
+  .altos-ui .altos-cl-what,
+  .altos-ui .altos-cl-by { grid-column: 1; }
+  .altos-ui .altos-cl-actions { grid-column: 2; grid-row: 1 / span 3; }
+  .altos-ui .altos-cl-filters { grid-template-columns: minmax(0, 1fr); }
+}

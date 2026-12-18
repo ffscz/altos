@@ -1,0 +1,109 @@
+/* ALTOS view: Update Optimizer. Values 1:1 from screens/09-update-optimizer (light and dark through the tokens). */
+.altos-ui .altos-uo-head { max-width: 760px; }
+
+.altos-ui .altos-uo-card { box-shadow: none; overflow: hidden; }
+.altos-ui .altos-uo-card > :where(*) { padding: 0; }
+.altos-ui .altos-uo-card .altos-title,
+.altos-ui .altos-uo-strategy > .altos-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+
+/* U2 main card */
+.altos-ui .altos-uo-main__row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 18px 22px; }
+.altos-ui .altos-uo-main__text { flex: 1 1 360px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.altos-ui .altos-uo-main__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.altos-ui .altos-uo-main .altos-title { font-size: 16px; }
+.altos-ui .altos-uo-state { font-size: 13px; font-weight: 500; color: var(--altos-amber-ink); }
+.altos-ui .altos-uo-state[data-on="1"] { color: var(--altos-green-ink); }
+.altos-ui .altos-uo-main__desc { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-switch.altos-uo-switch-lg { width: 48px; height: 28px; }
+.altos-ui .altos-switch.altos-uo-switch-lg::before { width: 22px; height: 22px; }
+.altos-ui .altos-switch.altos-uo-switch-lg:checked::before { translate: 20px; }
+.altos-ui .altos-uo-metrics { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-uo-metrics > div { padding: 14px 22px; border-right: 1px solid var(--altos-divider); }
+.altos-ui .altos-uo-metrics > div:last-child { border-right: 0; }
+.altos-ui .altos-uo-metrics dt { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-uo-metrics dd { margin: 2px 0 0; font-size: 22px; font-weight: 600; line-height: 1.45; }
+.altos-ui .altos-uo-metrics dd > span { margin-left: 5px; font-size: 13px; font-weight: 400; color: var(--altos-muted); }
+.altos-ui .altos-uo-metrics__good { color: var(--altos-green-ink); }
+
+/* U3 and U4 strategy cards */
+.altos-ui .altos-uo-strategy { display: flex; flex-direction: column; gap: 12px; }
+.altos-ui .altos-uo-strats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
+.altos-ui .altos-uo-strat { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; border: 1px solid var(--altos-border); border-radius: 14px; background: var(--altos-surface); color: var(--altos-ink); cursor: pointer; }
+.altos-ui .altos-uo-strat.is-selected { padding: 17px 19px; border: 2px solid var(--altos-navy); }
+.altos-ui .altos-uo-strat:focus-within { outline: 2px solid var(--altos-ring); outline-offset: 2px; }
+.altos-ui .altos-uo-strat__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.altos-ui .altos-uo-strat__label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.altos-ui .altos-uo-strat__radio { position: absolute; width: 1px !important; height: 1px !important; margin: 0; opacity: 0; pointer-events: none; }
+.altos-ui .altos-uo-strat__dot { flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--altos-line-strong); background: var(--altos-surface); }
+.altos-ui .altos-uo-strat__radio:checked + .altos-uo-strat__dot { border: 5px solid var(--altos-navy); }
+.altos-ui .altos-uo-strat__name { font-size: 15px; font-weight: 600; line-height: normal; }
+.altos-ui .altos-uo-strat__rec { padding: 2px 8px; border-radius: 999px; background: var(--altos-green-tint); color: var(--altos-green-ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.altos-ui .altos-uo-strat__text { font-size: 13px; line-height: normal; color: var(--altos-ink3); }
+.altos-ui .altos-uo-strat__foot { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--altos-divider); font-size: 12px; line-height: normal; color: var(--altos-muted); }
+.altos-ui .altos-uo-strat__foot strong { font-weight: 600; color: var(--altos-ink); }
+.altos-ui .altos-uo-strat:not(.is-selected) [data-uo-edit] { display: none; }
+.altos-ui .altos-uo-strat.is-selected [data-uo-static]:has(+ [data-uo-edit]) { display: none; }
+/* Inline select: own chevron 12 px at 7 px from the edge, 6 px clear of the text (the WordPress arrow sat on it) */
+.altos-ui .altos-uo-inline { -webkit-appearance: none; appearance: none; height: 24px; min-height: 0; margin: -3px 0; padding: 0 25px 0 7px; border: 1px solid var(--altos-input); border-radius: 6px; font: inherit; font-size: 12px; color: var(--altos-ink); box-shadow: none; vertical-align: baseline; cursor: pointer;
+  background: var(--altos-surface) no-repeat right 7px center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+.altos-ui .altos-uo-inline:focus { border-color: var(--altos-ink); box-shadow: 0 0 0 3px var(--altos-ring); outline: none; }
+.altos-ui .altos-uo-amber { font-size: 13px; color: var(--altos-amber-ink); }
+.altos-ui .altos-uo-strat__foot .altos-uo-amber { font-size: 12px; }
+
+/* U5 update data */
+.altos-ui .altos-uo-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+.altos-ui .altos-uo-row > .altos-card { flex: 1 1 360px; min-width: 0; }
+.altos-ui .altos-uo-fresh { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; }
+.altos-ui .altos-uo-fresh__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.altos-ui .altos-uo-age { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--altos-green-ink); }
+.altos-ui .altos-uo-age__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--altos-green); }
+.altos-ui .altos-uo-age[data-tone="warn"] { color: var(--altos-amber-ink); }
+.altos-ui .altos-uo-age[data-tone="warn"] .altos-uo-age__dot { background: var(--altos-amber); }
+.altos-ui .altos-uo-age[data-tone="never"] { color: var(--altos-muted); }
+.altos-ui .altos-uo-age[data-tone="never"] .altos-uo-age__dot { background: var(--altos-track-off); }
+.altos-ui .altos-uo-bar { display: flex; flex-direction: column; gap: 6px; }
+.altos-ui .altos-uo-bar__track { display: flex; gap: 2px; height: 10px; }
+.altos-ui .altos-uo-bar__track > div { flex-basis: 0; flex-shrink: 1; min-width: 0; }
+.altos-ui .altos-uo-bar__track > div:first-child { border-radius: 3px 0 0 3px; }
+.altos-ui .altos-uo-bar__track > div:last-child { border-radius: 0 3px 3px 0; }
+.altos-ui .altos-uo-bar__age { background: var(--altos-green); }
+.altos-ui .altos-uo-bar__track[data-tone="warn"] .altos-uo-bar__age { background: var(--altos-amber); }
+.altos-ui .altos-uo-bar__fresh { background: var(--altos-green-tint2); }
+.altos-ui .altos-uo-bar__stale { background: var(--altos-amber-tint); }
+.altos-ui .altos-uo-bar__labels { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--altos-muted2); }
+.altos-ui .altos-uo-kv { display: flex; flex-direction: column; margin: 0; }
+.altos-ui .altos-uo-kv > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-uo-kv > div[hidden] { display: none; }
+.altos-ui .altos-uo-kv dt { color: var(--altos-ink3); }
+.altos-ui .altos-uo-kv dd { margin: 0; font-weight: 500; text-align: end; }
+.altos-ui .altos-uo-btn { align-self: flex-start; height: 36px; padding: 0 14px; border: 1px solid var(--altos-input); border-radius: 9px; background: var(--altos-surface); font: inherit; font-size: 13px; font-weight: 500; color: var(--altos-ink); cursor: pointer; }
+.altos-ui .altos-uo-btn:disabled { opacity: .6; cursor: progress; }
+.altos-ui .altos-uo-opt { display: flex; align-items: center; gap: 14px; padding-top: 14px; border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-uo-opt__text { flex: 1; display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
+.altos-ui .altos-uo-opt__name { font-weight: 500; }
+.altos-ui .altos-uo-opt__desc { font-size: 12px; color: var(--altos-muted); }
+
+/* U6 third-party update checks */
+.altos-ui .altos-uo-hosts { display: flex; flex-direction: column; }
+.altos-ui .altos-uo-hosts__head { display: flex; flex-direction: column; gap: 4px; padding: 20px 22px 12px; }
+.altos-ui .altos-uo-hosts__sub { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-uo-hosts__warn { margin: 0; padding: 0 22px 12px; }
+.altos-ui .altos-uo-hosts__warn[hidden] { display: none; }
+.altos-ui .altos-uo-hosts__list { margin: 0; padding: 0; list-style: none; }
+.altos-ui .altos-uo-host-row { display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-uo-host-row--empty { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-uo-host-row[data-dirty] { background: var(--altos-amber-row); }
+.altos-ui .altos-uo-host-row__text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.altos-ui .altos-uo-host-row__name { font-weight: 600; }
+.altos-ui .altos-uo-host-row__host { padding: 0; background: none; font-family: var(--altos-font-mono); font-size: 12px; color: var(--altos-muted); overflow-wrap: anywhere; }
+.altos-ui .altos-uo-host-row__calls { flex: none; font-size: 12px; color: var(--altos-muted); white-space: nowrap; }
+.altos-ui .altos-uo-custom { border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-uo-custom > summary { display: list-item; padding: 12px 22px; font-size: 13px; font-weight: 500; cursor: pointer; }
+.altos-ui .altos-uo-custom__field { display: flex; flex-direction: column; gap: 4px; padding: 0 22px 14px; }
+.altos-ui .altos-uo-custom__field > label { font-size: 13px; font-weight: 500; }
+.altos-ui .altos-uo-custom__desc { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-uo-custom__field .altos-field { border-color: var(--altos-input); }
+
+/* U7 info strip */
+.altos-ui .altos-uo-info { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--altos-blue-tint); color: var(--altos-blue-ink); font-size: 13px; }
+.altos-ui .altos-uo-info__icon { width: 18px; height: 18px; margin-top: 1px; stroke-width: 1.8; }

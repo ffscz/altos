@@ -1,0 +1,159 @@
+/* ALTOS toolbar node (admin and frontend, administrators only). Colors follow the WordPress toolbar. */
+#wpadminbar li#wp-admin-bar-altos {
+    white-space: nowrap;
+    width: auto;
+}
+#wpadminbar #wp-admin-bar-altos > .ab-item {
+    white-space: nowrap;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-icon {
+    display: block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    float: none;
+    border-radius: 4px;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-label {
+    font-weight: 600;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #3c434a;
+    color: #f0f0f1;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-badge--on {
+    background: #157a4a;
+}
+/* Design 13: 320 px wide, 13 px text with line-height 1.45 instead of the toolbar's 2.46. */
+#wpadminbar #wp-admin-bar-altos .ab-sub-wrapper {
+    width: 320px;
+    min-width: 0;
+    line-height: 1.45;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+#wpadminbar #wp-admin-bar-altos .ab-sub-wrapper * {
+    line-height: inherit;
+}
+#wpadminbar #wp-admin-bar-altos-summary > .ab-item,
+#wpadminbar #wp-admin-bar-altos-meta > .ab-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: auto;
+    padding: 10px 14px 12px;
+    white-space: normal;
+    font-variant-numeric: tabular-nums;
+}
+#wpadminbar #wp-admin-bar-altos-meta > .ab-item {
+    padding: 8px 14px 4px;
+}
+#wpadminbar #wp-admin-bar-altos-summary {
+    border-bottom: 1px solid #3c434a;
+}
+#wpadminbar #wp-admin-bar-altos-meta {
+    border-top: 1px solid #3c434a;
+    margin-top: 6px;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-kicker {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #a7aaad;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #f0f0f1;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #a7aaad;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-dot--on {
+    background: #4ab866;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-sub,
+#wpadminbar #wp-admin-bar-altos .altos-ab-foot {
+    font-size: 12px;
+    color: #a7aaad;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-foot {
+    font-size: 11px;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-note {
+    color: #f0c33c;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-item > .ab-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: auto;
+    padding: 9px 14px;
+    color: #f0f0f1;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-i {
+    flex: none;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-text {
+    flex: 1;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-hint {
+    font-size: 11px;
+    color: #a7aaad;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-item--panel > .ab-item {
+    background: #1d2327;
+    color: #72aee6;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-item--disabled > .ab-item,
+#wpadminbar #wp-admin-bar-altos .altos-ab-item--disabled > .ab-item:hover {
+    color: #a7aaad;
+    cursor: not-allowed;
+}
+#wpadminbar #wp-admin-bar-altos .altos-ab-item > .ab-item:focus-visible {
+    outline: 2px solid #72aee6;
+    outline-offset: -2px;
+}
+
+@media screen and (max-width: 782px) {
+    #wpadminbar li#wp-admin-bar-altos {
+        display: block;
+    }
+    #wpadminbar #wp-admin-bar-altos > .ab-item {
+        padding: 0 8px;
+    }
+    #wpadminbar #wp-admin-bar-altos .altos-ab-icon {
+        width: 22px;
+        height: 22px;
+    }
+    #wpadminbar #wp-admin-bar-altos .altos-ab-label {
+        display: none;
+    }
+    #wpadminbar #wp-admin-bar-altos .ab-sub-wrapper {
+        min-width: 0;
+        width: min(320px, calc(100vw - 16px));
+    }
+}

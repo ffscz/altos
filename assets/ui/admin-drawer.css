@@ -1,0 +1,68 @@
+/* ALTOS quick panel in wp-admin (design 11-quick-panel). Loaded on the first open together with altos-ui.css
+   (tokens, buttons, segmented rule control, badges). Everything is scoped to #altos-admin-drawer. */
+html.altos-drawer-open { overflow: hidden; }
+#altos-admin-drawer.altos-ui { position: fixed; inset: 0; z-index: 99990; background: none; color: var(--altos-ink); }
+#altos-admin-drawer[hidden] { display: none; }
+#altos-admin-drawer .altos-drawer__scrim { position: absolute; inset: 0; background: rgb(17 31 70 / .18); opacity: 0; transition: opacity 200ms ease-out; }
+#altos-admin-drawer .altos-drawer__panel { position: absolute; inset-block: var(--wp-admin--admin-bar--height, 32px) 0; inset-inline-end: 0; width: min(440px, 100%); display: flex; flex-direction: column; background: var(--altos-surface); border-inline-start: 1px solid var(--altos-border); box-shadow: var(--altos-shadow-drawer); translate: 24px 0; opacity: 0; transition: translate 200ms cubic-bezier(.2, 0, 0, 1), opacity 200ms ease-out; }
+#altos-admin-drawer[data-altos-theme="light"] .altos-drawer__panel { box-shadow: -12px 0 32px rgb(17 31 70 / .10); }
+@media (prefers-color-scheme: light) {
+  #altos-admin-drawer[data-altos-theme="auto"] .altos-drawer__panel { box-shadow: -12px 0 32px rgb(17 31 70 / .10); }
+}
+#altos-admin-drawer[data-open] .altos-drawer__scrim { opacity: 1; }
+#altos-admin-drawer[data-open] .altos-drawer__panel { translate: 0 0; opacity: 1; }
+#altos-admin-drawer .altos-drawer__panel:focus { outline: none; }
+
+#altos-admin-drawer .altos-drawer__head { flex: none; display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--altos-divider); }
+#altos-admin-drawer .altos-drawer__mark { width: 28px; height: 28px; flex: none; display: block; border-radius: 7px; }
+#altos-admin-drawer .altos-drawer__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#altos-admin-drawer .altos-drawer__titles h2 { margin: 0; font: var(--altos-text-h2); color: var(--altos-ink); }
+
+#altos-admin-drawer .altos-drawer__body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+#altos-admin-drawer .altos-drawer__msg { padding: 24px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+#altos-admin-drawer .altos-drawer__summary { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--altos-divider); background: var(--altos-sub4); }
+#altos-admin-drawer .altos-drawer__screen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#altos-admin-drawer .altos-drawer__label { font-size: 16px; font-weight: 600; text-wrap: balance; }
+#altos-admin-drawer .altos-drawer__screen code { font-size: 11px; padding: 2px 7px; border-radius: 6px; color: var(--altos-ink2); }
+#altos-admin-drawer .altos-drawer__stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#altos-admin-drawer .altos-drawer__stat { padding: 10px 12px; border-radius: 10px; background: var(--altos-surface); border: 1px solid var(--altos-divider); min-width: 0; }
+#altos-admin-drawer .altos-drawer__stat dt { font-size: 11px; color: var(--altos-muted); }
+#altos-admin-drawer .altos-drawer__stat dd { margin: 0; font-weight: 600; white-space: nowrap; }
+
+/* "Change rules for" is not in design 11: one compact row (dense segment) above the tabs. */
+#altos-admin-drawer .altos-drawer__scope { padding: 10px 18px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+#altos-admin-drawer .altos-drawer__scope > .altos-seg { max-width: 100%; }
+#altos-admin-drawer .altos-note { margin: 10px 18px 0; }
+
+#altos-admin-drawer .altos-drawer__tabs { display: flex; gap: 4px; padding: 12px 18px 8px; }
+#altos-admin-drawer .altos-drawer__tabs > button { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid transparent; background: none; font-size: 13px; font-weight: 500; color: var(--altos-ink); }
+#altos-admin-drawer .altos-drawer__tabs > [aria-selected="true"] { border-color: var(--altos-input); background: var(--altos-sub); font-weight: 600; }
+
+#altos-admin-drawer .altos-drawer__list { margin: 0; padding: 0 0 8px; list-style: none; }
+#altos-admin-drawer .altos-drawer__list:focus-visible { outline-offset: -2px; }
+#altos-admin-drawer .altos-drawer__row { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 18px; }
+#altos-admin-drawer .altos-drawer__row[data-changed] { background: var(--altos-amber-row); }
+#altos-admin-drawer .altos-drawer__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#altos-admin-drawer .altos-drawer__name > .altos-small:not([data-tone]) { color: var(--altos-muted); }
+#altos-admin-drawer .altos-drawer__row > .altos-seg { flex: none; }
+
+#altos-admin-drawer .altos-drawer__foot { flex: none; padding: 14px 18px 18px; border-top: 1px solid var(--altos-border); display: flex; flex-direction: column; gap: 12px; background: var(--altos-surface); }
+#altos-admin-drawer .altos-drawer__status { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--altos-muted); text-wrap: pretty; }
+#altos-admin-drawer .altos-drawer__status[data-dirty="1"] { color: var(--altos-amber-ink); }
+#altos-admin-drawer .altos-drawer__status[data-dirty="1"]::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--altos-amber); }
+#altos-admin-drawer .altos-drawer__status[data-tone="danger"] { color: var(--altos-red); }
+#altos-admin-drawer .altos-drawer__status[data-tone="danger"]::before { display: none; }
+#altos-admin-drawer .altos-drawer__actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+#altos-admin-drawer .altos-drawer__actions .altos-btn--primary { font-weight: 600; }
+#altos-admin-drawer .altos-drawer__links { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+#altos-admin-drawer .altos-drawer__links > [data-link="tools"] { color: var(--altos-ink3); }
+#altos-admin-drawer .altos-drawer__tabs > [aria-selected="true"] > span { font-weight: 400; }
+
+@media (max-width: 480px) {
+  #altos-admin-drawer .altos-drawer__row { flex-wrap: wrap; }
+  #altos-admin-drawer .altos-drawer__name { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #altos-admin-drawer .altos-drawer__panel,
+  #altos-admin-drawer .altos-drawer__scrim { transition: opacity 150ms linear; translate: 0 0; }
+}

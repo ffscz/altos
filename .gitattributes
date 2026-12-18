@@ -1,0 +1,6 @@
+* -text
+
+# Not part of the plugin
+/.wordpress-org export-ignore
+/media export-ignore
+/.gitattributes export-ignore

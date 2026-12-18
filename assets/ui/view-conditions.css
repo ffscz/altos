@@ -1,0 +1,110 @@
+/* ALTOS view: Rules > Conditions (design screens/05-conditions). Values 1:1 from the design, colours from the
+   tokens of altos-ui.css (light and dark). Cards set their own inner spacing. */
+
+.altos-ui .altos-cond-head > div:first-child { max-width: 760px; }
+.altos-ui .altos-cond-head p { margin-top: 6px; font-size: 14px; color: var(--altos-muted); }
+
+.altos-ui .altos-card.altos-cond-card { box-shadow: none; border: 1px solid var(--altos-border); border-radius: 14px; overflow: hidden; }
+.altos-ui .altos-card.altos-cond-card > * { padding: 0; }
+.altos-ui .altos-cond-card .altos-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+
+/* How ALTOS decides: four steps, the conditions step highlighted */
+.altos-ui .altos-card.altos-cond-order { display: flex; flex-direction: column; gap: 14px; padding: 18px 22px; }
+/* Design: minmax(190px). The folded WordPress menu takes 36 px the design does not have, 180px keeps its 3 + 1 at 1024 */
+.altos-ui .altos-cond-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 10px; }
+.altos-ui .altos-cond-steps > li { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--altos-sub4); border: 1px solid var(--altos-divider); }
+.altos-ui .altos-cond-steps > li[aria-current="step"] { background: var(--altos-navy-tint2); border-color: var(--altos-navy-line); }
+.altos-ui .altos-cond-step-num { flex: none; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--altos-border); color: var(--altos-ink2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.altos-ui .altos-cond-steps > li[aria-current="step"] .altos-cond-step-num { background: var(--altos-navy); color: var(--altos-on-navy); }
+.altos-ui .altos-cond-step-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.altos-ui .altos-cond-step-name { font-size: 13px; font-weight: 600; color: var(--altos-ink); }
+.altos-ui .altos-cond-step-here { display: inline-block; margin-inline-start: 4px; padding: 1px 7px; border-radius: 999px; background: var(--altos-navy); color: var(--altos-on-navy); font-size: 11px; font-weight: 500; vertical-align: 1px; white-space: nowrap; }
+.altos-ui .altos-cond-step-desc { font-size: 12px; color: var(--altos-muted); text-wrap: balance; }
+
+/* List and form side by side, the form under the list on narrow screens */
+.altos-ui .altos-cond-layout { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.altos-ui .altos-cond-main { flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.altos-ui .altos-cond-formcard { flex: 1 1 340px; min-width: 0; scroll-margin-top: 80px; }
+
+/* Warning strip (tone warn) */
+.altos-ui .altos-cond-warn { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--altos-amber-tint); color: var(--altos-amber-ink2); font-size: 13px; }
+.altos-ui .altos-cond-warn > svg { flex: none; margin-top: 1px; }
+
+/* Rule list */
+.altos-ui .altos-card.altos-cond-card > .altos-cond-listhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--altos-divider); }
+.altos-ui .altos-cond-count { font-size: 13px; color: var(--altos-muted); }
+/* Empty list: the card padding only, the line under the list head is the only divider */
+.altos-ui .altos-cond-empty > .altos-empty { padding: 16px 22px; border-top: 0; }
+.altos-ui .altos-cond-list { list-style: none; margin: 0; padding: 0; }
+.altos-ui .altos-cond-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0; padding: 16px 22px; border-bottom: 1px solid var(--altos-divider); }
+.altos-ui .altos-cond-row:last-child { border-bottom: 0; }
+.altos-ui .altos-cond-row[data-paused] { opacity: .72; }
+.altos-ui .altos-cond-row > .altos-switch { flex: none; }
+.altos-ui .altos-cond-body { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.altos-ui .altos-cond-sentence { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; line-height: 1.9; color: var(--altos-ink); overflow-wrap: anywhere; }
+.altos-ui .altos-cond-sentence strong { font-weight: 600; }
+.altos-ui .altos-cond-muted { color: var(--altos-muted); }
+.altos-ui .altos-cond-then { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 6px; background: var(--altos-skip-tint); color: var(--altos-ink2); font-size: 13px; font-weight: 600; }
+.altos-ui .altos-cond-dot { flex: none; box-sizing: border-box; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--altos-ink3); background: transparent; }
+.altos-ui .altos-cond-then[data-then="enable"] { background: var(--altos-green-tint); color: var(--altos-green-ink); }
+.altos-ui .altos-cond-then[data-then="enable"] .altos-cond-dot { border-color: var(--altos-green); background: var(--altos-green); }
+.altos-ui .altos-cond-then[data-then="defer"] { background: var(--altos-amber-tint); color: var(--altos-amber-ink); }
+.altos-ui .altos-cond-then[data-then="defer"] .altos-cond-dot { border-color: var(--altos-amber); background: var(--altos-amber); }
+.altos-ui .altos-cond-chip { padding: 1px 8px; border-radius: 6px; background: var(--altos-sub); font-size: 13px; }
+.altos-ui .altos-cond-chip--when { background: var(--altos-blue-tint); color: var(--altos-blue-ink); font-weight: 500; }
+.altos-ui .altos-cond-meta { margin: 0; font-size: 12px; color: var(--altos-muted); text-wrap: pretty; }
+.altos-ui .altos-cond-meta[data-tone="warn"] { color: var(--altos-amber-ink); }
+
+.altos-ui .altos-cond-actions { flex: none; display: flex; gap: 6px; }
+.altos-ui .altos-cond-edit { height: 32px; padding: 0 12px; border: 1px solid var(--altos-input); border-radius: 8px; background: var(--altos-surface); color: var(--altos-ink); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.altos-ui .altos-cond-more { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--altos-input); border-radius: 8px; background: var(--altos-surface); color: var(--altos-ink); cursor: pointer; }
+.altos-ui :is(.altos-cond-edit, .altos-cond-more):focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+.altos-ui .altos-cond-menu { width: min(200px, calc(100vw - 24px)); }
+.altos-ui .altos-cond-menu > button { align-items: center; }
+.altos-ui .altos-cond-menu > button > svg { margin-top: 0; }
+
+/* Form */
+.altos-ui .altos-card.altos-cond-card > .altos-cond-formhead { padding: 16px 22px; border-bottom: 1px solid var(--altos-divider); }
+.altos-ui .altos-card.altos-cond-card > .altos-cond-form { display: flex; flex-direction: column; gap: 16px; padding: 18px 22px 22px; }
+.altos-ui .altos-cond-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.altos-ui .altos-cond-group > legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--altos-ink); }
+.altos-ui .altos-cond-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--altos-ink); }
+
+.altos-ui .altos-cond-then-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 10px; background: var(--altos-sub); }
+.altos-ui .altos-cond-then-seg > button { height: 32px; margin: 0; border: 0; border-radius: 8px; background: transparent; color: var(--altos-muted); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; box-shadow: none; }
+.altos-ui .altos-cond-then-seg > button[aria-checked="true"] { background: var(--altos-raised); color: var(--altos-ink); font-weight: 600; box-shadow: 0 1px 2px rgba(17, 31, 70, .10); }
+.altos-ui .altos-cond-then-seg > button[aria-disabled="true"] { color: var(--altos-dis); cursor: not-allowed; }
+.altos-ui .altos-cond-then-seg > button:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 1px; }
+
+.altos-ui .altos-cond-select { position: relative; display: block; min-width: 0; }
+.altos-ui .altos-cond-select > select { appearance: none; width: 100%; max-width: none; height: 40px; min-height: 40px; margin: 0; padding: 0 36px 0 12px; border: 1px solid var(--altos-input); border-radius: 10px; background: var(--altos-surface); background-image: none; box-shadow: none; color: var(--altos-ink); font-family: inherit; font-size: 14px; font-weight: 400; line-height: 38px; cursor: pointer; }
+.altos-ui .altos-cond-select > select:focus { border-color: var(--altos-ink); box-shadow: 0 0 0 3px var(--altos-ring); outline: none; }
+.altos-ui .altos-cond-select > select:disabled { color: var(--altos-muted); cursor: not-allowed; }
+.altos-ui .altos-cond-select > select[aria-invalid="true"] { border-color: var(--altos-red); }
+.altos-ui .altos-cond-select > .altos-cond-chev { position: absolute; right: 12px; top: 12px; color: var(--altos-ink3); pointer-events: none; }
+.altos-ui .altos-cond-select--sm > select { padding-right: 30px; }
+.altos-ui .altos-cond-select--sm > .altos-cond-chev { right: 10px; top: 13px; }
+.altos-ui .altos-cond-error { margin: -10px 0 0; color: var(--altos-red); font-size: 12px; }
+
+.altos-ui .altos-cond-where { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.altos-ui .altos-cond-clauses { display: flex; flex-direction: column; gap: 8px; }
+.altos-ui .altos-cond-clause { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .7fr) minmax(0, 1fr); gap: 8px; }
+.altos-ui .altos-cond-clause:has(> .altos-cond-remove) { grid-template-columns: minmax(0, 1.1fr) minmax(0, .7fr) minmax(0, 1fr) 32px; align-items: center; }
+.altos-ui .altos-cond-remove { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--altos-ink3); cursor: pointer; }
+.altos-ui .altos-cond-remove:hover { background: var(--altos-sub); }
+.altos-ui .altos-cond-remove:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 1px; }
+.altos-ui .altos-cond-and { align-self: flex-start; height: 32px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px dashed var(--altos-line-strong); border-radius: 8px; background: var(--altos-surface); color: var(--altos-ink2); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.altos-ui .altos-cond-and:disabled { color: var(--altos-dis); cursor: not-allowed; }
+.altos-ui .altos-cond-and:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+
+.altos-ui .altos-cond-preview { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 10px; background: var(--altos-sub3); }
+.altos-ui .altos-cond-preview__label { font-size: 12px; font-weight: 600; color: var(--altos-ink3); }
+.altos-ui .altos-cond-preview > p { margin: 0; font-size: 14px; color: var(--altos-ink); text-wrap: pretty; }
+.altos-ui .altos-cond-preview__sub { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-cond-preview__sub[hidden] { display: none; }
+
+.altos-ui .altos-cond-buttons { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.altos-ui .altos-cond-cancel { height: 40px; padding: 0 14px; border: 1px solid var(--altos-input); border-radius: 10px; background: var(--altos-surface); color: var(--altos-ink); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.altos-ui .altos-cond-submit { height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--altos-navy); color: var(--altos-on-navy); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.altos-ui .altos-cond-submit:disabled { opacity: .6; cursor: progress; }
+.altos-ui :is(.altos-cond-cancel, .altos-cond-submit):focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }

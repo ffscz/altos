@@ -1,0 +1,135 @@
+/* ALTOS view: Suggestions. Values 1:1 from screens/06-suggestions (light and dark via the tokens).
+   Only tokens of altos-ui.css, no new colours. */
+
+/* Page head; Export for production and Apply N high-confidence are in the top bar */
+.altos-ui .sg-head { align-items: flex-end; justify-content: space-between; gap: 16px; }
+.altos-ui .sg-head > :first-child { flex: 0 1 760px; display: flex; flex-direction: column; gap: 6px; }
+.altos-ui .sg-head > :first-child > p { margin: 0; }
+
+/* Buttons of this view */
+.altos-ui .sg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--altos-input); border-radius: 8px; background: var(--altos-surface); font-family: inherit; font-size: 13px; font-weight: 500; color: var(--altos-ink); cursor: pointer; white-space: nowrap; text-decoration: none; }
+.altos-ui .sg-btn[hidden] { display: none; }
+.altos-ui .sg-btn[data-altos-preview] { height: var(--altos-h-secondary); }
+.altos-ui .sg-btn--primary { border: 0; background: var(--altos-navy); color: var(--altos-on-navy); font-weight: 600; }
+.altos-ui .sg-btn--icon { width: 34px; padding: 0; }
+.altos-ui .sg-btn:disabled { cursor: not-allowed; opacity: .45; }
+.altos-ui .sg-btn:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+@media (hover: hover) {
+  .altos-ui .sg-btn:not(.sg-btn--primary, :disabled):hover { background: var(--altos-sub2); }
+  .altos-ui .sg-btn--primary:not(:disabled):hover { opacity: .88; }
+}
+.altos-ui .sg-chev { transition: rotate 150ms ease-out; }
+.altos-ui [aria-expanded="true"] > .sg-chev { rotate: 180deg; }
+
+/* Cards */
+.altos-ui .sg-card { min-width: 0; background: var(--altos-surface); border: 1px solid var(--altos-border); border-radius: 14px; overflow: hidden; }
+.altos-ui .sg-card + .sg-card { margin-top: 0; }
+
+/* Automatic mode */
+.altos-ui .sg-auto__main { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 18px 22px; }
+.altos-ui .sg-switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 48px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: var(--altos-track-off); box-shadow: none; cursor: pointer; transition: background-color 150ms; }
+.altos-ui .sg-switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; margin: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: translate 150ms ease-out; float: none; }
+.altos-ui .sg-switch:checked { background: var(--altos-green); }
+.altos-ui .sg-switch:checked::before { content: ""; float: none; width: 22px; height: 22px; margin: 0; translate: 20px; }
+.altos-ui .sg-switch:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+.altos-ui .sg-switch:disabled { cursor: progress; opacity: .7; }
+@media (prefers-reduced-motion: reduce) {
+  .altos-ui .sg-switch, .altos-ui .sg-switch::before, .altos-ui .sg-chev { transition: none; }
+}
+.altos-ui .sg-auto__body { flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.altos-ui .sg-auto__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.altos-ui .sg-auto__title > h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.45; }
+.altos-ui .sg-auto__state { font-size: 13px; font-weight: 500; color: var(--altos-green-ink); }
+.altos-ui .sg-auto__state[data-tone="off"] { color: var(--altos-muted); }
+.altos-ui .sg-progress { display: block; height: 6px; border-radius: 3px; background: var(--altos-track2); overflow: hidden; }
+.altos-ui .sg-progress > span { display: block; height: 100%; width: calc(var(--altos-v, 0) * 1%); background: var(--altos-green); }
+.altos-ui .sg-auto__line { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .sg-auto__main > .sg-btn { height: 36px; padding: 0 14px; border-radius: 9px; }
+.altos-ui .sg-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); margin: 0; border-top: 1px solid var(--altos-divider); }
+.altos-ui .sg-cells > div { padding: 14px 22px; border-right: 1px solid var(--altos-divider); }
+.altos-ui .sg-cells > div:last-child { border-right: 0; }
+.altos-ui .sg-cells dt { font-size: 12px; font-weight: 400; color: var(--altos-muted); }
+.altos-ui .sg-cells dd { margin: 2px 0 0; font-size: 22px; font-weight: 600; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.altos-ui .sg-cells .sg-green { color: var(--altos-green-ink); }
+.altos-ui .sg-cells [data-sugg-savings] { white-space: nowrap; }
+.altos-ui .sg-cells__rest { font-size: 13px; font-weight: 400; color: var(--altos-muted); }
+.altos-ui .sg-cells__types { display: flex; flex-wrap: wrap; column-gap: 0.35em; margin-top: 2px; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--altos-muted); }
+.altos-ui .sg-cells__types[hidden], .altos-ui .sg-cells__type[hidden] { display: none; }
+.altos-ui .sg-cells__type { white-space: nowrap; }
+.altos-ui .sg-cells__type b { font-weight: 600; }
+.altos-ui .sg-cells__type:not([hidden]):has(~ .sg-cells__type:not([hidden]))::after { content: ","; }
+
+/* Tabs left, confidence chips right */
+.altos-ui .sg-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--altos-divider); }
+.altos-ui .sg-tabs { display: flex; gap: 4px; }
+.altos-ui .sg-tabs > button { height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid transparent; background: var(--altos-surface); font-family: inherit; font-size: 13px; font-weight: 500; color: var(--altos-ink); cursor: pointer; white-space: nowrap; }
+.altos-ui .sg-tabs > button > span { font-weight: 400; color: var(--altos-muted); font-variant-numeric: tabular-nums; }
+.altos-ui .sg-tabs > button[aria-pressed="true"] { border-color: var(--altos-input); background: var(--altos-sub); font-weight: 600; }
+.altos-ui .sg-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.altos-ui .sg-chips > span { margin-right: 2px; font-size: 13px; color: var(--altos-muted); }
+.altos-ui .sg-chips > button { height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--altos-input); background: var(--altos-surface); font-family: inherit; font-size: 12px; font-weight: 500; color: var(--altos-ink); cursor: pointer; white-space: nowrap; }
+.altos-ui .sg-chips > button[aria-pressed="true"] { border-color: var(--altos-ink); background: var(--altos-ink); color: var(--altos-on-navy); font-weight: 600; }
+.altos-ui :is(.sg-tabs, .sg-chips) > button:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+/* The design keeps tabs and chips on one row at 1024; the folded WordPress menu takes 36 px of it, so below the
+   width of both the visible "Confidence" label gives way (it still names the group for screen readers) */
+.altos-ui .sg-tools { container: sg-tools / inline-size; }
+@container sg-tools (max-width: 620px) {
+  .altos-ui .sg-chips > span { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* Suggestion rows */
+.altos-ui .sg-items { margin: 0; padding: 0; list-style: none; }
+.altos-ui .altos-sugg { margin: 0; border-bottom: 1px solid var(--altos-divider); background: var(--altos-surface); }
+.altos-ui .altos-sugg[hidden] { display: none; }
+.altos-ui .altos-sugg[data-open] { background: var(--altos-sub5); }
+.altos-ui .sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 16px 18px; }
+.altos-ui .sg-row > input[type="checkbox"] { flex: none; margin: 0; }
+.altos-ui .sg-row__main { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.altos-ui .sg-row__line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.altos-ui .sg-row__line > strong { font-weight: 600; }
+.altos-ui .sg-muted { color: var(--altos-muted); }
+.altos-ui .sg-where { font-weight: 500; }
+.altos-ui .sg-state { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 6px; background: var(--altos-skip-tint); color: var(--altos-ink2); font-size: 13px; font-weight: 600; }
+.altos-ui .sg-state::before { content: ""; width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; background: transparent; border: 1.5px solid var(--altos-ink3); }
+.altos-ui .sg-state[data-sugg-action="defer"] { background: var(--altos-amber-tint); color: var(--altos-amber-ink); }
+.altos-ui .sg-state[data-sugg-action="defer"]::before { background: var(--altos-amber); border-color: var(--altos-amber); }
+.altos-ui .sg-reason { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .sg-reason[data-tone="warn"] { color: var(--altos-amber-ink); }
+.altos-ui .sg-conf { flex: 0 1 170px; display: flex; flex-direction: column; gap: 5px; }
+.altos-ui .sg-conf__top { display: flex; justify-content: space-between; font-size: 12px; }
+.altos-ui .sg-conf__top > span { color: var(--altos-muted); }
+.altos-ui .sg-conf__top > strong { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--altos-green-ink); }
+.altos-ui .sg-conf__bar { display: block; height: 6px; border-radius: 3px; background: var(--altos-track2); overflow: hidden; }
+.altos-ui .sg-conf__bar > span { display: block; height: 100%; width: calc(var(--altos-v, 0) * 1%); background: var(--altos-green); }
+.altos-ui .sg-conf[data-level="medium"] .sg-conf__top > strong { color: var(--altos-amber-ink); }
+.altos-ui .sg-conf[data-level="medium"] .sg-conf__bar > span { background: var(--altos-amber); }
+.altos-ui .sg-conf[data-level="low"] .sg-conf__top > strong { color: var(--altos-ink3); }
+.altos-ui .sg-conf[data-level="low"] .sg-conf__bar > span { background: var(--altos-faint); }
+.altos-ui .sg-ms { flex: 0 0 76px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.altos-ui .sg-ms[data-tone="ok"] { color: var(--altos-green-ink); }
+.altos-ui .sg-ms:not([data-tone]) { font-size: 12px; font-weight: 400; color: var(--altos-muted); }
+.altos-ui .sg-actions { flex: none; display: flex; align-items: center; gap: 6px; }
+.altos-ui .sg-done { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; font-size: 13px; font-weight: 500; color: var(--altos-green-ink); }
+.altos-ui .sg-done[hidden] { display: none; }
+.altos-ui .sg-done > svg { width: 14px; height: 14px; }
+.altos-ui .altos-sugg:is([data-status="applied"], [data-status="kept"], [data-status="locked"]) .sg-row__main { opacity: .8; }
+
+/* Why ALTOS suggests this */
+.altos-ui .sg-why { display: flex; flex-direction: column; gap: 14px; margin: 0 18px 18px 46px; padding: 16px 18px; border-radius: 12px; background: var(--altos-sub3); }
+.altos-ui .sg-why[hidden] { display: none; }
+.altos-ui .sg-why__t { font-size: 13px; font-weight: 600; }
+.altos-ui .sg-why__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px 24px; margin: 0; }
+.altos-ui .sg-why__grid dt { font-size: 12px; font-weight: 400; color: var(--altos-muted); }
+.altos-ui .sg-why__grid dd { margin: 2px 0 0; text-wrap: pretty; }
+.altos-ui .sg-why__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Footer: one grey sentence and Apply selected */
+.altos-ui .sg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.altos-ui .sg-foot__note { flex: 1 1 24rem; margin: 0; font-size: 13px; color: var(--altos-muted); }
+.altos-ui .sg-list .altos-empty { margin: 0; padding: 16px 18px; }
+
+@container (max-width: 640px) {
+  .altos-ui .sg-why { margin-left: 18px; }
+  .altos-ui .sg-cells > div { border-right: 0; border-bottom: 1px solid var(--altos-divider); }
+  .altos-ui .sg-cells > div:last-child { border-bottom: 0; }
+}

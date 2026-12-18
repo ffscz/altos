@@ -1,0 +1,125 @@
+/* ALTOS view: Performance. Values 1:1 from screens/07-performance (design). Tokens from altos-ui.css. */
+
+.altos-ui .altos-perf-head > :first-child { max-width: 760px; }
+
+/* filters: context, screen, time range */
+.altos-ui .altos-perf-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.altos-ui .altos-perf-filters form { display: flex; align-items: center; gap: 8px; margin: 0; }
+.altos-ui .altos-perf-filters form.altos-perf-range { margin-inline-start: auto; }
+.altos-ui .altos-perf-seg { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--altos-track); }
+.altos-ui .altos-perf-seg > button { display: inline-grid; align-content: center; height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--altos-ink3); white-space: nowrap; cursor: pointer; }
+.altos-ui .altos-perf-seg--range > button { padding: 0 12px; font-weight: 400; }
+.altos-ui .altos-perf-seg > [aria-pressed="true"] { background: var(--altos-raised); box-shadow: 0 1px 2px rgba(17, 31, 70, .10); font-weight: 600; color: var(--altos-ink); }
+/* reserve the bold width so the control does not move when the pressed button changes */
+.altos-ui .altos-perf-seg > button[data-label]::after { content: attr(data-label); content: attr(data-label) / ""; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.altos-ui .altos-perf-seg > button:disabled { color: var(--altos-dis); cursor: not-allowed; }
+@media (hover: hover) {
+  .altos-ui .altos-perf-seg > button:not(:disabled):not([aria-pressed="true"]):hover { color: var(--altos-ink); }
+}
+.altos-ui .altos-perf-select { position: relative; display: block; }
+.altos-ui .altos-perf-select > select { height: 38px; min-height: 0; min-width: 0; max-width: 100%; margin: 0; padding: 0 36px 0 12px; border: 1px solid var(--altos-input); border-radius: 10px; background: var(--altos-surface); box-shadow: none; font-family: inherit; font-size: 14px; line-height: normal; color: var(--altos-ink); appearance: none; -webkit-appearance: none; background-image: none; cursor: pointer; }
+.altos-ui .altos-perf-select > select:disabled { color: var(--altos-muted); cursor: not-allowed; }
+.altos-ui .altos-perf-select > svg { position: absolute; right: 12px; top: 11px; color: var(--altos-ink3); pointer-events: none; }
+
+/* KPI cards */
+.altos-ui .altos-perf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+.altos-ui .altos-card.altos-perf-kpi { display: flex; flex-direction: column; gap: 6px; padding: 18px 22px; box-shadow: none; }
+.altos-ui .altos-card.altos-perf-kpi > * { padding: 0; }
+.altos-ui .altos-perf-kpi > h2 { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.45; color: var(--altos-ink3); }
+.altos-ui .altos-perf-kpi__value { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.altos-ui .altos-perf-kpi__value > :first-child { font-size: 30px; font-weight: 500; line-height: var(--altos-lh-head); letter-spacing: -0.02em; color: var(--altos-ink); }
+.altos-ui .altos-perf-kpi__value > :last-child:not(.altos-sr) { font-size: 14px; color: var(--altos-muted); }
+.altos-ui .altos-perf-kpi__was { font-size: 13px; line-height: 1.45; color: var(--altos-muted); }
+.altos-ui .altos-perf-kpi__was > strong { font-weight: 600; color: var(--altos-green-ink); }
+.altos-ui .altos-perf-kpi__was > strong[data-tone="warn"] { color: var(--altos-amber-ink); }
+
+/* daily chart: HTML bars, grey before the rule change, green with the current rules */
+.altos-ui .altos-card.altos-perf-chart { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px; box-shadow: none; }
+.altos-ui .altos-card.altos-perf-chart > * { padding: 0; }
+.altos-ui .altos-perf-chart__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.altos-ui .altos-perf-chart__head > div:first-child { display: flex; flex-direction: column; gap: 4px; }
+.altos-ui .altos-perf-chart__head h2 { margin: 0; font: var(--altos-text-h2); color: var(--altos-ink); }
+.altos-ui .altos-perf-chart__head > div:first-child > span { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-perf-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-perf-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.altos-ui .altos-perf-legend i { width: 10px; height: 10px; border-radius: 2px; background: var(--altos-green); }
+.altos-ui .altos-perf-legend i[data-old] { background: var(--altos-bar-base); }
+.altos-ui .altos-perf-plotwrap { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+.altos-ui .altos-perf-y { display: flex; flex-direction: column; justify-content: space-between; height: 220px; font-size: 11px; line-height: 1.45; color: var(--altos-muted2); text-align: right; font-variant-numeric: tabular-nums; }
+.altos-ui .altos-perf-y > span:first-child { margin-top: -.5em; }
+.altos-ui .altos-perf-y > span:last-child { margin-bottom: -.5em; }
+.altos-ui .altos-perf-plot { position: relative; height: 220px; border-bottom: 1px solid var(--altos-border); }
+.altos-ui .altos-perf-grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--altos-divider); }
+.altos-ui .altos-perf-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 10px; padding: 0 6px; }
+.altos-ui .altos-perf-bar { flex: 1; display: block; min-width: 0; border-radius: 4px 4px 0 0; background: var(--altos-green); }
+.altos-ui .altos-perf-bar[data-old] { background: var(--altos-bar-base); }
+.altos-ui .altos-perf-mark { position: absolute; top: -6px; bottom: 0; border-left: 1.5px dashed var(--altos-navy); }
+.altos-ui .altos-perf-flag { position: absolute; top: -8px; padding: 2px 8px; border-radius: 6px; background: var(--altos-navy); color: var(--altos-on-navy); font-size: 11px; font-weight: 600; line-height: 1.45; white-space: nowrap; }
+.altos-ui .altos-perf-x { display: flex; justify-content: space-between; padding: 0 6px; font-size: 11px; color: var(--altos-muted2); }
+@media (forced-colors: active) {
+  .altos-ui .altos-perf-bar { background: Highlight; }
+  .altos-ui .altos-perf-bar[data-old] { background: GrayText; }
+  .altos-ui .altos-perf-mark { border-color: CanvasText; }
+}
+
+/* per-plugin table */
+.altos-ui .altos-card.altos-perf-table { box-shadow: none; overflow: hidden; }
+.altos-ui .altos-card.altos-perf-table > * { padding: 0; }
+.altos-ui .altos-card.altos-perf-table > .altos-perf-table__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--altos-divider); }
+.altos-ui .altos-perf-table__head > div { display: flex; flex-direction: column; gap: 2px; }
+.altos-ui .altos-perf-table__head h2 { margin: 0; font: var(--altos-text-h2); color: var(--altos-ink); }
+.altos-ui .altos-perf-table__head > div > span { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-perf-search { display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 220px; max-width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--altos-input); border-radius: 9px; background: var(--altos-surface); }
+.altos-ui .altos-perf-search > svg { flex: none; color: var(--altos-muted2); }
+.altos-ui .altos-perf-search > input { flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; outline: none; box-shadow: none; background: transparent; font-family: inherit; font-size: 13px; color: var(--altos-ink); }
+.altos-ui .altos-perf-search:focus-within { border-color: var(--altos-ink3); box-shadow: 0 0 0 3px var(--altos-ring); }
+.altos-ui .altos-card.altos-perf-table > .altos-empty { padding: 20px 22px; }
+
+.altos-ui .altos-perf-scroll { position: relative; overflow-x: auto; }
+.altos-ui .altos-perf-grid-table { width: 100%; min-width: 900px; font-variant-numeric: tabular-nums; }
+.altos-ui .altos-perf-row { display: grid; grid-template-columns: minmax(180px, 1.4fr) 200px 90px 80px 90px 170px 110px; align-items: center; text-align: right; }
+.altos-ui .altos-perf-row[hidden] { display: none; }
+.altos-ui .altos-perf-row > * { padding: 12px; min-width: 0; }
+.altos-ui .altos-perf-row > :first-child { padding-left: 22px; text-align: left; }
+.altos-ui .altos-perf-row > :nth-child(6) { text-align: left; }
+.altos-ui .altos-perf-row > :last-child { padding-right: 22px; text-align: left; }
+.altos-ui .altos-perf-row:not(.altos-perf-row--head) { border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-perf-row:not(.altos-perf-row--head) > :nth-child(n+3):nth-child(-n+5) { font-size: 14px; color: var(--altos-ink2); }
+
+.altos-ui .altos-perf-row--head { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-perf-row--head > * { padding-block: 10px; font-weight: 500; }
+.altos-ui .altos-perf-sort { display: inline-flex; align-items: center; gap: 4px; height: auto; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; font-family: inherit; font-size: 12px; font-weight: 500; color: var(--altos-muted); cursor: pointer; }
+.altos-ui .altos-perf-sort:disabled { cursor: default; }
+.altos-ui .altos-perf-sort > svg { display: none; flex: none; }
+.altos-ui [aria-sort="descending"] > .altos-perf-sort,
+.altos-ui [aria-sort="ascending"] > .altos-perf-sort { font-weight: 600; color: var(--altos-ink); }
+.altos-ui [aria-sort="descending"] > .altos-perf-sort > svg,
+.altos-ui [aria-sort="ascending"] > .altos-perf-sort > svg { display: block; }
+.altos-ui [aria-sort="ascending"] > .altos-perf-sort > svg { rotate: 180deg; }
+@media (hover: hover) {
+  .altos-ui .altos-perf-sort:not(:disabled):hover { color: var(--altos-ink); }
+}
+
+.altos-ui .altos-perf-row [role="rowheader"] { font-weight: 600; overflow-wrap: anywhere; }
+.altos-ui .altos-perf-row [role="rowheader"] > a { color: var(--altos-ink); font-size: 14px; text-decoration: none; }
+@media (hover: hover) {
+  .altos-ui .altos-perf-row [role="rowheader"] > a:hover { color: var(--altos-navy); text-decoration: underline; }
+}
+.altos-ui .altos-perf-avg { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.altos-ui .altos-perf-meter { display: flex; justify-content: flex-end; flex: none; width: 90px; height: 6px; border-radius: 3px; background: var(--altos-sub); }
+.altos-ui .altos-perf-meter > span { display: block; height: 100%; border-radius: 3px; background: var(--altos-ink); }
+.altos-ui .altos-perf-avg__v { min-width: 58px; white-space: nowrap; }
+.altos-ui .altos-perf-avg__v > strong { font-weight: 600; color: var(--altos-ink); }
+.altos-ui .altos-perf-avg__v > span { color: var(--altos-muted); }
+.altos-ui .altos-perf-loads { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.altos-ui .altos-perf-meter--loads { display: block; width: auto; height: 4px; border-radius: 2px; }
+.altos-ui .altos-perf-meter--loads > span { border-radius: 2px; background: var(--altos-green); }
+.altos-ui .altos-perf-spark { display: flex; align-items: flex-end; gap: 2px; height: 22px; }
+.altos-ui .altos-perf-spark > span { flex: 1; display: block; border-radius: 1px; background: var(--altos-green); }
+.altos-ui .altos-perf-spark > span[data-old] { background: var(--altos-bar-base); }
+
+.altos-ui .altos-card.altos-perf-table > .altos-perf-foot { display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-top: 1px solid var(--altos-divider); font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-perf-more { height: auto; margin: 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--altos-ink); text-decoration: underline; cursor: pointer; }
+@media (hover: hover) {
+  .altos-ui .altos-perf-more:hover { color: var(--altos-navy); }
+}

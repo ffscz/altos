@@ -5,9 +5,12 @@
  * Reduces WordPress update check overhead while preserving update badge counts.
  * 
  * Strategies:
- * 1. Transient TTL Extension - Extends update check cache from 12h to configurable duration
- * 2. Page-Specific Updates - Only run update checks on update-core.php and plugins.php
- * 3. Cron-Only Updates - Move all update checks to background WP-Cron (most aggressive)
+ * 1. TTL throttle - Skips outbound update checks until the configured number of hours
+ *    has passed since the last successful check (the update transients are not modified)
+ * 2. Page-Specific Updates - Only run update checks on the allowed pages (update-core.php, plugins.php, ...)
+ * 3. Cron-Only Updates - Move update checks to background WP-Cron (most aggressive)
+ *
+ * WP-Cron and WP-CLI are never throttled or blocked by any strategy.
  *
  * @package SmartAdminPluginManager
  * @since 1.3.0
@@ -24,6 +27,18 @@ class SAPM_Update_Optimizer {
 
     /** @var array Configuration options */
     private $config = [];
+
+    /** @var string Option holding the timestamp of the last *real* update check we let through (any endpoint) */
+    private const LAST_CHECK_OPTION = 'sapm_last_update_check';
+
+    /** @var string Option holding the last successful check per endpoint category (core, plugins, themes, translations) */
+    private const LAST_CHECKS_OPTION = 'sapm_last_update_checks';
+
+    /** @var string[] admin-ajax actions that install, update or delete code and must refresh update data */
+    private const UPGRADE_AJAX_ACTIONS = [
+        'update-plugin', 'update-theme', 'install-plugin', 'install-theme',
+        'delete-plugin', 'delete-theme', 'activate-plugin',
+    ];
 
     /** @var array Default configuration */
     private const DEFAULTS = [
@@ -43,7 +58,6 @@ class SAPM_Update_Optimizer {
         ],
         'plugin_updater_blacklist' => [
             // Known heavy/frequent updaters to block
-            'api.zizicache.com',
             'translations.duplicator.com',
             // WooCommerce/WooPayments unnecessary API calls
             'public-api.wordpress.com/wpcom/v2/wcpay/incentives',
@@ -52,11 +66,47 @@ class SAPM_Update_Optimizer {
         'force_check_on_plugins_page' => true,
     ];
 
+    /** @var string[] Default updater blacklist before 2.0 (contained api.zizicache.com) */
+    private const LEGACY_BLACKLIST = [
+        'api.zizicache.com',
+        'translations.duplicator.com',
+        'public-api.wordpress.com/wpcom/v2/wcpay/incentives',
+    ];
+
+    /** @var int Version of the one-time config migrations, stored as config key "_migrated" */
+    private const CONFIG_MIGRATION = 2;
+
+    /**
+     * @var array<string,string|null> Known updater hosts before 2.0 that no plugin uses (removed) or that matched
+     * too much (replaced by the narrower host of the same plugin). Applied to saved lists by migration 2.
+     */
+    private const RETIRED_UPDATER_HOSTS = [
+        'developer.flavor.dev' => null,
+        'flavor.dev' => null,
+        'developer.flavor.dev/perfmatters' => null,
+        'developer.flavor.dev/wpgrid' => null,
+        'developer.flavor.dev/metabox' => null,
+        'developer.flavor.dev/generateblocks' => null,
+        'developer.flavor.dev/generatepress' => null,
+        // Elementor (free) uses my.elementor.com too: kit library, connect, feedback.
+        'my.elementor.com' => 'my.elementor.com/api/v2/',
+        'public-api.wordpress.com/wpcom/v2/wcpay' => 'public-api.wordpress.com/wpcom/v2/wcpay/incentives',
+    ];
+
+    /** @var string[] Pages where the stale check and the forced plugins check may run */
+    private const UPDATE_PAGES = ['update-core.php', 'plugins.php', 'update.php'];
+
     /** @var array Blocked request URLs this request */
     private $blocked_requests = [];
 
     /** @var bool Flag to track if we're on allowed page */
     private $is_allowed_page = null;
+
+    /** @var bool Update data is stale and this request (an update page) refreshes it */
+    private $stale_bypass = false;
+
+    /** @var array<string,bool> Categories that got a successful check in this request */
+    private $recorded = [];
 
     /** @var float Start time for performance tracking */
     private $start_time = 0;
@@ -100,7 +150,18 @@ class SAPM_Update_Optimizer {
      * Setup all necessary hooks
      */
     public function setup_hooks(): void {
-        $strategy = $this->config['strategy'] ?? 'page_specific';
+        $strategy = $this->config['strategy'] ?? self::DEFAULTS['strategy'];
+
+        // Remember when a real update check last reached api.wordpress.org.
+        add_filter('http_response', [$this, 'record_update_check'], 10, 3);
+
+        // After an install, update or delete the next check must run again soon.
+        add_action('upgrader_process_complete', [$this, 'reset_plugins_page_cooldown'], 1);
+
+        // Stale data is refreshed on update pages for every strategy (not only cron_only).
+        if (is_admin() && !wp_doing_ajax() && !$this->is_background_request()) {
+            add_action('admin_init', [$this, 'maybe_refresh_stale_transient'], 5);
+        }
 
         switch ($strategy) {
             case 'ttl_extension':
@@ -129,13 +190,121 @@ class SAPM_Update_Optimizer {
 
     /**
      * Strategy 1: TTL Extension
-     * Extends the transient TTL to reduce check frequency
+     * Reduces update check frequency by blocking outbound HTTP checks while
+     * the current transient is still fresh enough. We do NOT modify the
+     * update transient directly (which would be detected as a third-party
+     * updater); WordPress continues to use its own cached data normally.
      */
     private function setup_ttl_extension(): void {
-        // Extend plugin update transient TTL
-        add_filter('pre_set_site_transient_update_plugins', [$this, 'extend_transient_ttl'], 1);
-        add_filter('pre_set_site_transient_update_themes', [$this, 'extend_transient_ttl'], 1);
-        add_filter('pre_set_site_transient_update_core', [$this, 'extend_transient_ttl'], 1);
+        if ($this->is_background_request()) {
+            return; // Never throttle cron / WP-CLI: background and automatic updates must keep working.
+        }
+        add_filter('pre_http_request', [$this, 'maybe_throttle_update_request'], 5, 3);
+    }
+
+    /**
+     * Cron and WP-CLI requests are never throttled or blocked.
+     */
+    private function is_background_request(): bool {
+        return wp_doing_cron() || (defined('WP_CLI') && WP_CLI);
+    }
+
+    /**
+     * Core's "Check again" button on update-core.php must always reach the API.
+     */
+    private function is_forced_update_check(): bool {
+        if (!is_admin()) {
+            return false;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only detection of core's own "Check again" request.
+        return ($GLOBALS['pagenow'] ?? '') === 'update-core.php' && isset($_GET['force-check']);
+    }
+
+    /**
+     * http_response filter: store the time of successful real update checks.
+     */
+    public function record_update_check($response, array $args, string $url) {
+        if ($this->is_update_endpoint($url) && !is_wp_error($response)
+            && (int) wp_remote_retrieve_response_code($response) === 200) {
+            $now = time();
+            update_option(self::LAST_CHECK_OPTION, $now, false);
+            $category = self::endpoint_category($url);
+            if ($category !== '') {
+                $checks = get_option(self::LAST_CHECKS_OPTION, []);
+                $checks = is_array($checks) ? $checks : [];
+                $checks[$category] = $now;
+                update_option(self::LAST_CHECKS_OPTION, $checks, false);
+                $this->recorded[$category] = true;
+            }
+        }
+        return $response;
+    }
+
+    /**
+     * Endpoint category of an update URL: core, plugins, themes, translations or ''.
+     * Each category has its own timestamp, so a successful core check never throttles
+     * the plugins check that core runs right after it in the same request.
+     */
+    private static function endpoint_category(string $url): string {
+        $map = [
+            '/core/version-check' => 'core',
+            '/plugins/update-check' => 'plugins',
+            '/themes/update-check' => 'themes',
+            '/translations' => 'translations',
+        ];
+        foreach ($map as $needle => $category) {
+            if (stripos($url, $needle) !== false) {
+                return $category;
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Requests that install, update or delete code must reach the update API:
+     * core clears update_plugins after an upgrade and checks again right away.
+     */
+    private function is_upgrade_context(): bool {
+        if (function_exists('doing_action') && doing_action('upgrader_process_complete')) {
+            return true;
+        }
+        if (wp_doing_ajax()) {
+            // phpcs:ignore WordPress.Security.NonceVerification -- read-only detection, core verifies the nonce.
+            $action = isset($_REQUEST['action']) ? sanitize_key((string) $_REQUEST['action']) : '';
+            return in_array($action, self::UPGRADE_AJAX_ACTIONS, true);
+        }
+        return false;
+    }
+
+    /**
+     * Is a check allowed to pass in this request regardless of the strategy?
+     */
+    private function is_check_allowed_now(): bool {
+        return $this->is_allowed_page === true
+            || $this->stale_bypass
+            || $this->is_forced_update_check()
+            || $this->is_upgrade_context();
+    }
+
+    /**
+     * upgrader_process_complete: the forced plugins.php check may run again.
+     */
+    public function reset_plugins_page_cooldown(): void {
+        delete_transient('sapm_plugins_page_checked');
+    }
+
+    /**
+     * Make core run a fresh check on its next call without throwing away the update
+     * data it already has. Deleting the transient instead would leave an empty
+     * "no updates" transient behind whenever the following check fails.
+     */
+    private function expire_update_transient(string $name): void {
+        $transient = get_site_transient($name);
+        if (!is_object($transient)) {
+            return; // Nothing cached: core checks anyway.
+        }
+        $transient->last_checked = 0;
+        set_site_transient($name, $transient);
     }
 
     /**
@@ -143,15 +312,15 @@ class SAPM_Update_Optimizer {
      * Only allow update checks on specific pages
      */
     private function setup_page_specific(): void {
+        if ($this->is_background_request()) {
+            return; // Cron / WP-CLI always check normally.
+        }
+
         // Check page early
         add_action('admin_init', [$this, 'check_allowed_page'], 1);
-        
+
         // Block HTTP requests on non-allowed pages
         add_filter('pre_http_request', [$this, 'maybe_block_update_request'], 5, 3);
-        
-        // Still use TTL extension as backup
-        add_filter('pre_set_site_transient_update_plugins', [$this, 'extend_transient_ttl'], 1);
-        add_filter('pre_set_site_transient_update_themes', [$this, 'extend_transient_ttl'], 1);
     }
 
     /**
@@ -159,23 +328,18 @@ class SAPM_Update_Optimizer {
      * All update checks happen via WP-Cron, admin pages read from cache
      */
     private function setup_cron_only(): void {
-        // Block ALL update HTTP requests in admin (not cron)
-        if (!wp_doing_cron()) {
+        // Block update HTTP requests outside WP-Cron and WP-CLI (wp plugin update must see updates).
+        if (!$this->is_background_request()) {
             add_filter('pre_http_request', [$this, 'block_all_update_requests'], 5, 3);
         }
 
         // Ensure cron job exists
         $this->ensure_update_cron();
-        
-        // Check if transient is stale and needs immediate refresh
-        // This handles cases where admin logs in after long period of inactivity
-        if (is_admin() && !wp_doing_ajax() && !wp_doing_cron()) {
-            add_action('admin_init', [$this, 'maybe_refresh_stale_transient'], 5);
-            
-            // Force check on plugins page if configured
-            if ($this->config['force_check_on_plugins_page'] ?? false) {
-                add_action('admin_init', [$this, 'check_allowed_page'], 1);
-            }
+
+        // Update pages may always check; force_check_on_plugins_page only controls the
+        // extra refresh on plugins.php (see check_allowed_page()).
+        if (is_admin() && !wp_doing_ajax() && !$this->is_background_request()) {
+            add_action('admin_init', [$this, 'check_allowed_page'], 1);
         }
     }
     
@@ -184,38 +348,51 @@ class SAPM_Update_Optimizer {
      * This runs once per admin session to ensure accurate update counts
      */
     public function maybe_refresh_stale_transient(): void {
+        // Only on update related pages, so other admin pages skip the option reads.
+        if (!$this->is_update_page()) {
+            return;
+        }
+
         // Only run once per hour to avoid excessive refreshes
         $last_stale_check = get_transient('sapm_stale_check_done');
         if ($last_stale_check) {
             return;
         }
         
-        $transient = get_site_transient('update_plugins');
-        
-        // If transient doesn't exist or is missing last_checked, refresh
-        if (!$transient || !isset($transient->last_checked)) {
-            $this->schedule_immediate_refresh();
-            set_transient('sapm_stale_check_done', true, HOUR_IN_SECONDS);
-            return;
-        }
-        
-        // Calculate max stale time based on cron interval
-        $interval = $this->config['cron_interval'] ?? 'twicedaily';
-        $max_stale_hours = match($interval) {
-            'hourly' => 2,      // Max 2 hours stale for hourly
-            'twicedaily' => 14, // Max 14 hours stale for twicedaily  
-            'daily' => 26,      // Max 26 hours stale for daily
-            default => 14,
-        };
-        
-        $hours_ago = (time() - $transient->last_checked) / HOUR_IN_SECONDS;
-        
-        // If transient is too stale, schedule immediate refresh
-        if ($hours_ago > $max_stale_hours) {
+        // Age of the data = last *successful* plugins check. The transient's last_checked
+        // cannot be used: core bumps it before every request, also a skipped one.
+        $last_checked = $this->get_last_check_time('plugins');
+
+        if (!$last_checked || (time() - $last_checked) / HOUR_IN_SECONDS > $this->max_stale_hours()) {
+            // Refresh now on this update page (does not depend on WP-Cron running) and
+            // also schedule a background refresh for the other categories.
+            $this->stale_bypass = true;
+            $this->expire_update_transient('update_plugins');
+            $this->expire_update_transient('update_themes');
             $this->schedule_immediate_refresh();
         }
-        
+
         set_transient('sapm_stale_check_done', true, HOUR_IN_SECONDS);
+    }
+
+    /**
+     * Hours after which update data counts as stale, per strategy.
+     */
+    private function max_stale_hours(): int {
+        $strategy = $this->config['strategy'] ?? self::DEFAULTS['strategy'];
+        if ($strategy === 'ttl_extension') {
+            return max(1, (int) ($this->config['ttl_hours'] ?? 24)) + 1;
+        }
+        if ($strategy === 'cron_only') {
+            // Plain array: match() would need PHP 8.0.
+            $stale_limits = [
+                'hourly'     => 2,
+                'twicedaily' => 14,
+                'daily'      => 26,
+            ];
+            return $stale_limits[$this->config['cron_interval'] ?? 'twicedaily'] ?? 14;
+        }
+        return 14;
     }
     
     /**
@@ -242,13 +419,23 @@ class SAPM_Update_Optimizer {
         if ($this->is_allowed_page && 
             $this->config['force_check_on_plugins_page'] && 
             $pagenow === 'plugins.php') {
-            // Clear update cache to force fresh check
-            // Only do this once per session
-            if (!get_transient('sapm_plugins_page_checked')) {
-                delete_site_transient('update_plugins');
-                set_transient('sapm_plugins_page_checked', true, 60); // 1 minute cooldown
+            // Clear the update cache to force a fresh check, but only when the last real
+            // check is older than an hour (each forced check costs several outbound requests).
+            // Same 1 hour window core uses on plugins.php; the cached data is kept if the check fails.
+            $last_checked = $this->get_last_check_time('plugins');
+            if ((!$last_checked || (time() - $last_checked) >= HOUR_IN_SECONDS)
+                && !get_transient('sapm_plugins_page_checked')) {
+                $this->expire_update_transient('update_plugins');
+                set_transient('sapm_plugins_page_checked', true, HOUR_IN_SECONDS);
             }
         }
+    }
+
+    /**
+     * Is the current admin page one where update data is shown or refreshed?
+     */
+    private function is_update_page(): bool {
+        return in_array($GLOBALS['pagenow'] ?? '', self::UPDATE_PAGES, true);
     }
 
     /**
@@ -257,8 +444,9 @@ class SAPM_Update_Optimizer {
     private function is_update_endpoint(string $url): bool {
         $blocked = $this->config['blocked_endpoints'] ?? self::DEFAULTS['blocked_endpoints'];
         
-        foreach ($blocked as $pattern) {
-            if (strpos($url, $pattern) !== false) {
+        foreach ((array) $blocked as $pattern) {
+            $pattern = trim((string) $pattern);
+            if ($pattern !== '' && stripos($url, $pattern) !== false) {
                 return true;
             }
         }
@@ -288,28 +476,14 @@ class SAPM_Update_Optimizer {
      * unless they are in the whitelist.
      */
     private function is_blacklisted_updater(string $url): bool {
-        // Get all known plugin updater endpoints (block all automatically)
-        $all_known = array_keys(self::get_known_plugin_updaters());
-        
-        // Check against all known endpoints
-        foreach ($all_known as $pattern) {
-            if (stripos($url, $pattern) !== false) {
+        // Only endpoints the site admin selected in the settings are blocked.
+        $blacklist = $this->config['plugin_updater_blacklist'] ?? [];
+        foreach ((array) $blacklist as $pattern) {
+            $pattern = trim((string) $pattern);
+            if ($pattern !== '' && stripos($url, $pattern) !== false) {
                 return true;
             }
         }
-        
-        // Also check custom blacklist entries from config
-        $custom_blacklist = $this->config['plugin_updater_blacklist'] ?? [];
-        $all_known_patterns = $all_known; // Already have this
-        
-        // Only check custom entries that are not in known list
-        $custom_only = array_diff($custom_blacklist, $all_known_patterns);
-        foreach ($custom_only as $pattern) {
-            if (stripos($url, $pattern) !== false) {
-                return true;
-            }
-        }
-        
         return false;
     }
 
@@ -321,6 +495,40 @@ class SAPM_Update_Optimizer {
      * @param string $url Request URL
      * @return mixed
      */
+    /**
+     * Throttle update HTTP requests so they only run after the configured TTL.
+     * Used by setup_ttl_extension(). Unlike the previous transient filter
+     * approach, this only blocks the outbound HTTP request - WordPress keeps
+     * using its own update cache normally.
+     *
+     * @param mixed  $preempt False to continue.
+     * @param array  $args    Request args.
+     * @param string $url     Target URL.
+     * @return mixed
+     */
+    public function maybe_throttle_update_request($preempt, array $args, string $url) {
+        if ($preempt !== false) {
+            return $preempt;
+        }
+        if (!$this->is_update_endpoint($url)) {
+            return $preempt;
+        }
+        if ($this->is_forced_update_check() || $this->stale_bypass || $this->is_upgrade_context()) {
+            return $preempt;
+        }
+        // Throttle per endpoint category; allow the first-ever check of each category.
+        $category = self::endpoint_category($url);
+        $last_checked = $category !== '' ? $this->get_last_check_time($category) : 0;
+        if (!$last_checked) {
+            return $preempt;
+        }
+        $ttl_seconds = (int) ($this->config['ttl_hours'] ?? 24) * HOUR_IN_SECONDS;
+        if ((time() - $last_checked) < $ttl_seconds) {
+            return $this->create_cached_response($url, 'ttl_throttle');
+        }
+        return $preempt;
+    }
+
     public function maybe_block_update_request($preempt, array $args, string $url) {
         // If already blocked, return that
         if ($preempt !== false) {
@@ -329,8 +537,8 @@ class SAPM_Update_Optimizer {
 
         // Check if it's an update endpoint
         if (!$this->is_update_endpoint($url)) {
-            // Check if it's a blacklisted plugin updater
-            if ($this->is_blacklisted_updater($url)) {
+            // Blocked third-party updater, except where update checks are allowed (installs and updates included).
+            if ($this->is_blacklisted_updater($url) && !$this->is_whitelisted_updater($url) && !$this->is_check_allowed_now()) {
                 return $this->create_cached_response($url, 'blacklisted');
             }
             return $preempt;
@@ -341,8 +549,8 @@ class SAPM_Update_Optimizer {
             return $preempt;
         }
 
-        // If on allowed page, let it through
-        if ($this->is_allowed_page === true) {
+        // Allowed page, core's "Check again", stale data or an install/update: let it through.
+        if ($this->is_check_allowed_now()) {
             return $preempt;
         }
 
@@ -358,13 +566,20 @@ class SAPM_Update_Optimizer {
             return $preempt;
         }
 
-        // Block all update endpoints
+        if ($this->is_whitelisted_updater($url)) {
+            return $preempt;
+        }
+
+        // Block all update endpoints, except where the admin explicitly asks for a check.
         if ($this->is_update_endpoint($url)) {
+            if ($this->is_check_allowed_now()) {
+                return $preempt;
+            }
             return $this->create_cached_response($url, 'cron_only');
         }
 
-        // Block blacklisted plugin updaters
-        if ($this->is_blacklisted_updater($url)) {
+        // Block blacklisted plugin updaters, except where update checks are allowed (installs and updates included).
+        if ($this->is_blacklisted_updater($url) && !$this->is_check_allowed_now()) {
             return $this->create_cached_response($url, 'blacklisted');
         }
 
@@ -372,7 +587,17 @@ class SAPM_Update_Optimizer {
     }
 
     /**
-     * Create a cached/empty response for blocked requests
+     * Short-circuit response for a skipped update request.
+     *
+     * Returns an empty 503 response so WordPress (and well-behaved third-party
+     * updaters) treat the check as failed and keep the update data they already
+     * have. Faking an empty "no updates" 200 response would be persisted by core
+     * and hide available (security) updates. A WP_Error is deliberately NOT used:
+     * core would then log "An unexpected error occurred. Something may be wrong
+     * with WordPress.org..." via wp_trigger_error() and retry over plain HTTP on
+     * every skipped check.
+     *
+     * @return array
      */
     private function create_cached_response(string $url, string $reason): array {
         // Log blocked request
@@ -382,10 +607,6 @@ class SAPM_Update_Optimizer {
             'time' => microtime(true),
         ];
 
-        // Determine response body based on endpoint type
-        // WordPress expects specific structure for different update endpoints
-        $body = $this->get_cached_response_body($url);
-        
         // WooPayments incentives expects 204 No Content when no incentives available
         if (strpos($url, 'wcpay/incentives') !== false) {
             return [
@@ -396,7 +617,7 @@ class SAPM_Update_Optimizer {
                 'body' => '', // 204 has no body
                 'response' => [
                     'code' => 204,
-                    'message' => 'No Content (SAPM Cached)',
+                    'message' => 'No Content (ALTOS Cached)',
                 ],
                 'cookies' => [],
                 'filename' => null,
@@ -407,101 +628,14 @@ class SAPM_Update_Optimizer {
             'headers' => [
                 'content-type' => 'application/json',
             ],
-            'body' => json_encode($body),
+            'body' => '',
             'response' => [
-                'code' => 200,
-                'message' => 'OK (SAPM Cached)',
+                'code' => 503,
+                'message' => 'Service Unavailable (skipped by ALTOS Update Optimizer: ' . $reason . ')',
             ],
             'cookies' => [],
             'filename' => null,
         ];
-    }
-
-    /**
-     * Get appropriate cached response body based on URL
-     * 
-     * @param string $url The request URL
-     * @return array Response body structure
-     */
-    private function get_cached_response_body(string $url): array {
-        // Plugin update check - WordPress expects specific structure
-        if (strpos($url, 'plugins/update-check') !== false) {
-            return [
-                'plugins' => [],      // No updates available
-                'translations' => [], // No translation updates
-                'no_update' => [],    // No plugins need updating
-            ];
-        }
-        
-        // Theme update check
-        if (strpos($url, 'themes/update-check') !== false) {
-            return [
-                'themes' => [],       // No theme updates
-                'translations' => [], // No translation updates
-                'no_update' => [],    // No themes need updating
-            ];
-        }
-        
-        // Core version check
-        if (strpos($url, 'core/version-check') !== false) {
-            global $wp_version;
-            return [
-                'offers' => [],
-                'translations' => [],
-            ];
-        }
-        
-        // Translation updates
-        if (strpos($url, '/translations') !== false) {
-            return [
-                'translations' => [],
-            ];
-        }
-        
-        // WooPayments incentives check - return empty incentives
-        // This saves ~0.6s per admin page load
-        if (strpos($url, 'wcpay/incentives') !== false) {
-            return [];
-        }
-        
-        // Generic third-party plugin updater - return empty valid response
-        // Most expect either empty array, false, or simple structure
-        return [];
-    }
-
-    /**
-     * Extend transient TTL
-     * 
-     * @param mixed $transient The transient value being set
-     * @return mixed
-     */
-    public function extend_transient_ttl($transient) {
-        if (!$transient || !is_object($transient)) {
-            return $transient;
-        }
-
-        // Get configured TTL
-        $ttl_hours = $this->config['ttl_hours'] ?? self::DEFAULTS['ttl_hours'];
-        
-        // Calculate new check time — trick WordPress into thinking the check
-        // happened recently so it won't issue a new HTTP check until TTL expires.
-        $new_check_time = time() + ($ttl_hours * HOUR_IN_SECONDS) - (12 * HOUR_IN_SECONDS);
-        
-        // WordPress uses 'last_checked' property
-        if (isset($transient->last_checked)) {
-            // Store original for comparison
-            $original_last_checked = $transient->last_checked;
-            
-            // Set a marker so we know this was modified
-            if (!isset($transient->sapm_extended)) {
-                $transient->sapm_extended = true;
-                $transient->sapm_original_check = $original_last_checked;
-                // Apply the extended TTL
-                $transient->last_checked = $new_check_time;
-            }
-        }
-
-        return $transient;
     }
 
     /**
@@ -522,27 +656,46 @@ class SAPM_Update_Optimizer {
      * Unschedule cron job
      */
     public function unschedule_cron(): void {
-        $timestamp = wp_next_scheduled('sapm_cron_update_check');
-        if ($timestamp) {
-            wp_unschedule_event($timestamp, 'sapm_cron_update_check');
-        }
+        // Clears every instance (duplicates included), not only the next one.
+        wp_clear_scheduled_hook('sapm_cron_update_check');
     }
 
     /**
      * Run update check via cron
      */
     public function run_cron_update_check(): void {
-        // Force update check
-        delete_site_transient('update_plugins');
-        delete_site_transient('update_themes');
-        delete_site_transient('update_core');
-        
-        wp_update_plugins();
-        wp_update_themes();
-        wp_version_check();
-        
+        $this->run_fresh_checks();
+
         // Log the check
         update_option('sapm_last_cron_update_check', time(), false);
+    }
+
+    /**
+     * Run fresh plugin, theme and core checks. The cached update data is only marked
+     * as expired, so a failed check (timeout, API down) keeps the previous results.
+     *
+     * @return array{plugins:bool,themes:bool,core:bool} true where the API answered 200
+     */
+    private function run_fresh_checks(): array {
+        // record_update_check() reports which categories got a 200 during this run.
+        if (!has_filter('http_response', [$this, 'record_update_check'])) {
+            add_filter('http_response', [$this, 'record_update_check'], 10, 3);
+        }
+        $this->recorded = [];
+
+        $this->expire_update_transient('update_plugins');
+        $this->expire_update_transient('update_themes');
+        $this->expire_update_transient('update_core');
+
+        wp_update_plugins();
+        wp_update_themes();
+        wp_version_check([], true);
+
+        return [
+            'plugins' => !empty($this->recorded['plugins']),
+            'themes'  => !empty($this->recorded['themes']),
+            'core'    => !empty($this->recorded['core']),
+        ];
     }
 
     /**
@@ -551,16 +704,17 @@ class SAPM_Update_Optimizer {
     public function maybe_show_stale_indicator(): void {
         // Only show on relevant pages
         global $pagenow;
-        if (!in_array($pagenow, ['plugins.php', 'update-core.php', 'themes.php'])) {
+        if (!in_array($pagenow, ['plugins.php', 'update-core.php', 'themes.php'], true)
+            || !current_user_can('update_plugins')) {
             return;
         }
 
-        $transient = get_site_transient('update_plugins');
-        if (!$transient || !isset($transient->last_checked)) {
+        // Real age of the data (core's last_checked moves on every attempt, also a skipped one).
+        $last_checked = $this->get_last_check_time('plugins');
+        if (!$last_checked) {
             return;
         }
 
-        $last_checked = $transient->last_checked;
         $hours_ago = round((time() - $last_checked) / HOUR_IN_SECONDS, 1);
         
         // Only show if older than 1 hour
@@ -572,22 +726,44 @@ class SAPM_Update_Optimizer {
             '<span class="sapm-update-indicator" style="color: #666; font-style: italic;">%s</span>',
             sprintf(
                 /* translators: %s: hours ago */
-                esc_html__('Updates checked %s hours ago', 'sapm'),
+                esc_html__('Updates checked %s hours ago', 'altos'),
                 number_format($hours_ago, 1)
             )
         );
 
-        // Add refresh link if not on allowed page
-        if (!$this->is_allowed_page) {
+        // Refresh link everywhere except the page the link leads to.
+        if ($pagenow !== 'update-core.php') {
             $refresh_url = admin_url('update-core.php?force-check=1');
             $message .= sprintf(
                 ' | <a href="%s">%s</a>',
                 esc_url($refresh_url),
-                esc_html__('Check now', 'sapm')
+                esc_html__('Check now', 'altos')
             );
         }
 
-        echo '<div class="notice notice-info is-dismissible"><p>' . $message . '</p></div>';
+        echo '<div class="notice notice-info is-dismissible"><p>' . wp_kses_post($message) . '</p></div>';
+    }
+
+    /**
+     * Return the unix timestamp of the most recent plugin-update check, or 0.
+     */
+    private function get_last_check_time(string $category = 'plugins'): int {
+        // Core bumps update_*->last_checked *before* every request (even a blocked
+        // one), so it cannot be used for throttling. Use our own record instead.
+        $checks = $this->get_last_checks();
+        if ($checks) {
+            return (int) ($checks[$category] ?? 0);
+        }
+        // Before 2.0 only one timestamp (any endpoint) was stored.
+        return (int) get_option(self::LAST_CHECK_OPTION, 0);
+    }
+
+    /**
+     * @return array<string,int> Last successful check per endpoint category.
+     */
+    private function get_last_checks(): array {
+        $checks = get_option(self::LAST_CHECKS_OPTION, []);
+        return is_array($checks) ? $checks : [];
     }
 
     /**
@@ -598,14 +774,16 @@ class SAPM_Update_Optimizer {
             return;
         }
 
-        echo "\n<!-- SAPM Update Optimizer Debug:\n";
-        echo "Strategy: " . ($this->config['strategy'] ?? 'unknown') . "\n";
-        echo "Is Allowed Page: " . ($this->is_allowed_page ? 'Yes' : 'No') . "\n";
-        echo "Blocked Requests:\n";
+        $lines = [];
+        $lines[] = 'SAPM Update Optimizer Debug:';
+        $lines[] = 'Strategy: ' . ($this->config['strategy'] ?? 'unknown');
+        $lines[] = 'Is Allowed Page: ' . ($this->is_allowed_page ? 'Yes' : 'No');
+        $lines[] = 'Blocked Requests:';
         foreach ($this->blocked_requests as $request) {
-            echo "  - [{$request['reason']}] {$request['url']}\n";
+            $lines[] = '  - [' . $request['reason'] . '] ' . $request['url'];
         }
-        echo "-->\n";
+        // Emitted as a real HTML comment (invisible); esc_html() keeps the content from closing it.
+        echo "\n<!--\n" . esc_html(implode("\n", $lines)) . "\n-->\n";
     }
 
     /**
@@ -613,7 +791,72 @@ class SAPM_Update_Optimizer {
      */
     private function load_config(): void {
         $saved = get_option('sapm_update_optimizer_config', []);
+        if (!is_array($saved)) {
+            $saved = [];
+        }
+        if ($saved && (int) ($saved['_migrated'] ?? 0) < self::CONFIG_MIGRATION) {
+            $saved = self::migrate_saved_config($saved);
+            update_option('sapm_update_optimizer_config', $saved, false);
+        }
         $this->config = array_merge(self::DEFAULTS, $saved);
+    }
+
+    /**
+     * One-time migration of a saved config (runs once, then "_migrated" is stored).
+     *
+     * 1: drop api.zizicache.com from the updater blacklist, but only when the saved
+     *    list is still the untouched pre-2.0 default. A list the admin edited is kept.
+     * 2: known updater hosts of the pre-2.0 list that no plugin uses are removed from both lists
+     *    (they never matched a request), too broad ones are replaced (RETIRED_UPDATER_HOSTS).
+     */
+    public static function migrate_saved_config(array $saved): array {
+        $done = (int) ($saved['_migrated'] ?? 0);
+        if ($done < 1 && isset($saved['plugin_updater_blacklist']) && is_array($saved['plugin_updater_blacklist'])) {
+            $list = array_map(static function ($v) {
+                return trim((string) $v);
+            }, $saved['plugin_updater_blacklist']);
+            $legacy = self::LEGACY_BLACKLIST;
+            sort($list);
+            sort($legacy);
+            if ($list === $legacy) {
+                $saved['plugin_updater_blacklist'] = self::DEFAULTS['plugin_updater_blacklist'];
+            }
+        }
+        if ($done < 2) {
+            foreach (['plugin_updater_blacklist', 'plugin_updater_whitelist'] as $key) {
+                if (isset($saved[$key]) && is_array($saved[$key])) {
+                    $saved[$key] = self::replace_retired_hosts($saved[$key]);
+                }
+            }
+        }
+        $saved['_migrated'] = self::CONFIG_MIGRATION;
+        return $saved;
+    }
+
+    /**
+     * A host list with the retired known hosts removed or replaced, order and other entries kept.
+     *
+     * @param array $list
+     * @return string[]
+     */
+    private static function replace_retired_hosts(array $list): array {
+        $out = [];
+        foreach ($list as $entry) {
+            if (!is_string($entry)) {
+                continue;
+            }
+            $key = strtolower(trim($entry));
+            if (array_key_exists($key, self::RETIRED_UPDATER_HOSTS)) {
+                $entry = self::RETIRED_UPDATER_HOSTS[$key];
+                if ($entry === null) {
+                    continue;
+                }
+            }
+            if (!in_array($entry, $out, true)) {
+                $out[] = $entry;
+            }
+        }
+        return $out;
     }
 
     /**
@@ -630,22 +873,30 @@ class SAPM_Update_Optimizer {
         $new_strategy = $this->config['strategy'] ?? 'cron_only';
         $new_interval = $this->config['cron_interval'] ?? 'twicedaily';
         
-        if ($old_strategy !== $new_strategy || $old_interval !== $new_interval) {
+        if (!$this->is_enabled() || $new_strategy !== 'cron_only') {
+            // Disabled or another strategy: no background check event may stay behind.
             $this->unschedule_cron();
-            if ($new_strategy === 'cron_only' && $this->is_enabled()) {
-                $this->ensure_update_cron();
-            }
+        } elseif ($old_strategy !== $new_strategy || $old_interval !== $new_interval || empty($old_config['enabled'])) {
+            $this->unschedule_cron();
+            $this->ensure_update_cron();
         }
         
         // update_option returns false if value unchanged - that's not an error
         // We use serialize comparison to check if actually different
         $current_saved = get_option('sapm_update_optimizer_config', []);
-        if (serialize($current_saved) === serialize($this->config)) {
+        if (wp_json_encode($current_saved) === wp_json_encode($this->config)) {
             // Config unchanged - return true (not an error)
             return true;
         }
         
         return update_option('sapm_update_optimizer_config', $this->config, false);
+    }
+
+    /**
+     * Configuration of a site that never saved the settings.
+     */
+    public static function default_config(): array {
+        return self::DEFAULTS;
     }
 
     /**
@@ -677,75 +928,39 @@ class SAPM_Update_Optimizer {
     }
 
     /**
-     * Get statistics about blocked requests
-     */
-    public function get_stats(): array {
-        $transient = get_site_transient('update_plugins');
-        $theme_transient = get_site_transient('update_themes');
-        $breakdown = self::get_update_breakdown();
-        $next_cron = wp_next_scheduled('sapm_cron_update_check');
-        $last_cron = get_option('sapm_last_cron_update_check', 0);
-        
-        return [
-            'enabled' => $this->is_enabled(),
-            'strategy' => $this->config['strategy'] ?? 'unknown',
-            'blocked_this_request' => count($this->blocked_requests),
-            'blocked_details' => $this->blocked_requests,
-            'plugin_updates_cached' => $breakdown['plugins'],
-            'theme_updates_cached' => $breakdown['themes'],
-            'translation_updates_cached' => $breakdown['translations'],
-            'core_updates_cached' => $breakdown['core'],
-            'last_plugin_check' => $transient->last_checked ?? null,
-            'last_theme_check' => $theme_transient->last_checked ?? null,
-            'last_cron_check' => $last_cron,
-            'next_cron_check' => $next_cron,
-            'config' => $this->config,
-        ];
-    }
-
-    /**
      * Force update check now (for manual refresh)
      */
     public function force_update_check(): array {
         // Temporarily disable our hooks
+        remove_filter('pre_http_request', [$this, 'maybe_throttle_update_request'], 5);
         remove_filter('pre_http_request', [$this, 'maybe_block_update_request'], 5);
         remove_filter('pre_http_request', [$this, 'block_all_update_requests'], 5);
         
-        // Clear transients
-        delete_site_transient('update_plugins');
-        delete_site_transient('update_themes');
-        delete_site_transient('update_core');
-        
-        // Run checks
-        $plugin_result = wp_update_plugins();
-        $theme_result = wp_update_themes();
-        $core_result = wp_version_check();
-        
-        // Re-enable hooks
-        $strategy = $this->config['strategy'] ?? 'page_specific';
-        if ($strategy === 'page_specific') {
-            add_filter('pre_http_request', [$this, 'maybe_block_update_request'], 5, 3);
-        } elseif ($strategy === 'cron_only' && !wp_doing_cron()) {
-            add_filter('pre_http_request', [$this, 'block_all_update_requests'], 5, 3);
+        // Run checks (cached data is kept if a check fails)
+        $checked = $this->run_fresh_checks();
+
+        // Re-enable hooks (never in WP-Cron or WP-CLI, which are not blocked)
+        $strategy = $this->config['strategy'] ?? self::DEFAULTS['strategy'];
+        if ($this->is_enabled() && !$this->is_background_request()) {
+            if ($strategy === 'ttl_extension') {
+                add_filter('pre_http_request', [$this, 'maybe_throttle_update_request'], 5, 3);
+            } elseif ($strategy === 'page_specific') {
+                add_filter('pre_http_request', [$this, 'maybe_block_update_request'], 5, 3);
+            } elseif ($strategy === 'cron_only') {
+                add_filter('pre_http_request', [$this, 'block_all_update_requests'], 5, 3);
+            }
         }
-        
+
+        delete_transient('sapm_plugins_page_checked');
+
         return [
-            'success' => true,
-            'plugins' => $plugin_result,
-            'themes' => $theme_result,
-            'core' => $core_result,
+            // The plugins check is what the badge and the plugins list rely on.
+            'success' => $checked['plugins'],
+            'plugins' => $checked['plugins'],
+            'themes' => $checked['themes'],
+            'core' => $checked['core'],
             'timestamp' => time(),
         ];
-    }
-
-    /**
-     * Get badge count without triggering update check
-     * This is what the admin menu uses
-     */
-    public static function get_update_count(): int {
-        $breakdown = self::get_update_breakdown();
-
-        return $breakdown['total'];
     }
 
     /**
@@ -822,120 +1037,151 @@ class SAPM_Update_Optimizer {
     }
 
     /**
-     * Get known plugin updaters with plugin file mapping
-     * Returns: [endpoint => ['name' => display_name, 'plugin_file' => plugin_file_pattern]]
+     * Known third-party updater hosts: [pattern => ['name' => label, 'plugins' => plugin folders]].
+     * A pattern blocks a request when the request URL contains it (any case). Every entry was checked
+     * against the code of the plugin (file noted); entries without such a check are not listed.
+     * Other plugins can add theirs with the filter altos_known_plugin_updaters.
      */
     public static function get_known_plugin_updaters_with_mapping(): array {
-        return [
+        $known = [
+            // zizi-cache: src/Updater.php and src/LicenseManager.php (api.zizicache.com/v1/...).
             'api.zizicache.com' => [
                 'name' => 'ZiziCache',
-                'plugin_file' => 'zizi-cache/zizi-cache.php',
+                'plugins' => ['zizi-cache'],
             ],
-            'translations.duplicator.com' => [
+            // duplicator-pro: addons/probase/src/License/License.php, EDD updater and licence on duplicator.com.
+            'https://duplicator.com/' => [
                 'name' => 'Duplicator Pro',
-                'plugin_file' => 'duplicator-pro/duplicator-pro.php',
+                'plugins' => ['duplicator-pro'],
             ],
-            'developer.flavor.dev' => [
-                'name' => 'FlyingPress',
-                'plugin_file' => 'flying-press/flying-press.php',
+            // duplicator-pro: classes/class.constants.php TRANSLATIONS_API_URL.
+            'translations.duplicator.com' => [
+                'name' => 'Duplicator Pro translations',
+                'plugins' => ['duplicator-pro'],
             ],
-            'flavor.dev' => [
-                'name' => 'FlyingPress (alt)',
-                'plugin_file' => 'flying-press/flying-press.php',
-            ],
-            'public-api.wordpress.com/wpcom/v2/wcpay' => [
-                'name' => 'WooCommerce Payments',
-                'plugin_file' => 'woocommerce-payments/woocommerce-payments.php',
-            ],
-            'my.elementor.com' => [
+            // elementor-pro: license/api.php BASE_URL, version and licence checks. Elementor (free) uses other paths.
+            'my.elementor.com/api/v2/' => [
                 'name' => 'Elementor Pro',
-                'plugin_file' => 'elementor-pro/elementor-pro.php',
+                'plugins' => ['elementor-pro'],
             ],
-            'developer.flavor.dev/perfmatters' => [
+            // flying-press: licensing/src/Client.php and License.php, SureCart licences (shared by plugins sold with SureCart).
+            'api.surecart.com/v1/public/licenses' => [
+                'name' => 'FlyingPress',
+                'plugins' => ['flying-press'],
+            ],
+            // perfmatters: perfmatters.php PERFMATTERS_STORE_URL, EDD updater and licence.
+            'perfmatters.io' => [
                 'name' => 'Perfmatters',
-                'plugin_file' => 'perfmatters/perfmatters.php',
+                'plugins' => ['perfmatters'],
             ],
-            'developer.flavor.dev/wpgrid' => [
-                'name' => 'WP Grid Builder',
-                'plugin_file' => 'wp-grid-builder/wp-grid-builder.php',
+            // wp-rocket: inc/Engine/Plugin/UpdaterSubscriber.php UPDATE_ENDPOINT.
+            'api.wp-rocket.me/check_update.php' => [
+                'name' => 'WP Rocket',
+                'plugins' => ['wp-rocket'],
             ],
-            'developer.flavor.dev/metabox' => [
-                'name' => 'Meta Box',
-                'plugin_file' => 'meta-box/meta-box.php',
-            ],
-            'developer.flavor.dev/generateblocks' => [
-                'name' => 'GenerateBlocks',
-                'plugin_file' => 'generateblocks/generateblocks.php',
-            ],
-            'developer.flavor.dev/generatepress' => [
-                'name' => 'GeneratePress Premium',
-                'plugin_file' => 'gp-premium/gp-premium.php',
+            // woocommerce: src/Internal/Admin/Suggestions/Incentives/WooPayments.php, payment offers in wp-admin.
+            'public-api.wordpress.com/wpcom/v2/wcpay/incentives' => [
+                'name' => 'WooPayments offers',
+                'plugins' => ['woocommerce', 'woocommerce-payments'],
             ],
         ];
+
+        $filtered = function_exists('apply_filters') ? apply_filters('altos_known_plugin_updaters', $known) : $known;
+        if (!is_array($filtered)) {
+            return $known;
+        }
+        $clean = [];
+        foreach ($filtered as $pattern => $info) {
+            $pattern = trim((string) $pattern);
+            if ($pattern === '' || strlen($pattern) > 200 || !is_array($info)) {
+                continue;
+            }
+            $folders = [];
+            foreach ((array) ($info['plugins'] ?? ($info['plugin_file'] ?? [])) as $plugin) {
+                $folder = self::plugin_folder((string) $plugin);
+                if ($folder !== '' && !in_array($folder, $folders, true)) {
+                    $folders[] = $folder;
+                }
+            }
+            if (!$folders) {
+                continue;
+            }
+            $name = trim((string) ($info['name'] ?? ''));
+            $clean[$pattern] = [
+                'name' => $name !== '' ? $name : $pattern,
+                'plugins' => $folders,
+            ];
+        }
+        return $clean;
     }
 
     /**
-     * Get known plugin updaters filtered by installed plugins (for UI display)
-     * Only shows plugins that are actually installed
-     * 
-     * @param bool $include_all If true, returns all known updaters (for advanced users)
-     * @return array [endpoint => display_name] filtered by installed plugins
+     * Folder of a plugin ("elementor-pro" for "elementor-pro/elementor-pro.php" or "elementor-pro"), or the
+     * file name of a single-file plugin ("hello.php").
+     */
+    private static function plugin_folder(string $plugin): string {
+        $plugin = trim(str_replace('\\', '/', $plugin), '/');
+        if ($plugin === '') {
+            return '';
+        }
+        $slash = strpos($plugin, '/');
+        return strtolower($slash === false ? $plugin : substr($plugin, 0, $slash));
+    }
+
+    /**
+     * Folders of the installed plugins (get_plugins(), cached by WordPress for the request).
+     *
+     * @return array<string,bool>
+     */
+    private static function installed_plugin_folders(): array {
+        if (!function_exists('get_plugins')) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
+        $folders = [];
+        foreach (array_keys((array) get_plugins()) as $file) {
+            $folder = self::plugin_folder((string) $file);
+            if ($folder !== '') {
+                $folders[$folder] = true;
+            }
+        }
+        return $folders;
+    }
+
+    /**
+     * Known updaters of installed plugins (for the UI), matched by plugin folder, so a plugin whose main
+     * file has another name is found too.
+     *
+     * @param bool $include_all If true, returns all known updaters
+     * @return array [endpoint => display_name]
      */
     public static function get_installed_plugin_updaters(bool $include_all = false): array {
         if ($include_all) {
             return self::get_known_plugin_updaters();
         }
-
-        $all_updaters = self::get_known_plugin_updaters_with_mapping();
+        $folders = self::installed_plugin_folders();
         $installed = [];
-        
-        // Get list of all installed plugins
-        if (!function_exists('get_plugins')) {
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        }
-        $all_plugins = get_plugins();
-        $installed_plugin_files = array_keys($all_plugins);
-        
-        foreach ($all_updaters as $endpoint => $info) {
-            $plugin_file = $info['plugin_file'];
-            
-            // Check if plugin is installed
-            if (in_array($plugin_file, $installed_plugin_files, true)) {
-                $installed[$endpoint] = $info['name'];
+        foreach (self::get_known_plugin_updaters_with_mapping() as $endpoint => $info) {
+            foreach ($info['plugins'] as $folder) {
+                if (isset($folders[$folder])) {
+                    $installed[$endpoint] = $info['name'];
+                    break;
+                }
             }
         }
-        
         return $installed;
     }
 
     /**
-     * Get uninstalled plugin updaters (for "show all" toggle)
-     * 
-     * @return array [endpoint => display_name] for plugins NOT installed
+     * Known updaters of plugins that are not installed.
+     *
+     * @return array [endpoint => display_name]
      */
     public static function get_uninstalled_plugin_updaters(): array {
-        $all_updaters = self::get_known_plugin_updaters_with_mapping();
-        $uninstalled = [];
-        
-        if (!function_exists('get_plugins')) {
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        }
-        $all_plugins = get_plugins();
-        $installed_plugin_files = array_keys($all_plugins);
-        
-        foreach ($all_updaters as $endpoint => $info) {
-            $plugin_file = $info['plugin_file'];
-            
-            if (!in_array($plugin_file, $installed_plugin_files, true)) {
-                $uninstalled[$endpoint] = $info['name'];
-            }
-        }
-        
-        return $uninstalled;
+        return array_diff_key(self::get_known_plugin_updaters(), self::get_installed_plugin_updaters());
     }
 }
 
-// Initialize on plugins_loaded (after SAPM Core) — only in admin/cron context
+// Initialize on plugins_loaded (after SAPM Core) - only in admin/cron context
 if (is_admin() || wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) {
     add_action('plugins_loaded', ['SAPM_Update_Optimizer', 'init'], 0);
 }

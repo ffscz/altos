@@ -1,0 +1,120 @@
+/* ALTOS view: Rules > Request types. Values 1:1 from screens/04-request-types (design). Tokens from altos-ui.css. */
+
+.altos-ui .altos-rt-head > :first-child { max-width: 720px; }
+.altos-ui .altos-rt-head p strong { color: var(--altos-ink); font-weight: 600; }
+
+/* info box */
+.altos-ui .altos-rt-info { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--altos-blue-tint); color: var(--altos-blue-ink); font-size: 13px; line-height: 1.45; }
+.altos-ui .altos-rt-info > svg { flex: none; margin-top: 1px; }
+
+/* grid of cards */
+.altos-ui .altos-rt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 20px; }
+.altos-ui .altos-card.altos-rt { display: flex; flex-direction: column; box-shadow: none; overflow: hidden; }
+.altos-ui .altos-card.altos-rt > * { padding: 0; }
+
+/* header: type tile, name and endpoint, numbers */
+.altos-ui .altos-card.altos-rt > .altos-rt__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 22px; }
+.altos-ui .altos-rt__icon { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--altos-sub); display: inline-flex; align-items: center; justify-content: center; color: var(--altos-navy); }
+.altos-ui .altos-rt__name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.altos-ui .altos-rt__name > h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--altos-ink); }
+.altos-ui .altos-rt__name > code { padding: 0; border-radius: 0; background: none; font-family: var(--altos-font-mono); font-size: 12px; line-height: 1.45; color: var(--altos-muted); }
+.altos-ui .altos-rt-perf { display: flex; flex-direction: column; align-items: flex-end; text-align: end; font-variant-numeric: tabular-nums; }
+.altos-ui .altos-rt-perf__top { font-size: 14px; font-weight: 600; color: var(--altos-ink); }
+.altos-ui .altos-rt-perf__sub { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-rt-perf__sub[data-tone="ok"] { color: var(--altos-green-ink); }
+
+/* mode: segmented control over the full width, then the description */
+.altos-ui .altos-card.altos-rt > .altos-rt__mode { display: flex; flex-direction: column; gap: 10px; padding: 0 22px 16px; }
+.altos-ui .altos-rt__mode > .altos-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; width: 100%; padding: 3px; border-radius: 10px; background: var(--altos-sub); }
+.altos-ui .altos-rt__mode > .altos-seg > button { height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; font-size: 13px; font-weight: 500; color: var(--altos-muted); }
+.altos-ui .altos-rt__mode > .altos-seg > [aria-pressed="true"] { background: var(--altos-raised); box-shadow: 0 1px 2px rgba(17, 31, 70, .10); font-weight: 600; color: var(--altos-ink); }
+.altos-ui .altos-rt__mode > .altos-seg > button[data-label]::after { font-weight: 600; }
+.altos-ui .altos-rt__desc { margin: 0; font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-rt [data-altos-row][data-dirty] { box-shadow: inset 3px 0 0 var(--altos-ink); }
+
+/* plugin lists */
+.altos-ui .altos-card.altos-rt > .altos-rt__list { display: flex; flex-direction: column; gap: 10px; padding: 0 22px 18px; }
+.altos-ui .altos-rt__list > .altos-note { margin: 0; }
+.altos-ui .altos-rt__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.altos-ui .altos-rt-chips { display: contents; list-style: none; }
+.altos-ui .altos-rt-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 32px; white-space: nowrap; margin: 0; padding: 0 4px 0 12px; border-radius: 8px; background: var(--altos-skip-tint); color: var(--altos-ink2); font-size: 13px; font-weight: 500; }
+.altos-ui .altos-rt-chip[data-rt-kind="allow"] { background: var(--altos-green-tint); color: var(--altos-green-ink); }
+.altos-ui .altos-rt-chip--auto { gap: 6px; padding: 0 12px; background: none; border: 1px dashed var(--altos-line-strong); }
+.altos-ui .altos-rt-chip--auto[data-rt-kind="allow"] { background: none; border-color: var(--altos-green-line); }
+.altos-ui .altos-rt-chip--auto > svg { flex: none; width: 13px; height: 13px; }
+.altos-ui .altos-rt-chip__tag { flex: none; font: inherit; white-space: nowrap; }
+.altos-ui .altos-rt-chip__x { position: relative; flex: none; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+.altos-ui .altos-rt-chip__x::after { content: ""; position: absolute; inset: -4px; }
+.altos-ui .altos-rt-chip__x > svg { width: 12px; height: 12px; stroke-width: 2.2; }
+@media (hover: hover) {
+  .altos-ui .altos-rt-chip__x:hover { background: var(--altos-surface); }
+}
+.altos-ui .altos-rt-add { height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1px dashed var(--altos-line-strong); border-radius: 8px; background: var(--altos-surface); font-family: inherit; font-size: 13px; font-weight: 500; color: var(--altos-ink2); cursor: pointer; }
+.altos-ui .altos-rt-add > svg { width: 13px; height: 13px; stroke-width: 2.2; }
+@media (hover: hover) {
+  .altos-ui .altos-rt-add:hover { border-color: var(--altos-ink3); color: var(--altos-ink); }
+}
+
+/* plugin picker (inline, opens under the chips) */
+.altos-ui .altos-rt-pick { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--altos-border); border-radius: 10px; background: var(--altos-sub3); }
+.altos-ui .altos-rt-pick > .altos-field { max-width: none; }
+.altos-ui .altos-rt-pick__list { max-height: 220px; overflow: auto; overscroll-behavior: contain; margin: 0; padding: 0; list-style: none; }
+.altos-ui .altos-rt-pick__list button { display: flex; align-items: center; width: 100%; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; text-align: start; }
+.altos-ui .altos-rt-pick__list li:not(:has(button)) { padding: 6px 8px; color: var(--altos-muted); }
+@media (hover: hover) {
+  .altos-ui .altos-rt-pick__list button:hover { background: var(--altos-surface); }
+}
+
+/* WP-Cron: plugins with scheduled events */
+.altos-ui .altos-card.altos-rt > .altos-rt-sched { display: flex; flex-direction: column; gap: 8px; margin: 0 22px 18px; padding: 12px 14px; border-radius: 10px; background: var(--altos-sub3); }
+.altos-ui .altos-rt-sched__title { font-size: 12px; font-weight: 600; color: var(--altos-ink3); }
+.altos-ui .altos-rt-sched__list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.altos-ui .altos-rt-sched__list > li { margin: 0; padding: 2px 9px; border-radius: 999px; background: var(--altos-surface); border: 1px solid var(--altos-border); font-size: 12px; line-height: 1.45; color: var(--altos-ink2); }
+
+/* exceptions footer */
+.altos-ui .altos-card.altos-rt > .altos-rt__foot { margin-top: auto; border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-rt__foot-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 22px 8px; }
+.altos-ui .altos-rt__foot-title { font-size: 12px; font-weight: 600; color: var(--altos-ink3); }
+.altos-ui .altos-rt__foot-tools { display: inline-flex; align-items: center; gap: 12px; }
+.altos-ui .altos-rt-known-add { height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; font-family: inherit; font-size: 12px; font-weight: 500; color: var(--altos-ink); cursor: pointer; text-decoration: underline; }
+.altos-ui .altos-rt-known-add:disabled { color: var(--altos-dis); cursor: not-allowed; }
+@media (hover: hover) {
+  .altos-ui .altos-rt-known-add:not(:disabled):hover { background: var(--altos-sub); }
+}
+
+/* detection switch (Whitelist mode) in the exceptions row, small */
+.altos-ui .altos-rt-detect { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--altos-ink3); cursor: pointer; }
+.altos-ui .altos-rt-detect[hidden] { display: none; }
+.altos-ui .altos-rt-detect[data-dirty] { box-shadow: none; text-decoration: underline dotted; text-underline-offset: 3px; }
+.altos-ui .altos-switch.altos-rt-detect__switch { width: 32px; height: 18px; padding: 0; border: 0; background-color: var(--altos-track-off); background-image: none; }
+.altos-ui .altos-switch.altos-rt-detect__switch::before { top: 2px; inset-inline-start: 2px; width: 14px; height: 14px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+.altos-ui .altos-switch.altos-rt-detect__switch:checked { background-color: var(--altos-green); background-image: none; }
+.altos-ui .altos-switch.altos-rt-detect__switch:checked::before { width: 14px; height: 14px; translate: 14px; background: #FFFFFF; }
+
+/* exceptions list */
+.altos-ui .altos-rt-known { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0 22px 14px; list-style: none; }
+.altos-ui .altos-rt-known > li { margin: 0; }
+.altos-ui .altos-rt-known__none { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-rt-known__item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.altos-ui .altos-rt-known__item > code { padding: 0; border-radius: 0; background: none; font-family: var(--altos-font-mono); font-size: 12px; color: var(--altos-ink2); overflow-wrap: anywhere; }
+.altos-ui .altos-rt-known__end { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.altos-ui .altos-rt-known__effect { color: var(--altos-muted); }
+/* The 24 px buttons do not stretch the 19 px text row of the design */
+.altos-ui .altos-rt-known__acts { display: inline-flex; gap: 2px; margin-block: -3px; }
+.altos-ui .altos-rt-known__btn { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--altos-muted); cursor: pointer; }
+.altos-ui .altos-rt-known__btn > svg { width: 14px; height: 14px; }
+@media (hover: hover) {
+  .altos-ui .altos-rt-known__btn:hover { background: var(--altos-sub); color: var(--altos-ink); }
+  /* Edit and Remove show on hover and keyboard focus of the row; touch screens always show them */
+  .altos-ui .altos-rt-known__item:not(:hover):not(:focus-within) .altos-rt-known__acts { width: 0; margin-inline-start: -4px; overflow: hidden; opacity: 0; }
+}
+
+/* exception form (inline, under the list) */
+.altos-ui .altos-card.altos-rt .altos-rt-known-form { margin: 0 22px 14px; padding: 12px; border: 1px solid var(--altos-border); border-radius: 10px; background: var(--altos-sub3); }
+.altos-ui .altos-rt-known-form[hidden] { display: none; }
+.altos-ui .altos-rt-known-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.altos-ui .altos-rt-known-form .altos-field { max-width: none; }
+.altos-ui .altos-rt-known-plugins { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow: auto; overscroll-behavior: contain; padding: 8px; border: 1px solid var(--altos-border); border-radius: 8px; background: var(--altos-surface); }
+.altos-ui .altos-rt-known-plugins[hidden] { display: none; }
+.altos-ui .altos-rt-known-plugins > label { min-height: 28px; }
+.altos-ui .altos-rt-known-form [data-rt-known-error] { margin: 0; border-inline-start-color: var(--altos-red); }

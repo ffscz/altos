@@ -24,6 +24,20 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if (!class_exists('SAPM_Logic_Fixes', false) && file_exists(__DIR__ . '/class-sapm-logic-fixes.php')) {
+    require_once __DIR__ . '/class-sapm-logic-fixes.php';
+}
+if (!class_exists('SAPM_Asset_Guard', false) && file_exists(__DIR__ . '/class-sapm-asset-guard.php')) {
+    require_once __DIR__ . '/class-sapm-asset-guard.php';
+}
+
+if (!class_exists('ALTOS_Signed_Access', false) && is_file(__DIR__ . '/class-altos-signed-access.php')) {
+    require_once __DIR__ . '/class-altos-signed-access.php';
+}
+if (!class_exists('SAPM_URL_Map', false) && file_exists(__DIR__ . '/class-sapm-url-map.php')) {
+    require_once __DIR__ . '/class-sapm-url-map.php';
+}
+
 class SAPM_Frontend {
 
     private static $instance = null;
@@ -43,23 +57,44 @@ class SAPM_Frontend {
     /** @var bool Whether context was confirmed using WP conditionals (after 'wp' action) */
     private $context_confirmed = false;
 
+    /** @var string|null Request URI the early (pre-"wp") context was detected for */
+    private $early_uri = null;
+
+    /** @var array<string,string>|null WooCommerce page slugs, see wc_page_slugs() */
+    private $wc_page_slugs = null;
+
     /** @var array Plugins disabled on this frontend request */
     private $disabled_plugins = [];
 
     /** @var array Assets dequeued on this frontend request */
     private $dequeued_assets = ['scripts' => [], 'styles' => []];
 
+    /** @var array Source, dependencies and version of the assets dequeued on this request (for the asset audit) */
+    private $dequeued_info = ['scripts' => [], 'styles' => []];
+
+    /** @var array Assets a rule dequeues that stay on this request: handle => reason (protected or needed) */
+    private $kept_assets = ['scripts' => [], 'styles' => []];
+
+    /** @var array|null Defer and async plan of this request, with the queue size it was made for */
+    private $script_attr_plan = null;
+
+    /** Option with the time each page type was last audited (small, autoloaded; AUDIT P11). */
+    public const ASSET_AUDIT_SEEN_OPTION = 'sapm_frontend_asset_audit_seen';
+
+    /** Seconds between two audits of the same page type (filter altos_asset_audit_interval). */
+    public const ASSET_AUDIT_INTERVAL = 600;
+
+    /** Visits audit assets only until this time (autoloaded int): a day after an admin opened the Assets page. */
+    public const ASSET_AUDIT_UNTIL_OPTION = 'altos_asset_audit_until';
+
     /** @var bool Whether safe mode is active */
     private $safe_mode = false;
 
+    /** @var bool Rules of this request come from a preview of unsaved rules (SAPM_Core::preview_rules()). */
+    private $preview = false;
+
     /** @var bool Whether admin bypass is active */
     private $admin_bypass = false;
-
-    /** @var bool Performance sampling enabled for this request */
-    private $sampling_enabled = false;
-
-    /** @var float Sampling rate for frontend (lower than admin) */
-    private const FRONTEND_SAMPLING_RATE = 0.05; // 5%
 
     /** @var string Option key for frontend rules */
     private const RULES_OPTION_KEY = 'sapm_frontend_rules';
@@ -86,7 +121,7 @@ class SAPM_Frontend {
     private const ALLOWED_FILTER_MODES = ['passthrough', 'blacklist', 'whitelist'];
 
     /** @var string Meta key for per-post/per-term overrides */
-    private const OVERRIDE_META_KEY = '_sapm_frontend_overrides';
+    public const OVERRIDE_META_KEY = '_sapm_frontend_overrides';
 
     /** @var string|null Override type for current request: 'post', 'term', or null */
     private $override_type = null;
@@ -109,6 +144,45 @@ class SAPM_Frontend {
     private $context_definitions = [];
 
     /**
+     * Whether translated labels were merged into $context_definitions (see apply_context_labels()).
+     */
+    private $context_labels_applied = false;
+
+    /**
+     * Logged-in cookie was present at MU-loader time (verified later at template_redirect).
+     * Used to skip the first plugin-load pass for (probable) admins when admin bypass is on.
+     */
+    private $admin_bypass_hint = false;
+
+    /** @var bool Page builder editor, customizer or preview request (always loads everything) */
+    private $editor_request = false;
+
+    /** @var string Option with sha256 hashes of administrator logins (early admin bypass check) */
+    private const ADMIN_LOGINS_OPTION = 'sapm_frontend_admin_logins';
+
+    /**
+     * GET parameters that mark a page builder editor, customizer or preview request.
+     * A key matches when its value is non-empty and not "0" or "false"; bricks only as bricks=run.
+     */
+    private const EDITOR_QUERY_KEYS = [
+        'elementor-preview',
+        'brickspreview',
+        'et_fb',
+        'et_pb_preview',
+        'fl_builder',
+        'ct_builder',
+        'ct_inner',
+        'breakdance',
+        'breakdance_iframe',
+        'customize_changeset_uuid',
+        'customize_messenger_channel',
+        'preview',
+        'preview_id',
+        'preview_nonce',
+        'wp_theme_preview',
+    ];
+
+    /**
      * Known WooCommerce-critical contexts where WC must never be blocked.
      */
     private const WC_CRITICAL_CONTEXTS = [
@@ -126,7 +200,7 @@ class SAPM_Frontend {
      */
     private const NEVER_BLOCK_FRONTEND = [
         // This plugin itself
-        'smart-admin-plugin-manager/smart-admin-plugin-manager.php',
+        'altos/altos.php',
     ];
 
     // ========================================
@@ -146,24 +220,46 @@ class SAPM_Frontend {
     private function __construct(SAPM_Core $core) {
         $this->core = $core;
         $this->define_contexts();
+
+        // Context labels are translated lazily (see get_context_labels()).
+        if (did_action('init')) {
+            $this->apply_context_labels();
+        } else {
+            add_action('init', [$this, 'apply_context_labels'], 1);
+        }
         $this->load_rules();
         $this->load_asset_rules();
         $this->check_safe_mode();
+        // Admin safe mode of the signed-in administrator covers the site too: every plugin and asset loads.
+        if (!$this->safe_mode && is_object($core) && method_exists($core, 'is_admin_safe_mode') && $core->is_admin_safe_mode()) {
+            $this->safe_mode = true;
+        }
+
+        // Editors, customizer and previews: full plugin list, no asset changes,
+        // no sampling and no ALTOS bar inside the builder canvas.
+        $this->editor_request = self::is_editor_or_preview_request();
+        if ($this->editor_request) {
+            add_action('wp_ajax_sapm_frontend_toggle_rule', [$this, 'ajax_frontend_toggle_rule']);
+            add_action('wp_ajax_sapm_frontend_reset_overrides', [$this, 'ajax_frontend_reset_overrides']);
+            add_action('wp_ajax_sapm_frontend_panel_data', [$this, 'ajax_frontend_panel_data']);
+            return;
+        }
+
         $this->check_admin_bypass();
 
-        // Frontend info bar for admins (register even in safe mode / bypass)
-        // Use late priority so drawer CSS is printed after theme styles (prevents unwanted overrides).
-        add_action('wp_enqueue_scripts', [$this, 'maybe_enqueue_frontend_bar'], 9999);
-        add_action('wp_footer', [$this, 'maybe_render_frontend_bar'], 100);
-
-        // Admin toolbar toggle — places SAPM into the WP black admin bar on frontend pages.
-        add_action('admin_bar_menu', [$this, 'frontend_admin_bar_toggle'], 999);
+        // Frontend panel for administrators (screen 12), also in safe mode and bypass. The late priority
+        // prints its loader after the theme styles. The toolbar item is ALTOS_Admin_Bar.
+        add_action('wp_enqueue_scripts', [$this, 'maybe_enqueue_frontend_panel'], 9999);
+        add_action('wp_footer', [$this, 'maybe_render_frontend_panel'], 100);
 
         // AJAX handler for frontend rule toggling
         add_action('wp_ajax_sapm_frontend_toggle_rule', [$this, 'ajax_frontend_toggle_rule']);
 
         // AJAX handler for resetting per-object overrides
         add_action('wp_ajax_sapm_frontend_reset_overrides', [$this, 'ajax_frontend_reset_overrides']);
+
+        // AJAX handler for the frontend panel data (loaded when the panel opens)
+        add_action('wp_ajax_sapm_frontend_panel_data', [$this, 'ajax_frontend_panel_data']);
 
         // If safe mode or admin bypass, skip all filtering
         if ($this->safe_mode || $this->admin_bypass) {
@@ -176,12 +272,13 @@ class SAPM_Frontend {
         // Script attributes (defer/async)
         add_filter('script_loader_tag', [$this, 'add_script_attributes'], 10, 3);
 
-        // Frontend performance sampling
-        $this->maybe_enable_frontend_sampling();
+        // Frontend performance sampling (switch sampling_enabled) runs in SAPM_Core: visitors are measured like
+        // admin requests and stored in SAPM_Perf_Store.
 
-        // Asset audit hook (for discovering what plugins enqueue)
+        // Asset audit hook (for discovering what plugins enqueue). wp_footer runs before the footer scripts are
+        // printed, so assets that shortcodes and blocks enqueue while the content renders are included.
         if ($this->is_asset_audit_enabled()) {
-            add_action('wp_enqueue_scripts', [$this, 'audit_enqueued_assets'], 9999);
+            add_action('wp_footer', [$this, 'audit_enqueued_assets'], 1);
         }
     }
 
@@ -197,7 +294,6 @@ class SAPM_Frontend {
         $this->context_definitions = [
             // === WooCommerce Pages (highest priority) ===
             'wc_checkout' => [
-                'label' => __('WooCommerce – Checkout', 'sapm'),
                 'group' => 'woocommerce',
                 'priority' => 100,
                 'detector' => function (): bool {
@@ -205,7 +301,6 @@ class SAPM_Frontend {
                 },
             ],
             'wc_cart' => [
-                'label' => __('WooCommerce – Cart', 'sapm'),
                 'group' => 'woocommerce',
                 'priority' => 99,
                 'detector' => function (): bool {
@@ -213,7 +308,6 @@ class SAPM_Frontend {
                 },
             ],
             'wc_account' => [
-                'label' => __('WooCommerce – My Account', 'sapm'),
                 'group' => 'woocommerce',
                 'priority' => 98,
                 'detector' => function (): bool {
@@ -221,7 +315,6 @@ class SAPM_Frontend {
                 },
             ],
             'wc_product' => [
-                'label' => __('WooCommerce – Product', 'sapm'),
                 'group' => 'woocommerce',
                 'priority' => 97,
                 'detector' => function (): bool {
@@ -229,7 +322,6 @@ class SAPM_Frontend {
                 },
             ],
             'wc_shop' => [
-                'label' => __('WooCommerce – Shop / Category', 'sapm'),
                 'group' => 'woocommerce',
                 'priority' => 96,
                 'detector' => function (): bool {
@@ -237,7 +329,6 @@ class SAPM_Frontend {
                 },
             ],
             'wc_endpoint' => [
-                'label' => __('WooCommerce – Endpoint', 'sapm'),
                 'group' => 'woocommerce',
                 'priority' => 95,
                 'detector' => function (): bool {
@@ -247,7 +338,6 @@ class SAPM_Frontend {
 
             // === Core WordPress Pages ===
             'homepage' => [
-                'label' => __('Homepage', 'sapm'),
                 'group' => 'core',
                 'priority' => 90,
                 'detector' => function (): bool {
@@ -255,7 +345,6 @@ class SAPM_Frontend {
                 },
             ],
             'search' => [
-                'label' => __('Search', 'sapm'),
                 'group' => 'core',
                 'priority' => 85,
                 'detector' => function (): bool {
@@ -263,7 +352,6 @@ class SAPM_Frontend {
                 },
             ],
             'error_404' => [
-                'label' => __('404 Page', 'sapm'),
                 'group' => 'core',
                 'priority' => 84,
                 'detector' => function (): bool {
@@ -273,7 +361,6 @@ class SAPM_Frontend {
 
             // === Content Pages ===
             'single_post' => [
-                'label' => __('Post (single)', 'sapm'),
                 'group' => 'content',
                 'priority' => 70,
                 'detector' => function (): bool {
@@ -281,7 +368,6 @@ class SAPM_Frontend {
                 },
             ],
             'single_page' => [
-                'label' => __('Page (single)', 'sapm'),
                 'group' => 'content',
                 'priority' => 69,
                 'detector' => function (): bool {
@@ -289,7 +375,6 @@ class SAPM_Frontend {
                 },
             ],
             'single_cpt' => [
-                'label' => __('Custom Post Type (single)', 'sapm'),
                 'group' => 'content',
                 'priority' => 68,
                 'detector' => function (): bool {
@@ -297,7 +382,6 @@ class SAPM_Frontend {
                 },
             ],
             'attachment' => [
-                'label' => __('Attachment', 'sapm'),
                 'group' => 'content',
                 'priority' => 67,
                 'detector' => function (): bool {
@@ -307,7 +391,6 @@ class SAPM_Frontend {
 
             // === Archives ===
             'archive_category' => [
-                'label' => __('Archive – Category', 'sapm'),
                 'group' => 'archive',
                 'priority' => 60,
                 'detector' => function (): bool {
@@ -315,7 +398,6 @@ class SAPM_Frontend {
                 },
             ],
             'archive_tag' => [
-                'label' => __('Archive – Tag', 'sapm'),
                 'group' => 'archive',
                 'priority' => 59,
                 'detector' => function (): bool {
@@ -323,7 +405,6 @@ class SAPM_Frontend {
                 },
             ],
             'archive_author' => [
-                'label' => __('Archive – Author', 'sapm'),
                 'group' => 'archive',
                 'priority' => 58,
                 'detector' => function (): bool {
@@ -331,7 +412,6 @@ class SAPM_Frontend {
                 },
             ],
             'archive_date' => [
-                'label' => __('Archive – Date', 'sapm'),
                 'group' => 'archive',
                 'priority' => 57,
                 'detector' => function (): bool {
@@ -339,15 +419,17 @@ class SAPM_Frontend {
                 },
             ],
             'archive_cpt' => [
-                'label' => __('Archive – Custom Type', 'sapm'),
                 'group' => 'archive',
                 'priority' => 56,
                 'detector' => function (): bool {
+                    // Frontend fixes: every post type archive except the shop (wc_shop is checked first).
+                    if (self::context_rule_wins()) {
+                        return is_post_type_archive();
+                    }
                     return is_post_type_archive() && !function_exists('is_shop');
                 },
             ],
             'archive_taxonomy' => [
-                'label' => __('Archive – Taxonomy', 'sapm'),
                 'group' => 'archive',
                 'priority' => 55,
                 'detector' => function (): bool {
@@ -357,7 +439,6 @@ class SAPM_Frontend {
 
             // === Feeds & Special ===
             'feed' => [
-                'label' => __('RSS Feed', 'sapm'),
                 'group' => 'special',
                 'priority' => 40,
                 'detector' => function (): bool {
@@ -367,7 +448,6 @@ class SAPM_Frontend {
 
             // === Fallback ===
             'other' => [
-                'label' => __('Other Pages', 'sapm'),
                 'group' => 'other',
                 'priority' => 0,
                 'detector' => function (): bool {
@@ -383,6 +463,59 @@ class SAPM_Frontend {
          * @return array Modified definitions
          */
         $this->context_definitions = apply_filters('sapm_frontend_contexts', $this->context_definitions);
+    }
+
+    /**
+     * Translated labels of the built-in contexts.
+     *
+     * Kept separate from define_contexts() on purpose: this instance is created at
+     * MU-loader time (before plugins_loaded / init) and calling __() that early
+     * triggers the WordPress 6.7+ notice "Translation loading for the altos domain
+     * was triggered too early". The labels are merged in by apply_context_labels().
+     */
+    private function get_context_labels(): array {
+        return [
+            'wc_checkout'        => __('WooCommerce – Checkout', 'altos'),
+            'wc_cart'            => __('WooCommerce – Cart', 'altos'),
+            'wc_account'         => __('WooCommerce – My Account', 'altos'),
+            'wc_product'         => __('WooCommerce – Product', 'altos'),
+            'wc_shop'            => __('WooCommerce – Shop / Category', 'altos'),
+            'wc_endpoint'        => __('WooCommerce – Endpoint', 'altos'),
+            'homepage'           => __('Homepage', 'altos'),
+            'search'             => __('Search', 'altos'),
+            'error_404'          => __('404 Page', 'altos'),
+            'single_post'        => __('Post (single)', 'altos'),
+            'single_page'        => __('Page (single)', 'altos'),
+            'single_cpt'         => __('Custom Post Type (single)', 'altos'),
+            'attachment'         => __('Attachment', 'altos'),
+            'archive_category'   => __('Archive – Category', 'altos'),
+            'archive_tag'        => __('Archive – Tag', 'altos'),
+            'archive_author'     => __('Archive – Author', 'altos'),
+            'archive_date'       => __('Archive – Date', 'altos'),
+            'archive_cpt'        => __('Archive – Custom Type', 'altos'),
+            'archive_taxonomy'   => __('Archive – Taxonomy', 'altos'),
+            'feed'               => __('RSS Feed', 'altos'),
+            'other'              => __('Other Pages', 'altos'),
+        ];
+    }
+
+    /**
+     * Merge translated labels into the context definitions.
+     * Safe to call repeatedly; does nothing until the `init` action has fired.
+     */
+    public function apply_context_labels(): void {
+        if ($this->context_labels_applied) {
+            return;
+        }
+        if (!did_action('init')) {
+            return;
+        }
+        foreach ($this->get_context_labels() as $context_id => $label) {
+            if (isset($this->context_definitions[$context_id]) && empty($this->context_definitions[$context_id]['label'])) {
+                $this->context_definitions[$context_id]['label'] = $label;
+            }
+        }
+        $this->context_labels_applied = true;
     }
 
     // ========================================
@@ -406,16 +539,21 @@ class SAPM_Frontend {
         }
 
         // If WP query is not parsed yet, use URL-based early detection.
-        // Do NOT cache as confirmed — allow re-detection after 'wp'.
+        // Do NOT cache as confirmed - allow re-detection after 'wp'.
         if (!$wp_ready) {
-            $early = $this->detect_context_early();
-            // Store as unconfirmed so it will be re-detected later.
-            $this->current_context = $early ?? 'other';
-            $this->context_confirmed = false;
+            // The plugin list filter asks many times per request: the early answer is kept per request URI.
+            $uri = $this->request_uri() . '|' . (self::context_rule_wins() ? '1' : '0');
+            if ($this->early_uri !== $uri) {
+                $early = $this->detect_context_early();
+                $this->early_uri = $uri;
+                // Store as unconfirmed so it will be re-detected later.
+                $this->current_context = $early ?? 'other';
+                $this->context_confirmed = false;
+            }
             return $this->current_context;
         }
 
-        // WP is ready — use conditional-based detection and cache.
+        // WP is ready - use conditional-based detection and cache.
         // Sort by priority (highest first)
         $sorted = $this->context_definitions;
         uasort($sorted, function ($a, $b) {
@@ -453,11 +591,60 @@ class SAPM_Frontend {
      * @return string|null Detected context or null if undetermined
      */
     public function detect_context_early(): ?string {
-        $uri = $_SERVER['REQUEST_URI'] ?? '';
-        $path = parse_url($uri, PHP_URL_PATH);
+        return $this->resolve_uri($this->request_uri())['context'];
+    }
+
+    /**
+     * Request URI of this request (path and query string), percent-encoding kept for the resolver.
+     */
+    private function request_uri(): string {
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- SAPM_URL_Map::clean_uri() strips control characters and caps the length; the value is matched, never printed.
+        $raw = wp_unslash($_SERVER['REQUEST_URI'] ?? '');
+        if (class_exists('SAPM_URL_Map', false)) {
+            return SAPM_URL_Map::clean_uri($raw);
+        }
+        return is_string($raw) ? substr((string) preg_replace('/[\x00-\x1f\x7f]/', '', $raw), 0, 4096) : '';
+    }
+
+    /**
+     * Page type the plugin loader uses for a URI of this site, with the post or term it identified.
+     *
+     * Frontend fixes off: the 1.x detection (source "legacy"). On: URL patterns from the settings first
+     * ("pattern"), then SAPM_URL_Map, which gives what WP_Query gives after "wp" ("resolver"); when it is not
+     * certain, the 1.x detection ("fallback"). Context null: undetermined (the loader uses "other").
+     *
+     * @return array{context:?string,object:?array,source:string}
+     */
+    public function resolve_uri(string $uri): array {
+        if (!self::context_rule_wins()) {
+            return ['context' => $this->detect_context_legacy($uri), 'object' => null, 'source' => 'legacy'];
+        }
+        $path = (string) wp_parse_url($uri, PHP_URL_PATH);
+        $path = rtrim($path, '/');
+        if ($path !== '') {
+            foreach ($this->get_url_pattern_rules() as $pattern => $context) {
+                if ($this->safe_regex_match((string) $pattern, $path)) {
+                    return ['context' => (string) $context, 'object' => null, 'source' => 'pattern'];
+                }
+            }
+        }
+        $resolved = class_exists('SAPM_URL_Map') ? SAPM_URL_Map::resolve($uri) : null;
+        if ($resolved !== null && isset($this->context_definitions[$resolved['context']])) {
+            return ['context' => $resolved['context'], 'object' => $resolved['object'], 'source' => 'resolver'];
+        }
+        return ['context' => $this->detect_context_legacy($uri), 'object' => null, 'source' => 'fallback'];
+    }
+
+    /**
+     * The 1.x early detection: front page and query variables, feeds, WooCommerce slugs, URL patterns.
+     */
+    private function detect_context_legacy(string $uri): ?string {
+        $path = wp_parse_url($uri, PHP_URL_PATH);
 
         if (!$path || $path === '/') {
-            return 'homepage';
+            // With plain permalinks (and for search / feed URLs) the path is "/" for
+            // almost every page, so inspect the query string before assuming the homepage.
+            return $this->detect_context_from_query($uri) ?? 'homepage';
         }
 
         // Normalize path
@@ -468,22 +655,20 @@ class SAPM_Frontend {
             return 'feed';
         }
 
-        // WooCommerce page detection via option slugs
-        if (function_exists('wc_get_page_id')) {
-            $wc_pages = [
-                'wc_cart' => wc_get_page_id('cart'),
-                'wc_checkout' => wc_get_page_id('checkout'),
-                'wc_account' => wc_get_page_id('myaccount'),
-                'wc_shop' => wc_get_page_id('shop'),
-            ];
-
-            foreach ($wc_pages as $ctx => $page_id) {
-                if ($page_id > 0) {
-                    $page_slug = get_post_field('post_name', $page_id);
-                    if ($page_slug && strpos($path, '/' . $page_slug) !== false) {
-                        return $ctx;
-                    }
+        // WooCommerce page detection via the WC page slugs. This runs at MU-loader
+        // time too (before WooCommerce itself is loaded), so fall back to reading
+        // the page IDs straight from the options when wc_get_page_id() is missing.
+        if ($this->is_woocommerce_installed()) {
+            foreach ($this->wc_page_slugs() as $ctx => $page_slug) {
+                if ($page_slug !== '' && strpos($path, '/' . $page_slug) !== false) {
+                    return $ctx;
                 }
+            }
+
+            // Product / category / tag permalinks (e.g. /product/<slug>/).
+            $wc_permalink_context = $this->detect_wc_permalink_context($path);
+            if ($wc_permalink_context !== null) {
+                return $wc_permalink_context;
             }
         }
 
@@ -491,6 +676,82 @@ class SAPM_Frontend {
         $url_patterns = $this->get_url_pattern_rules();
         foreach ($url_patterns as $pattern => $context) {
             if ($this->safe_regex_match((string) $pattern, $path)) {
+                return $context;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether WooCommerce is installed. Checked through WooCommerce's own option so
+     * the answer is available before WooCommerce is loaded (MU-loader time).
+     */
+    /**
+     * Slugs of the WooCommerce pages, read once per request. A page that no longer exists (a deleted shop page
+     * is common after imports) gives an empty slug: get_post() does not cache a missing ID, so asking again
+     * on every plugin list filter would repeat the same query.
+     *
+     * @return array<string,string> context => slug
+     */
+    private function wc_page_slugs(): array {
+        if ($this->wc_page_slugs === null) {
+            $this->wc_page_slugs = [];
+            foreach (['wc_cart' => 'cart', 'wc_checkout' => 'checkout', 'wc_account' => 'myaccount', 'wc_shop' => 'shop'] as $ctx => $page) {
+                $page_id = $this->get_wc_page_id($page);
+                $slug = $page_id > 0 ? get_post_field('post_name', $page_id) : '';
+                $this->wc_page_slugs[$ctx] = is_string($slug) ? $slug : '';
+            }
+        }
+        return $this->wc_page_slugs;
+    }
+
+    private function is_woocommerce_installed(): bool {
+        return (string) get_option('woocommerce_db_version', '') !== '';
+    }
+
+    /**
+     * ID of a WooCommerce page (cart, checkout, myaccount, shop). Uses
+     * wc_get_page_id() when WooCommerce is loaded, otherwise reads the option
+     * WooCommerce stores the ID in.
+     */
+    private function get_wc_page_id(string $page): int {
+        if (function_exists('wc_get_page_id')) {
+            return (int) wc_get_page_id($page);
+        }
+        return (int) get_option('woocommerce_' . $page . '_page_id', 0);
+    }
+
+    /**
+     * Map a WooCommerce product / category / tag permalink to a context using the
+     * permalink bases from the `woocommerce_permalinks` option. When a base is not
+     * configured WooCommerce uses a translated default; only the English default
+     * can be assumed here, because translations are not loaded this early.
+     */
+    private function detect_wc_permalink_context(string $path): ?string {
+        $permalinks = get_option('woocommerce_permalinks', []);
+        if (!is_array($permalinks)) {
+            $permalinks = [];
+        }
+
+        $candidates = [
+            ['wc_shop', (string) ($permalinks['category_base'] ?? ''), 'product-category'],
+            ['wc_shop', (string) ($permalinks['tag_base'] ?? ''), 'product-tag'],
+            ['wc_product', (string) ($permalinks['product_base'] ?? ''), 'product'],
+        ];
+
+        foreach ($candidates as [$context, $base, $default]) {
+            // A product base may contain placeholders (e.g. "shop/%product_cat%");
+            // only the static prefix can be matched.
+            $placeholder = strpos($base, '%');
+            if ($placeholder !== false) {
+                $base = substr($base, 0, $placeholder);
+            }
+            $base = trim($base, '/');
+            if ($base === '') {
+                $base = $default;
+            }
+            if (strpos($path . '/', '/' . $base . '/') !== false) {
                 return $context;
             }
         }
@@ -508,6 +769,79 @@ class SAPM_Frontend {
         return $settings['url_patterns'] ?? [];
     }
 
+    /**
+     * Map WordPress' own public query variables to a context (used by the early,
+     * URL-based detection when the path is "/"). Returns null when the query
+     * string carries no known query variable, in which case the request is the
+     * homepage (possibly with tracking parameters).
+     */
+    private function detect_context_from_query(string $uri): ?string {
+        $query_string = (string) wp_parse_url($uri, PHP_URL_QUERY);
+        if ($query_string === '') {
+            return null;
+        }
+        $vars = [];
+        wp_parse_str($query_string, $vars);
+
+        if (isset($vars['s'])) {
+            return 'search';
+        }
+        if (isset($vars['feed'])) {
+            return 'feed';
+        }
+        if (!empty($vars['attachment_id'])) {
+            return 'attachment';
+        }
+        if (!empty($vars['p']) || !empty($vars['page_id'])) {
+            $post_id = (int) (!empty($vars['p']) ? $vars['p'] : $vars['page_id']);
+            if ($post_id > 0 && get_option('show_on_front') === 'page' && (int) get_option('page_on_front') === $post_id) {
+                return 'homepage';
+            }
+            $post_type = $post_id > 0 ? get_post_type($post_id) : false;
+            if ($post_type === 'attachment') {
+                return 'attachment';
+            }
+            if ($post_type === 'page') {
+                return 'single_page';
+            }
+            if ($post_type === 'post') {
+                return 'single_post';
+            }
+            if ($post_type === 'product') {
+                return 'wc_product';
+            }
+            return $post_type ? 'single_cpt' : 'error_404';
+        }
+        if (isset($vars['pagename'])) {
+            return 'single_page';
+        }
+        if (isset($vars['name'])) {
+            return 'single_post';
+        }
+        if (isset($vars['product_cat']) || isset($vars['product_tag'])) {
+            return 'wc_shop';
+        }
+        if (isset($vars['cat']) || isset($vars['category_name'])) {
+            return 'archive_category';
+        }
+        if (isset($vars['tag'])) {
+            return 'archive_tag';
+        }
+        if (isset($vars['author']) || isset($vars['author_name'])) {
+            return 'archive_author';
+        }
+        if (isset($vars['m']) || isset($vars['year']) || isset($vars['monthnum']) || isset($vars['day'])) {
+            return 'archive_date';
+        }
+        if (isset($vars['taxonomy']) || isset($vars['term'])) {
+            return 'archive_taxonomy';
+        }
+        if (isset($vars['post_type'])) {
+            return 'archive_cpt';
+        }
+        return null;
+    }
+
     // ========================================
     // Per-Post/Per-Term Override System
     // ========================================
@@ -522,7 +856,7 @@ class SAPM_Frontend {
         }
 
         if (!did_action('wp')) {
-            return; // Too early — WP query not parsed yet
+            return; // Too early - WP query not parsed yet
         }
 
         $obj = get_queried_object();
@@ -560,7 +894,13 @@ class SAPM_Frontend {
         // Don't cache empty result if we couldn't detect target yet (too early in lifecycle)
         if ($this->override_type === null || $this->override_id === null) {
             if (!did_action('wp')) {
-                return null; // Don't cache — will retry after WP query is parsed
+                // Frontend fixes: the resolver identified the post or term from the URL, its rules come from
+                // the URL map (no query while plugins load).
+                if (self::context_rule_wins() && class_exists('SAPM_URL_Map')) {
+                    $object = $this->resolve_uri($this->request_uri())['object'];
+                    return $object ? SAPM_URL_Map::overrides((string) $object['type'], (int) $object['id']) : null;
+                }
+                return null; // Don't cache: retry after WP query is parsed
             }
             $this->current_overrides = [];
             return null;
@@ -634,8 +974,18 @@ class SAPM_Frontend {
             return ['disabled' => $context_disabled, 'enabled' => $context_enabled];
         }
 
-        $override_disabled = $overrides['disabled_plugins'] ?? [];
-        $override_enabled = $overrides['enabled_plugins'] ?? [];
+        return self::merge_overrides($context_disabled, $context_enabled, $overrides);
+    }
+
+    /**
+     * Per-page rules on top of the page type lists: a per-page Block adds to disabled, a per-page Enable
+     * removes from disabled and adds to enabled.
+     *
+     * @return array{disabled: array, enabled: array}
+     */
+    public static function merge_overrides(array $context_disabled, array $context_enabled, array $overrides): array {
+        $override_disabled = (array) ($overrides['disabled_plugins'] ?? []);
+        $override_enabled = (array) ($overrides['enabled_plugins'] ?? []);
 
         // Per-object disabled: add to disabled, remove from enabled
         foreach ($override_disabled as $plugin) {
@@ -657,37 +1007,6 @@ class SAPM_Frontend {
     }
 
     /**
-     * Get human-readable label for the override target.
-     *
-     * @return string|null
-     */
-    private function get_override_label(): ?string {
-        if ($this->override_type === 'post' && $this->override_id) {
-            $post = get_post($this->override_id);
-            if ($post) {
-                $type_obj = get_post_type_object($post->post_type);
-                $type_label = $type_obj ? $type_obj->labels->singular_name : $post->post_type;
-                return sprintf('%s: %s', $type_label, wp_trim_words($post->post_title, 5, '…'));
-            }
-        }
-
-        if ($this->override_type === 'term' && $this->override_id) {
-            $term = get_term($this->override_id);
-            if ($term && !is_wp_error($term)) {
-                $tax_obj = get_taxonomy($term->taxonomy);
-                $tax_label = $tax_obj ? $tax_obj->labels->singular_name : $term->taxonomy;
-                return sprintf('%s: %s', $tax_label, $term->name);
-            }
-        }
-
-        return null;
-    }
-
-    // ========================================
-    // Plugin Filtering (Layer 1)
-    // ========================================
-
-    /**
      * Get plugins to disable for the current frontend context.
      * Called by SAPM_Core::filter_non_admin_plugins() when request_type = 'frontend'.
      * 
@@ -700,8 +1019,9 @@ class SAPM_Frontend {
      * @return array Filtered plugins list
      */
     public function filter_frontend_plugins(array $plugins): array {
-        // Safe mode = no filtering
-        if ($this->safe_mode || $this->admin_bypass) {
+        // Safe mode, editors/previews and admin bypass = no filtering (a preview of unsaved rules is filtered
+        // for the administrator who asked for it)
+        if ($this->safe_mode || $this->editor_request || (!$this->preview && ($this->admin_bypass || $this->admin_bypass_hint))) {
             return $plugins;
         }
 
@@ -721,21 +1041,16 @@ class SAPM_Frontend {
         $mode = $this->normalize_filter_mode($context_rules['_mode'] ?? $global_rules['_mode'] ?? 'passthrough');
 
         if ($mode === 'passthrough') {
-            return $plugins;
+            // Nothing to filter by rules; custom callbacks may still decide.
+            return $this->apply_custom_plugin_filter($plugins, $plugins, $context);
         }
 
         // Build context-level disabled/enabled lists
-        $context_disabled = array_unique(array_merge(
-            $global_rules['disabled_plugins'] ?? [],
-            $context_rules['disabled_plugins'] ?? []
-        ));
-        $context_enabled = array_unique(array_merge(
-            $global_rules['enabled_plugins'] ?? [],
-            $context_rules['enabled_plugins'] ?? []
-        ));
+        $context_wins = self::context_rule_wins();
+        $lists = self::resolve_rule_lists($global_rules, $context_rules, $context_wins);
 
         // Apply per-object overrides (post/term meta)
-        $resolved = $this->apply_overrides($context_disabled, $context_enabled, $mode);
+        $resolved = $this->apply_overrides($lists['disabled'], $lists['enabled'], $mode);
         $effective_disabled = $resolved['disabled'];
         $effective_enabled = $resolved['enabled'];
 
@@ -755,7 +1070,7 @@ class SAPM_Frontend {
                 $filtered[] = $plugin;
             }
         } elseif ($mode === 'whitelist') {
-            if (in_array('*', $effective_enabled, true)) {
+            if (!$context_wins && in_array('*', $effective_enabled, true)) {
                 return $plugins;
             }
 
@@ -765,44 +1080,130 @@ class SAPM_Frontend {
                     continue;
                 }
 
-                if (in_array($plugin, $effective_enabled, true)) {
+                if (!self::rule_skips($plugin, $mode, $effective_disabled, $effective_enabled, $context_wins)) {
                     $filtered[] = $plugin;
                 } else {
                     $this->disabled_plugins[$plugin] = 'context:' . $context;
                 }
             }
-        }
-
-        // Cascade blocking via dependencies
-        if (!empty($this->disabled_plugins) && class_exists('SAPM_Dependencies')) {
-            $deps = SAPM_Dependencies::init();
-            $blocked_list = array_keys($this->disabled_plugins);
-            $cascade = $deps->get_cascade_blocked($blocked_list);
-
-            if (!empty($cascade)) {
-                $new_filtered = [];
-                foreach ($filtered as $plugin) {
-                    if (in_array($plugin, $cascade, true)) {
-                        $this->disabled_plugins[$plugin] = 'cascade:dependency';
-                    } else {
-                        $new_filtered[] = $plugin;
+            // An allowed add-on keeps the parent it needs (Elementor Pro keeps Elementor), unless the parent has
+            // its own Block: the cascade would hide the add-on too.
+            if ($filtered && method_exists($this->core, 'whitelist_keep')) {
+                $keep = $this->core->whitelist_keep(array_fill_keys(array_map('strval', $filtered), true));
+                $allowed = array_fill_keys(array_map('strval', $filtered), true);
+                $added = false;
+                foreach ($keep as $parent => $_) {
+                    $parent = (string) $parent;
+                    if (!isset($allowed[$parent]) && in_array($parent, $plugins, true) && !in_array($parent, $effective_disabled, true)) {
+                        unset($this->disabled_plugins[$parent]);
+                        $allowed[$parent] = true;
+                        $added = true;
                     }
                 }
-                $filtered = $new_filtered;
+                if ($added) {
+                    $filtered = array_values(array_filter($plugins, static function ($plugin) use ($allowed): bool {
+                        return isset($allowed[(string) $plugin]);
+                    }));
+                }
             }
         }
 
+        // The dependency cascade runs in SAPM_Core::apply_cascade() as the very last step,
+        // after conditional rules and the sapm_frontend_filtered_plugins callbacks.
+        return $this->apply_custom_plugin_filter($filtered, $plugins, $context);
+    }
+
+    /**
+     * Does a rule on the page type win over the Default column (_global)? Frontend fixes on: yes. Off: the
+     * lists of both are summed as in 1.x.
+     */
+    public static function context_rule_wins(): bool {
+        return class_exists('SAPM_Logic_Fixes') && SAPM_Logic_Fixes::enabled('frontend');
+    }
+
+    /**
+     * Disabled and enabled plugin lists of a page type before per-object overrides.
+     *
+     * Context wins (fixes on): Enable or Block on the page type replaces the state of the Default column,
+     * Default on the page type keeps it. In a block list an Enable on the page type lifts a Default Block,
+     * in an allow list a Block on the page type removes a Default Enable (and beats the wildcard).
+     * Otherwise (fixes off) both lists are summed as in 1.x: a Default Block cannot be lifted in a block
+     * list and a Default Enable cannot be removed in an allow list.
+     *
+     * @return array{disabled: array, enabled: array}
+     */
+    public static function resolve_rule_lists(array $global_rules, array $context_rules, bool $context_wins): array {
+        if (!$context_wins) {
+            return [
+                'disabled' => array_unique(array_merge(
+                    $global_rules['disabled_plugins'] ?? [],
+                    $context_rules['disabled_plugins'] ?? []
+                )),
+                'enabled' => array_unique(array_merge(
+                    $global_rules['enabled_plugins'] ?? [],
+                    $context_rules['enabled_plugins'] ?? []
+                )),
+            ];
+        }
+
+        $global_disabled = (array) ($global_rules['disabled_plugins'] ?? []);
+        $global_enabled = (array) ($global_rules['enabled_plugins'] ?? []);
+        $context_disabled = (array) ($context_rules['disabled_plugins'] ?? []);
+        $context_enabled = (array) ($context_rules['enabled_plugins'] ?? []);
+
+        return [
+            'disabled' => array_values(array_unique(array_merge(array_diff($global_disabled, $context_enabled), $context_disabled))),
+            'enabled' => array_values(array_unique(array_merge(array_diff($global_enabled, $context_disabled), $context_enabled))),
+        ];
+    }
+
+    /**
+     * Is a plugin skipped by the lists of resolve_rule_lists() (after per-object overrides)?
+     * Block list: skipped when disabled. Allow list: loads when it or the wildcard is enabled; when the
+     * page type wins, a disabled plugin is skipped even then. Protection is checked by the caller.
+     */
+    public static function rule_skips(string $plugin, string $mode, array $disabled, array $enabled, bool $context_wins): bool {
+        if ($mode === 'blacklist') {
+            return in_array($plugin, $disabled, true);
+        }
+        if ($mode !== 'whitelist') {
+            return false;
+        }
+        if ($context_wins && in_array($plugin, $disabled, true)) {
+            return true;
+        }
+        return !in_array('*', $enabled, true) && !in_array($plugin, $enabled, true);
+    }
+
+    /**
+     * Let code decide about the final frontend plugin list and keep the drawer /
+     * guard bookkeeping in sync with whatever the callbacks removed.
+     */
+    private function apply_custom_plugin_filter(array $filtered, array $plugins, string $context): array {
         /**
          * Filter the final list of frontend-filtered plugins.
-         * 
-         * @param array $filtered Filtered plugins
-         * @param array $plugins Original plugins
-         * @param string $context Current frontend context
-         * @param array $disabled_plugins Plugins that were disabled
+         *
+         * Runs at MU-loader time (hook it from an mu-plugin) and also in passthrough mode,
+         * so it can implement conditions ALTOS has no UI for (device via wp_is_mobile(),
+         * user via SAPM_Core::get_logged_in_user_hint(), ...).
+         *
+         * @param array  $filtered         Plugins that will be loaded
+         * @param array  $plugins          Original plugins
+         * @param string $context          Current frontend context
+         * @param array  $disabled_plugins Plugins that were disabled by rules (plugin => reason)
          */
-        $filtered = apply_filters('sapm_frontend_filtered_plugins', $filtered, $plugins, $context, $this->disabled_plugins);
+        $custom = apply_filters('sapm_frontend_filtered_plugins', $filtered, $plugins, $context, $this->disabled_plugins);
+        if (!is_array($custom) || $custom === $filtered) {
+            return $filtered;
+        }
 
-        return $filtered;
+        foreach ($plugins as $plugin) {
+            if (!in_array($plugin, $custom, true) && !isset($this->disabled_plugins[$plugin])) {
+                $this->disabled_plugins[$plugin] = 'filter';
+            }
+        }
+
+        return array_values($custom);
     }
 
     /**
@@ -812,14 +1213,19 @@ class SAPM_Frontend {
      * @param string $context Frontend context
      * @return bool
      */
-    private function is_protected_plugin(string $plugin, string $context): bool {
+    public function is_protected_plugin(string $plugin, string $context): bool {
         // Never block this plugin itself
         if (in_array($plugin, self::NEVER_BLOCK_FRONTEND, true)) {
             return true;
         }
 
-        // WooCommerce critical pages protection
-        if (in_array($context, self::WC_CRITICAL_CONTEXTS, true)) {
+        // Protected plugins (Dependencies page) are never blocked in any request type.
+        if (class_exists('SAPM_Database') && method_exists('SAPM_Database', 'is_protected_plugin') && SAPM_Database::is_protected_plugin($plugin)) {
+            return true;
+        }
+
+        // WooCommerce critical pages protection (can be switched off in the frontend settings)
+        if (in_array($context, self::WC_CRITICAL_CONTEXTS, true) && $this->is_wc_protection_enabled()) {
             if ($this->is_woocommerce_plugin($plugin)) {
                 return true;
             }
@@ -836,23 +1242,19 @@ class SAPM_Frontend {
     }
 
     /**
+     * Whether the "WooCommerce protection" setting is on (default: on).
+     */
+    private function is_wc_protection_enabled(): bool {
+        $settings = $this->get_settings();
+        return !array_key_exists('wc_protection', $settings) || !empty($settings['wc_protection']);
+    }
+
+    /**
      * Check if a plugin is a WooCommerce core or extension.
      */
     private function is_woocommerce_plugin(string $plugin): bool {
-        $wc_patterns = [
-            'woocommerce/',
-            'woocommerce-',
-            'wc-',
-        ];
-
-        $plugin_dir = dirname($plugin);
-        foreach ($wc_patterns as $pattern) {
-            if (strpos($plugin_dir, $pattern) === 0 || $plugin_dir === 'woocommerce') {
-                return true;
-            }
-        }
-
-        return false;
+        // Same test in ALTOS_Safety_Check and ALTOS_Frontend_Panel (tests/unit-safety-check.php keeps them equal).
+        return (bool) preg_match('/^(woocommerce|woocommerce-.+|wc-.+|woo-.+|.+-woocommerce)$/', strtolower(dirname($plugin)));
     }
 
     // ========================================
@@ -864,35 +1266,36 @@ class SAPM_Frontend {
      * Hooked to wp_enqueue_scripts with high priority (runs after plugins enqueue).
      */
     public function optimize_assets(): void {
-        $context = $this->detect_context();
-        $context_asset_rules = $this->asset_rules[$context] ?? [];
-        $global_asset_rules = $this->asset_rules['_global'] ?? [];
-
-        // Dequeue scripts
-        $scripts_to_dequeue = array_unique(array_merge(
-            $global_asset_rules['dequeue_scripts'] ?? [],
-            $context_asset_rules['dequeue_scripts'] ?? []
-        ));
-
-        foreach ($scripts_to_dequeue as $handle) {
-            if (wp_script_is($handle, 'enqueued') || wp_script_is($handle, 'registered')) {
-                wp_dequeue_script($handle);
-                wp_deregister_script($handle);
-                $this->dequeued_assets['scripts'][] = $handle;
-            }
+        // Verified admins (template_redirect) keep every asset.
+        if ($this->skip_reversible_layers()) {
+            return;
         }
 
-        // Dequeue styles
-        $styles_to_dequeue = array_unique(array_merge(
-            $global_asset_rules['dequeue_styles'] ?? [],
-            $context_asset_rules['dequeue_styles'] ?? []
-        ));
+        $context = $this->detect_context();
+        $merged = self::merge_asset_rules((array) ($this->asset_rules['_global'] ?? []), (array) ($this->asset_rules[$context] ?? []));
 
-        foreach ($styles_to_dequeue as $handle) {
-            if (wp_style_is($handle, 'enqueued') || wp_style_is($handle, 'registered')) {
-                wp_dequeue_style($handle);
-                wp_deregister_style($handle);
-                $this->dequeued_assets['styles'][] = $handle;
+        // Dequeue scripts and styles. Never touched: protected assets (SAPM_Asset_Guard::reason()) and assets that
+        // an asset staying in the queue still needs (deregistering them would drop that asset as well).
+        $lists = [
+            'scripts' => $merged['dequeue_scripts'],
+            'styles' => $merged['dequeue_styles'],
+        ];
+        foreach ($lists as $kind => $handles) {
+            if (!$handles) {
+                continue;
+            }
+            $plan = $this->plan_asset_dequeue($kind === 'scripts' ? 'script' : 'style', (array) $handles, $context);
+            $this->kept_assets[$kind] = $plan['kept'];
+            foreach ($plan['remove'] as $handle) {
+                $this->dequeued_info[$kind][$handle] = $this->asset_info($kind, $handle);
+                if ($kind === 'scripts') {
+                    wp_dequeue_script($handle);
+                    wp_deregister_script($handle);
+                } else {
+                    wp_dequeue_style($handle);
+                    wp_deregister_style($handle);
+                }
+                $this->dequeued_assets[$kind][] = $handle;
             }
         }
 
@@ -906,44 +1309,159 @@ class SAPM_Frontend {
     }
 
     /**
+     * Asset rules of a page type over the rules of all page types: a handle with a rule on the page type takes that
+     * rule only (as the Assets page shows it), any other handle the rule of all page types. Within one level
+     * dequeue wins over defer and defer over async.
+     *
+     * @return array{dequeue_scripts:string[],defer_scripts:string[],async_scripts:string[],dequeue_styles:string[]}
+     */
+    public static function merge_asset_rules(array $global, array $context): array {
+        $level = static function (array $rules, array $lists): array {
+            $out = [];
+            foreach ($lists as $list) {
+                foreach ((array) ($rules[$list] ?? []) as $handle) {
+                    $handle = (string) $handle;
+                    if ($handle !== '' && !isset($out[$handle])) {
+                        $out[$handle] = $list;
+                    }
+                }
+            }
+            return $out;
+        };
+        $merged = ['dequeue_scripts' => [], 'defer_scripts' => [], 'async_scripts' => [], 'dequeue_styles' => []];
+        foreach ([['dequeue_scripts', 'defer_scripts', 'async_scripts'], ['dequeue_styles']] as $lists) {
+            $state = $level($context, $lists) + $level($global, $lists);
+            foreach ($state as $handle => $list) {
+                $merged[$list][] = (string) $handle;
+            }
+        }
+        return $merged;
+    }
+
+    /**
+     * Which handles of a dequeue list really go on this request (SAPM_Asset_Guard::plan_dequeue()).
+     *
+     * @param string   $type    script or style.
+     * @param string[] $handles Handles the rules dequeue.
+     * @return array{remove:string[],kept:array<string,string>}
+     */
+    private function plan_asset_dequeue(string $type, array $handles, string $context): array {
+        global $wp_scripts, $wp_styles;
+        $deps = $type === 'script' ? $wp_scripts : $wp_styles;
+        if (!is_object($deps) && function_exists('wp_scripts') && function_exists('wp_styles')) {
+            $deps = $type === 'script' ? wp_scripts() : wp_styles();
+        }
+        if (!class_exists('SAPM_Asset_Guard') || !is_object($deps)) {
+            return ['remove' => [], 'kept' => []];
+        }
+        $graph = SAPM_Asset_Guard::graph_of($deps);
+        $queue = SAPM_Asset_Guard::queue_of($deps);
+        $present = [];
+        foreach ($handles as $handle) {
+            $handle = (string) $handle;
+            if ($handle !== '' && (isset($graph[$handle]) || in_array($handle, $queue, true))) {
+                $present[] = $handle;
+            }
+        }
+        return SAPM_Asset_Guard::plan_dequeue($graph, $queue, $present, static function (string $handle) use ($deps, $type, $context): string {
+            return SAPM_Asset_Guard::reason($type, $handle, SAPM_Asset_Guard::src_of($deps, $handle), $context);
+        });
+    }
+
+    /**
+     * Source, dependencies and version of a registered asset, plus the plugin it comes from.
+     *
+     * @param string $kind scripts or styles.
+     */
+    private function asset_info(string $kind, string $handle): array {
+        global $wp_scripts, $wp_styles;
+        $deps = $kind === 'scripts' ? $wp_scripts : $wp_styles;
+        $item = is_object($deps) && isset($deps->registered[$handle]) ? $deps->registered[$handle] : null;
+        $src = is_object($item) && isset($item->src) && is_string($item->src) && $item->src !== '' ? $item->src : '(inline)';
+        return [
+            'src' => $src,
+            'deps' => is_object($item) && isset($item->deps) ? array_values(array_map('strval', (array) $item->deps)) : [],
+            'ver' => is_object($item) && isset($item->ver) && is_scalar($item->ver) ? $item->ver : false,
+            'plugin' => $this->detect_asset_plugin($src),
+        ];
+    }
+
+    /**
+     * Assets a rule dequeues that stay on this request, kind => handle => reason.
+     */
+    public function get_kept_assets(): array {
+        return $this->kept_assets;
+    }
+
+    /**
      * Add defer/async attributes to scripts.
      * 
-     * @param string $tag Script HTML tag
-     * @param string $handle Script handle
-     * @param string $src Script source URL
-     * @return string Modified tag
+     * Not typed: other plugins may return a non-string tag from an earlier
+     * filter or call the hook with fewer arguments; pass such values through.
+     *
+     * @param mixed $tag Script HTML tag
+     * @param mixed $handle Script handle
+     * @param mixed $src Script source URL
+     * @return mixed Modified tag
      */
-    public function add_script_attributes(string $tag, string $handle, string $src): string {
+    public function add_script_attributes($tag, $handle = '', $src = '') {
+        if (!is_string($tag) || !is_string($handle) || $handle === '' || $this->skip_reversible_layers()) {
+            return $tag;
+        }
+
         $context = $this->detect_context();
-        $context_asset_rules = $this->asset_rules[$context] ?? [];
-        $global_asset_rules = $this->asset_rules['_global'] ?? [];
+        $merged = self::merge_asset_rules((array) ($this->asset_rules['_global'] ?? []), (array) ($this->asset_rules[$context] ?? []));
+        $defer_scripts = $merged['defer_scripts'];
+        $async_scripts = $merged['async_scripts'];
+        if (!$defer_scripts && !$async_scripts) {
+            return $tag;
+        }
 
-        // Defer scripts
-        $defer_scripts = array_unique(array_merge(
-            $global_asset_rules['defer_scripts'] ?? [],
-            $context_asset_rules['defer_scripts'] ?? []
-        ));
+        // Protected scripts, scripts with inline code after them and scripts other scripts need keep loading
+        // as they are (SAPM_Asset_Guard::plan_attributes()).
+        $plan = $this->script_attribute_plan($context, (array) $defer_scripts, (array) $async_scripts);
 
-        if (in_array($handle, $defer_scripts, true) || in_array('*', $defer_scripts, true)) {
+        if (isset($plan['defer'][$handle])) {
             // Don't defer already deferred or inline scripts
             if (strpos($tag, 'defer') === false && strpos($tag, 'async') === false) {
                 $tag = str_replace(' src=', ' defer src=', $tag);
             }
-        }
-
-        // Async scripts
-        $async_scripts = array_unique(array_merge(
-            $global_asset_rules['async_scripts'] ?? [],
-            $context_asset_rules['async_scripts'] ?? []
-        ));
-
-        if (in_array($handle, $async_scripts, true)) {
+        } elseif (isset($plan['async'][$handle])) {
             if (strpos($tag, 'async') === false && strpos($tag, 'defer') === false) {
                 $tag = str_replace(' src=', ' async src=', $tag);
             }
         }
 
         return $tag;
+    }
+
+    /**
+     * Defer and async plan of this request, made again when the queue grows (footer scripts).
+     *
+     * @return array{defer:array<string,bool>,async:array<string,bool>}
+     */
+    private function script_attribute_plan(string $context, array $defer, array $async): array {
+        global $wp_scripts;
+        if (!class_exists('SAPM_Asset_Guard') || !is_object($wp_scripts)) {
+            return ['defer' => [], 'async' => []];
+        }
+        $queue = SAPM_Asset_Guard::queue_of($wp_scripts);
+        $key = count($queue) . ':' . (isset($wp_scripts->registered) && is_array($wp_scripts->registered) ? count($wp_scripts->registered) : 0) . ':' . $context;
+        if (is_array($this->script_attr_plan) && $this->script_attr_plan['key'] === $key) {
+            return $this->script_attr_plan['plan'];
+        }
+        $plan = SAPM_Asset_Guard::plan_attributes(
+            SAPM_Asset_Guard::graph_of($wp_scripts),
+            $queue,
+            array_map('strval', $defer),
+            array_map('strval', $async),
+            SAPM_Asset_Guard::after_of($wp_scripts),
+            static function (string $handle) use ($wp_scripts, $context): string {
+                return SAPM_Asset_Guard::reason('script', $handle, SAPM_Asset_Guard::src_of($wp_scripts, $handle), $context);
+            }
+        );
+        $this->script_attr_plan = ['key' => $key, 'plan' => $plan];
+        return $plan;
     }
 
     // ========================================
@@ -953,50 +1471,53 @@ class SAPM_Frontend {
     /**
      * Audit all enqueued assets for the current page.
      * Stores discovered handles for admin UI to display.
+     *
+     * AUDIT P11: the big option sapm_frontend_asset_audit is read and written at most once per page type every
+     * ASSET_AUDIT_INTERVAL seconds, only for signed-out GET visits that are not bots, and written only when the
+     * assets of the page type changed. The time of the last check is kept in a small autoloaded option.
      */
     public function audit_enqueued_assets(): void {
         global $wp_scripts, $wp_styles;
 
+        if (!$this->should_audit_assets()) {
+            return;
+        }
+        // A visit writes nothing unless an admin wants fresh data (report 03, V3).
+        $now = time();
+        if ((int) get_option(self::ASSET_AUDIT_UNTIL_OPTION, 0) < $now) {
+            return;
+        }
+
         $context = $this->detect_context();
+        $interval = (int) apply_filters('altos_asset_audit_interval', self::ASSET_AUDIT_INTERVAL);
+        $seen = get_option(self::ASSET_AUDIT_SEEN_OPTION, []);
+        $seen = is_array($seen) ? $seen : [];
+        if (isset($seen[$context]) && $now - (int) $seen[$context] < max(0, $interval)) {
+            return;
+        }
+        unset($seen[$context]);
+        $seen[$context] = $now;
+        $seen = array_slice($seen, -60, 60, true);
+        update_option(self::ASSET_AUDIT_SEEN_OPTION, $seen, true);
+
+        $scripts = $this->audit_collect('scripts', $wp_scripts);
+        $styles = $this->audit_collect('styles', $wp_styles);
+
         $audit_data = get_option('sapm_frontend_asset_audit', []);
-
-        // Collect scripts
-        $scripts = [];
-        if ($wp_scripts instanceof WP_Scripts) {
-            foreach ($wp_scripts->queue as $handle) {
-                $dep = $wp_scripts->registered[$handle] ?? null;
-                if ($dep) {
-                    $scripts[$handle] = [
-                        'src' => $dep->src ?: '(inline)',
-                        'deps' => $dep->deps,
-                        'ver' => $dep->ver,
-                        'plugin' => $this->detect_asset_plugin($dep->src),
-                    ];
-                }
-            }
+        $audit_data = is_array($audit_data) ? $audit_data : [];
+        $old = isset($audit_data[$context]) && is_array($audit_data[$context]) ? $audit_data[$context] : null;
+        // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- array equality, key order does not matter.
+        if ($old !== null && ($old['scripts'] ?? null) == $scripts && ($old['styles'] ?? null) == $styles) {
+            return;
         }
 
-        // Collect styles
-        $styles = [];
-        if ($wp_styles instanceof WP_Styles) {
-            foreach ($wp_styles->queue as $handle) {
-                $dep = $wp_styles->registered[$handle] ?? null;
-                if ($dep) {
-                    $styles[$handle] = [
-                        'src' => $dep->src ?: '(inline)',
-                        'deps' => $dep->deps,
-                        'ver' => $dep->ver,
-                        'plugin' => $this->detect_asset_plugin($dep->src),
-                    ];
-                }
-            }
-        }
-
+        $path = (string) wp_parse_url(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'] ?? '')), PHP_URL_PATH);
+        unset($audit_data[$context]);
         $audit_data[$context] = [
             'scripts' => $scripts,
             'styles' => $styles,
-            'url' => $_SERVER['REQUEST_URI'] ?? '',
-            'timestamp' => time(),
+            'url' => $path !== '' ? $path : '/',
+            'timestamp' => $now,
         ];
 
         // Keep only last 50 contexts
@@ -1006,13 +1527,81 @@ class SAPM_Frontend {
     }
 
     /**
+     * Should this request be audited: a signed-out GET visit that is not a bot (AUDIT P11).
+     */
+    private function should_audit_assets(): bool {
+        $method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper((string) $_SERVER['REQUEST_METHOD']) : 'GET';
+        if ($method !== 'GET') {
+            return false;
+        }
+        if (function_exists('is_user_logged_in') && is_user_logged_in()) {
+            return false;
+        }
+        $agent = isset($_SERVER['HTTP_USER_AGENT']) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+        return $agent !== '' && !preg_match('/bot|crawl|spider|slurp|preview|fetch|monitor|lighthouse|headless|curl|wget|python|http-?client/i', $agent);
+    }
+
+    /**
+     * Enqueued assets of one kind with every handle they need (queued false), plus the assets the rules
+     * dequeued on this request (dequeued true), so they stay visible in the admin.
+     *
+     * @param string $kind scripts or styles.
+     * @param mixed  $deps WP_Scripts or WP_Styles.
+     */
+    private function audit_collect(string $kind, $deps): array {
+        $out = [];
+        if (is_object($deps) && class_exists('SAPM_Asset_Guard')) {
+            $queue = SAPM_Asset_Guard::queue_of($deps);
+            $graph = SAPM_Asset_Guard::graph_of($deps);
+            foreach (array_keys(SAPM_Asset_Guard::closure($graph, $queue)) as $handle) {
+                $handle = (string) $handle;
+                if (!isset($deps->registered[$handle])) {
+                    continue;
+                }
+                $out[$handle] = $this->asset_info($kind, $handle) + ['queued' => in_array($handle, $queue, true)];
+            }
+        }
+        foreach ($this->dequeued_info[$kind] as $handle => $info) {
+            if (!isset($out[$handle])) {
+                $out[$handle] = $info + ['queued' => true, 'dequeued' => true];
+            }
+        }
+        ksort($out);
+        return $out;
+    }
+
+    /**
+     * Time each page type was last audited, context => timestamp.
+     */
+    /**
+     * Let visits audit assets for the next day (Assets page opened, asset rules saved). Written at most twice a
+     * day; the option is created autoloaded, so visits read it without a query.
+     */
+    public static function request_asset_audit(): void {
+        $until = get_option(self::ASSET_AUDIT_UNTIL_OPTION, null);
+        if ($until === null) {
+            add_option(self::ASSET_AUDIT_UNTIL_OPTION, time() + DAY_IN_SECONDS, '', true);
+        } elseif ((int) $until < time() + DAY_IN_SECONDS / 2) {
+            update_option(self::ASSET_AUDIT_UNTIL_OPTION, time() + DAY_IN_SECONDS, true);
+        }
+    }
+
+    public function get_asset_audit_seen(): array {
+        $seen = get_option(self::ASSET_AUDIT_SEEN_OPTION, []);
+        return is_array($seen) ? $seen : [];
+    }
+
+    /**
      * Detect which plugin an asset belongs to by examining its source URL.
-     * 
-     * @param string $src Asset source URL
+     *
+     * Not typed: third-party code may register handles with a null/false src
+     * (inline-only or alias handles), which must not cause a TypeError.
+     *
+     * @param mixed $src Asset source URL
      * @return string|null Plugin slug or null
      */
-    private function detect_asset_plugin(string $src): ?string {
-        if (!$src || $src === '(inline)') {
+    private function detect_asset_plugin($src): ?string {
+        if (!is_string($src) || $src === '' || $src === '(inline)') {
             return null;
         }
 
@@ -1047,64 +1636,6 @@ class SAPM_Frontend {
     }
 
     // ========================================
-    // Frontend Performance Sampling (Layer 3)
-    // ========================================
-
-    /**
-     * Enable performance sampling for this frontend request.
-     */
-    private function maybe_enable_frontend_sampling(): void {
-        $settings = $this->get_settings();
-        if (empty($settings['sampling_enabled'])) {
-            return;
-        }
-
-        $rate = apply_filters('sapm_frontend_sampling_rate', self::FRONTEND_SAMPLING_RATE);
-
-        // Random sampling decision
-        if (mt_rand(1, 10000) / 10000 > $rate) {
-            return;
-        }
-
-        $this->sampling_enabled = true;
-
-        // Store timing data at shutdown
-        add_action('shutdown', [$this, 'store_frontend_sample'], 1);
-    }
-
-    /**
-     * Store frontend performance sample.
-     */
-    public function store_frontend_sample(): void {
-        if (!$this->sampling_enabled || !class_exists('SAPM_Database')) {
-            return;
-        }
-
-        $context = $this->detect_context();
-        $total_time = microtime(true) - (defined('WP_START_TIMESTAMP') ? WP_START_TIMESTAMP : $_SERVER['REQUEST_TIME_FLOAT']);
-
-        // Store overall frontend performance
-        SAPM_Database::store_sample([
-            'request_type' => 'frontend',
-            'trigger_name' => 'context:' . $context,
-            'plugin_file' => '_total',
-            'load_time_ms' => round($total_time * 1000, 3),
-            'query_count' => get_num_queries(),
-        ]);
-
-        // If we have disabled plugins info, store that
-        foreach ($this->disabled_plugins as $plugin => $reason) {
-            SAPM_Database::store_sample([
-                'request_type' => 'frontend',
-                'trigger_name' => 'context:' . $context,
-                'plugin_file' => $plugin,
-                'load_time_ms' => 0, // Not loaded
-                'query_count' => 0,
-            ]);
-        }
-    }
-
-    // ========================================
     // Safety Mechanisms
     // ========================================
 
@@ -1114,23 +1645,28 @@ class SAPM_Frontend {
      */
     private function check_safe_mode(): void {
         // Persisted safe-mode session.
-        if (!empty($_COOKIE[self::SAFE_MODE_COOKIE])) {
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Value is reduced to [0-9a-f|] and HMAC-verified in verify_safe_mode_cookie().
+        $safe_mode_cookie = isset($_COOKIE[self::SAFE_MODE_COOKIE]) ? (string) wp_unslash($_COOKIE[self::SAFE_MODE_COOKIE]) : '';
+        if ($safe_mode_cookie !== '' && $this->verify_safe_mode_cookie($safe_mode_cookie)) {
             $this->safe_mode = true;
         }
 
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing detection.
         if (empty($_GET['sapm_safe'])) {
             return;
         }
 
-        $token = sanitize_text_field($_GET['sapm_token'] ?? '');
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing detection.
+        $token = sanitize_text_field( wp_unslash( $_GET['sapm_token'] ?? '' ) );
 
         if ($token !== '' && $this->consume_safe_mode_token($token)) {
             $this->safe_mode = true;
 
             // Persist safe mode for current session.
             if (!headers_sent()) {
-                setcookie(self::SAFE_MODE_COOKIE, '1', [
-                    'expires' => time() + HOUR_IN_SECONDS,
+                $expires = time() + HOUR_IN_SECONDS;
+                setcookie(self::SAFE_MODE_COOKIE, $this->build_safe_mode_cookie_value($expires), [
+                    'expires' => $expires,
                     'path' => (defined('COOKIEPATH') && COOKIEPATH) ? COOKIEPATH : '/',
                     'domain' => defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : '',
                     'secure' => is_ssl(),
@@ -1144,6 +1680,23 @@ class SAPM_Frontend {
     /**
      * Generate a one-time safe mode activation token.
      */
+    /**
+     * Build the signed safe-mode cookie value: "<expires>|<hmac>".
+     */
+    private function build_safe_mode_cookie_value(int $expires): string {
+        return ALTOS_Signed_Access::sign_expiring('safe_mode', $expires, $this->get_safe_mode_key());
+    }
+
+    /**
+     * Verify a safe-mode cookie. Only a cookie signed with the site key is accepted,
+     * so visitors cannot switch filtering off by sending an arbitrary cookie.
+     */
+    private function verify_safe_mode_cookie(string $value): bool {
+        // Read the key directly: this can run at MU-loader time where the key must not be generated.
+        $key = (string) get_option(self::SAFE_MODE_KEY_OPTION, '');
+        return ALTOS_Signed_Access::verify_expiring((string) preg_replace('/[^0-9a-f|]/', '', $value), 'safe_mode', $key);
+    }
+
     private function generate_safe_mode_token(): string {
         $token = wp_generate_password(40, false, false);
         $hash = hash_hmac('sha256', $token, $this->get_safe_mode_key());
@@ -1217,8 +1770,15 @@ class SAPM_Frontend {
         }
 
         if ($has_logged_in_cookie) {
-            // Only set bypass if we can verify the user later
-            // For now, mark as potential bypass (actual verification happens at template_redirect)
+            // Old behaviour (frontend fixes off): any logged-in cookie skips plugin filtering.
+            // Fixed behaviour: only a non-expired cookie of a known administrator login does.
+            // The cookie HMAC cannot be checked here (pluggable.php loads after plugins), so a
+            // forged cookie with an admin login only gets the unfiltered plugin list; asset
+            // changes, sampling and the bar still wait for the real check below.
+            $this->admin_bypass_hint = class_exists('SAPM_Logic_Fixes') && SAPM_Logic_Fixes::enabled('frontend')
+                ? self::cookie_names_admin_login($_COOKIE)
+                : true;
+
             add_action('template_redirect', function () {
                 if (is_user_logged_in() && current_user_can('manage_options')) {
                     $this->admin_bypass = true;
@@ -1228,11 +1788,214 @@ class SAPM_Frontend {
     }
 
     /**
+     * Asset changes and sampling are skipped for verified admins (frontend fixes on).
+     */
+    private function skip_reversible_layers(): bool {
+        return $this->admin_bypass && class_exists('SAPM_Logic_Fixes') && SAPM_Logic_Fixes::enabled('frontend');
+    }
+
+    /**
+     * Is this a page builder editor, customizer or preview request?
+     * Reads only GET parameters (builder plugins are not loaded yet when plugins are filtered).
+     * Always on, not behind the logic fixes switch.
+     *
+     * Editors and previews count only with a logged-in cookie: builders, the customizer and previews need a
+     * signed-in user, so an anonymous ?elementor-preview=1 or ?preview=1 cannot force a full plugin load.
+     *
+     * WooCommerce API requests (?wc-ajax=, ?wc-api=, /wc-api/, ?add-to-cart=) load every plugin for anyone:
+     * cart fragments, the checkout update and payment gateway callbacks run on any URL, so the page rules of
+     * that URL (for example the home page) must not apply to them. Comment submissions load everything in
+     * SAPM_Core::is_load_all_endpoint().
+     *
+     * @param array|null  $query   Query parameters (defaults to $_GET)
+     * @param array|null  $cookies Cookies (defaults to $_COOKIE)
+     * @param string|null $uri     Request URI (defaults to REQUEST_URI)
+     */
+    public static function is_editor_or_preview_request(?array $query = null, ?array $cookies = null, ?string $uri = null, ?array $post = null): bool {
+        if (defined('ALTOS_FORCE_FULL_LOAD') && ALTOS_FORCE_FULL_LOAD) {
+            return true;
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only detection, no state change.
+        $query = $query ?? (isset($_GET) && is_array($_GET) ? $_GET : []);
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only detection, no state change.
+        $post = $post ?? (isset($_POST) && is_array($_POST) ? $_POST : []);
+        $match = self::is_wc_api_request($query, $uri) || (isset($post['add-to-cart']) && $post['add-to-cart'] !== '');
+
+        if (!$match && self::has_logged_in_cookie($cookies ?? (isset($_COOKIE) && is_array($_COOKIE) ? $_COOKIE : []))) {
+            if (isset($query['bricks']) && is_string($query['bricks']) && $query['bricks'] === 'run') {
+                $match = true;
+            } else {
+                foreach (self::EDITOR_QUERY_KEYS as $key) {
+                    if (!isset($query[$key])) {
+                        continue;
+                    }
+                    $value = $query[$key];
+                    if (is_array($value) || ($value !== '' && $value !== '0' && $value !== 'false')) {
+                        $match = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (function_exists('apply_filters')) {
+            /**
+             * Filter: is this request a page builder editor or preview (loads every plugin)?
+             *
+             * @param bool  $match Detected from GET parameters
+             * @param array $query GET parameters
+             */
+            $match = (bool) apply_filters('sapm_frontend_editor_request', $match, $query);
+        }
+
+        return $match;
+    }
+
+    /**
+     * WooCommerce AJAX, API and add-to-cart requests (see is_editor_or_preview_request()).
+     */
+    public static function is_wc_api_request(array $query, ?string $uri = null): bool {
+        foreach (['wc-ajax', 'wc-api', 'add-to-cart'] as $key) {
+            if (isset($query[$key]) && $query[$key] !== '') {
+                return true;
+            }
+        }
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only matched, never printed.
+        $uri = $uri ?? (isset($_SERVER['REQUEST_URI']) && is_string($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '');
+        $path = (string) parse_url($uri, PHP_URL_PATH); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- runs before WordPress functions are loaded.
+        return (bool) preg_match('#/wc-api(/|$)#i', $path);
+    }
+
+    private static function has_logged_in_cookie(array $cookies): bool {
+        if (defined('LOGGED_IN_COOKIE') && !empty($cookies[LOGGED_IN_COOKIE])) {
+            return true;
+        }
+        foreach ($cookies as $name => $value) {
+            if (is_string($name) && strpos($name, 'wordpress_logged_in_') === 0 && is_string($value) && $value !== '') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Does a logged-in cookie name a known administrator login and is it not expired?
+     * Cookie value format: login|expiration|token|hmac.
+     *
+     * @param array $cookies Cookies ($_COOKIE)
+     */
+    public static function cookie_names_admin_login(array $cookies): bool {
+        $hashes = function_exists('get_option') ? get_option(self::ADMIN_LOGINS_OPTION, []) : [];
+        if (!is_array($hashes) || $hashes === []) {
+            return false;
+        }
+
+        foreach ($cookies as $name => $value) {
+            if (!is_string($name) || !is_string($value) || strpos($name, 'wordpress_logged_in_') !== 0) {
+                continue;
+            }
+            $parts = explode('|', $value);
+            if (count($parts) !== 4 || !preg_match('/^[0-9]+$/D', $parts[1]) || (int) $parts[1] < time()) {
+                continue;
+            }
+            if (in_array(hash('sha256', strtolower($parts[0])), $hashes, true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Keep the list of administrator login hashes up to date (call from the main plugin file).
+     */
+    public static function register_admin_login_hooks(): void {
+        foreach (['set_user_role', 'add_user_role', 'remove_user_role', 'profile_update', 'user_register', 'deleted_user', 'granted_super_admin', 'revoked_super_admin'] as $hook) {
+            add_action($hook, [__CLASS__, 'refresh_admin_logins'], 20, 0);
+        }
+        add_action('admin_init', static function () {
+            if (get_option(self::ADMIN_LOGINS_OPTION, null) === null) {
+                self::refresh_admin_logins();
+            }
+        });
+        // A page cache keeps serving HTML built with the old plugins and assets: purge it after a rule change.
+        foreach (['sapm_frontend_rules', 'sapm_frontend_asset_rules', 'sapm_frontend_settings'] as $option) {
+            add_action('update_option_' . $option, [__CLASS__, 'queue_page_cache_purge'], 10, 0);
+            add_action('add_option_' . $option, [__CLASS__, 'queue_page_cache_purge'], 10, 0);
+        }
+    }
+
+    /** @var bool A purge is queued for the end of this request. */
+    private static $purge_queued = false;
+
+    /** Purge once at the end of the request, however many rule options the save wrote. */
+    public static function queue_page_cache_purge(): void {
+        if (self::$purge_queued) {
+            return;
+        }
+        self::$purge_queued = true;
+        add_action('shutdown', [__CLASS__, 'purge_page_caches'], 0);
+    }
+
+    /**
+     * Purge the page cache of the known cache plugins (ZiziCache, WP Rocket, LiteSpeed Cache, W3 Total Cache,
+     * WP Super Cache, WP Fastest Cache, SiteGround Optimizer, Cache Enabler). Filter altos_purge_page_cache
+     * (false) switches it off; the action altos_page_cache_purged lets other caches follow.
+     */
+    public static function purge_page_caches(): void {
+        if (!apply_filters('altos_purge_page_cache', true)) {
+            return;
+        }
+        if (class_exists('ZiziCache\Purge') && method_exists('ZiziCache\Purge', 'purge_pages')) {
+            \ZiziCache\Purge::purge_pages();
+        }
+        if (function_exists('rocket_clean_domain')) {
+            rocket_clean_domain();
+        }
+        if (function_exists('w3tc_flush_all')) {
+            w3tc_flush_all();
+        }
+        if (function_exists('wp_cache_clear_cache')) {
+            wp_cache_clear_cache();
+        }
+        if (function_exists('sg_cachepress_purge_cache')) {
+            sg_cachepress_purge_cache();
+        }
+        do_action('litespeed_purge_all');
+        do_action('wpfc_clear_all_cache');
+        do_action('cache_enabler_clear_complete_cache');
+        do_action('altos_page_cache_purged');
+    }
+
+    /**
+     * Rebuild the hashed administrator login list (manage_options holders and super admins).
+     */
+    public static function refresh_admin_logins(): void {
+        $logins = [];
+        $users = get_users(['capability' => 'manage_options', 'fields' => ['user_login'], 'number' => 200]);
+        foreach ($users as $user) {
+            $logins[] = (string) $user->user_login;
+        }
+        if (function_exists('is_multisite') && is_multisite() && function_exists('get_super_admins')) {
+            $logins = array_merge($logins, get_super_admins());
+        }
+
+        $hashes = [];
+        foreach (array_unique($logins) as $login) {
+            $hashes[] = hash('sha256', strtolower((string) $login));
+        }
+        update_option(self::ADMIN_LOGINS_OPTION, $hashes, true);
+    }
+
+    /**
      * Get safe mode key for display in admin.
      */
     public function get_safe_mode_key(): string {
         $key = get_option(self::SAFE_MODE_KEY_OPTION, '');
         if (empty($key)) {
+            if (!function_exists('wp_generate_password')) {
+                return ''; // Too early (MU-loader time); the key is created from the admin UI.
+            }
             $key = wp_generate_password(32, false);
             update_option(self::SAFE_MODE_KEY_OPTION, $key, false);
         }
@@ -1259,7 +2022,20 @@ class SAPM_Frontend {
      * Load frontend rules from database.
      */
     private function load_rules(): void {
+        $preview = is_object($this->core) && method_exists($this->core, 'preview_rules') ? $this->core->preview_rules('frontend') : null;
+        if (is_array($preview)) {
+            $this->rules = $preview;
+            $this->preview = true;
+            return;
+        }
         $this->rules = get_option(self::RULES_OPTION_KEY, $this->get_default_rules());
+    }
+
+    /**
+     * Does this request show a preview of unsaved rules (filtered also for the administrator)?
+     */
+    public function is_preview(): bool {
+        return $this->preview;
     }
 
     /**
@@ -1272,7 +2048,7 @@ class SAPM_Frontend {
     /**
      * Get default frontend rules.
      */
-    private function get_default_rules(): array {
+    public static function get_default_rules(): array {
         return [
             '_global' => [
                 '_mode' => 'passthrough',
@@ -1283,28 +2059,34 @@ class SAPM_Frontend {
     }
 
     /**
-     * Save frontend rules.
+     * Frontend rules as save_rules() stores them: sanitize_key() context ids, a known filtering mode
+     * (else passthrough) and clean plugin lists for every context.
      */
-    public function save_rules(array $rules): bool {
+    public static function sanitize_rules(array $rules): array {
         $clean_rules = [];
-
         foreach ($rules as $context_id => $context_rules) {
             $context_id = sanitize_key((string) $context_id);
             if ($context_id === '') {
                 continue;
             }
-
-            $mode = is_array($context_rules) ? ($context_rules['_mode'] ?? 'passthrough') : 'passthrough';
-
+            $context_rules = is_array($context_rules) ? $context_rules : [];
             $clean_rules[$context_id] = [
-                '_mode' => $this->normalize_filter_mode((string) $mode),
-                'disabled_plugins' => $this->sanitize_plugin_basename_list($context_rules['disabled_plugins'] ?? []),
-                'enabled_plugins' => $this->sanitize_plugin_basename_list($context_rules['enabled_plugins'] ?? []),
+                '_mode' => self::normalize_filter_mode((string) ($context_rules['_mode'] ?? 'passthrough')),
+                'disabled_plugins' => self::sanitize_plugin_basename_list($context_rules['disabled_plugins'] ?? []),
+                'enabled_plugins' => self::sanitize_plugin_basename_list($context_rules['enabled_plugins'] ?? []),
             ];
         }
+        return $clean_rules;
+    }
+
+    /**
+     * Save frontend rules.
+     */
+    public function save_rules(array $rules): bool {
+        $clean_rules = self::sanitize_rules($rules);
 
         $this->rules = $clean_rules;
-        // update_option returns false when value is unchanged — not an error
+        // update_option returns false when value is unchanged - not an error
         $current = get_option(self::RULES_OPTION_KEY);
         if ($current === $clean_rules) {
             return true;
@@ -1348,11 +2130,12 @@ class SAPM_Frontend {
             'admin_bypass' => !empty($settings['admin_bypass']),
             'sampling_enabled' => !empty($settings['sampling_enabled']),
             'asset_audit' => !empty($settings['asset_audit']),
-            'wc_protection' => !empty($settings['wc_protection']),
+            // A missing key keeps the stored value (on by default), it must not switch the protection off.
+            'wc_protection' => array_key_exists('wc_protection', $settings) ? !empty($settings['wc_protection']) : $this->is_wc_protection_enabled(),
             'url_patterns' => $this->sanitize_url_patterns($settings['url_patterns'] ?? []),
         ];
 
-        // update_option returns false when value is unchanged — not an error
+        // update_option returns false when value is unchanged - not an error
         $current = get_option(self::SETTINGS_OPTION_KEY);
         if ($current === $clean) {
             return true;
@@ -1363,7 +2146,7 @@ class SAPM_Frontend {
     /**
      * Sanitize URL pattern rules.
      */
-    private function sanitize_url_patterns(array $patterns): array {
+    public function sanitize_url_patterns(array $patterns): array {
         $clean = [];
         foreach ($patterns as $pattern => $context) {
             // Validate regex
@@ -1384,7 +2167,7 @@ class SAPM_Frontend {
     /**
      * Normalize filtering mode to a supported value.
      */
-    private function normalize_filter_mode(string $mode): string {
+    public static function normalize_filter_mode(string $mode): string {
         $mode = sanitize_key($mode);
         if (!in_array($mode, self::ALLOWED_FILTER_MODES, true)) {
             return 'passthrough';
@@ -1399,7 +2182,7 @@ class SAPM_Frontend {
      * @param mixed $plugins
      * @return string[]
      */
-    private function sanitize_plugin_basename_list($plugins): array {
+    public static function sanitize_plugin_basename_list($plugins): array {
         if (!is_array($plugins)) {
             return [];
         }
@@ -1424,6 +2207,7 @@ class SAPM_Frontend {
      */
     private function is_valid_regex_pattern(string $pattern): bool {
         $had_error = false;
+        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Debug-only, guarded by WP_DEBUG.
         set_error_handler(static function () use (&$had_error) {
             $had_error = true;
             return true;
@@ -1462,6 +2246,7 @@ class SAPM_Frontend {
      * Get all context definitions.
      */
     public function get_context_definitions(): array {
+        $this->apply_context_labels();
         return $this->context_definitions;
     }
 
@@ -1477,6 +2262,43 @@ class SAPM_Frontend {
      */
     public function get_asset_rules(): array {
         return $this->asset_rules;
+    }
+
+    /**
+     * Whether a plugin must never be blocked in the current (early-detected) context.
+     * Used by SAPM_Core for conditional rules.
+     */
+    public function is_plugin_protected(string $plugin): bool {
+        return $this->is_protected_plugin($plugin, $this->detect_context());
+    }
+
+    /**
+     * Record a plugin hidden by SAPM_Core (conditional rules) so the frontend
+     * bar and drawer list it too.
+     */
+    public function note_disabled_plugin(string $plugin, string $reason): void {
+        $this->disabled_plugins[$plugin] = $reason;
+    }
+
+    /**
+     * Forget a plugin SAPM_Core loads after all (a parent kept because no dependency map exists).
+     */
+    public function note_enabled_plugin(string $plugin): void {
+        unset($this->disabled_plugins[$plugin]);
+    }
+
+    /**
+     * Plugins hidden by conditional rules in this request (they apply even when
+     * admin bypass is on, so the preview must list them as well).
+     */
+    private function get_conditionally_disabled_list(): array {
+        $list = [];
+        foreach ($this->disabled_plugins as $plugin => $reason) {
+            if (strpos((string) $reason, 'condition:') === 0) {
+                $list[] = (string) $plugin;
+            }
+        }
+        return $list;
     }
 
     /**
@@ -1507,6 +2329,44 @@ class SAPM_Frontend {
         return $this->admin_bypass;
     }
 
+    /**
+     * Plugin files visitors skip on this page while admin bypass loads everything for the admin
+     * (rules of the detected context plus conditional rules, no extra queries).
+     */
+    public function get_visitor_skipped_preview(): array {
+        $rules = $this->admin_bypass ? $this->simulate_disabled_plugins($this->loader_context()) : $this->disabled_plugins;
+        $skipped = [];
+        foreach ($rules as $plugin => $reason) {
+            if (strpos((string) $reason, 'condition:') !== 0) {
+                $skipped[] = (string) $plugin;
+            }
+        }
+        // Conditions as a signed-out visitor gets them, not the ones of this administrator.
+        return array_values(array_unique(array_merge($skipped, $this->visitor_conditional_list())));
+    }
+
+    /**
+     * Page type the plugin loader uses for this address (before WordPress knows a late page type such as 404),
+     * the rules visitors really get; the panel shows the same.
+     */
+    private function loader_context(): string {
+        if (!class_exists('SAPM_URL_Map')) {
+            return $this->detect_context();
+        }
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- clean_uri() normalizes, only matched.
+        $early = $this->resolve_uri(SAPM_URL_Map::clean_uri(wp_unslash($_SERVER['REQUEST_URI'] ?? '/')));
+        return is_string($early['context'] ?? null) && $early['context'] !== '' ? $early['context'] : 'other';
+    }
+
+    /** Plugins a conditional Block hides from a signed-out visitor on this page. */
+    public function visitor_conditional_list(): array {
+        if (!method_exists($this->core, 'get_visitor_conditionally_disabled')) {
+            return [];
+        }
+        $active = array_map('strval', $this->core->get_active_plugins_raw());
+        return array_map('strval', array_keys($this->core->get_visitor_conditionally_disabled($active)));
+    }
+
     // ========================================
     // AJAX: Frontend Rule Toggle
     // ========================================
@@ -1522,31 +2382,42 @@ class SAPM_Frontend {
         check_ajax_referer('sapm_frontend_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(['message' => 'Insufficient permissions'], 403);
+            wp_send_json_error(['message' => __('Insufficient permissions', 'altos')], 403);
         }
 
-        $context  = sanitize_key($_POST['context'] ?? '');
-        $plugin   = wp_normalize_path(wp_unslash($_POST['plugin'] ?? ''));
-        $plugin   = sanitize_text_field($plugin);
-        $action   = sanitize_key($_POST['rule_action'] ?? ''); // block, allow, default
-        $scope    = sanitize_key($_POST['scope'] ?? 'context'); // context, global, override
+        // Batch of changes from the frontend panel ("changes" = JSON list of {plugin, rule_action}).
+        if (isset($_POST['changes']) && self::load_panel()) {
+            ALTOS_Frontend_Panel::save_batch($this);
+            return;
+        }
+
+        $context = sanitize_key( wp_unslash( $_POST['context'] ?? '' ) );
+        // Sanitize THEN normalise path, so any malicious bytes are stripped first.
+        $plugin = wp_normalize_path( sanitize_text_field( wp_unslash( $_POST['plugin'] ?? '' ) ) );
+        $action = sanitize_key( wp_unslash( $_POST['rule_action'] ?? '' ) ); // block, allow, default
+        $scope  = sanitize_key( wp_unslash( $_POST['scope'] ?? 'context' ) ); // context, global, override
 
         if ($context === '' || $plugin === '' || strpos($plugin, '..') !== false) {
-            wp_send_json_error(['message' => 'Invalid data'], 400);
+            wp_send_json_error(['message' => __('Invalid data', 'altos')], 400);
         }
 
         $allowed_actions = ['block', 'allow', 'default'];
         if (!in_array($action, $allowed_actions, true)) {
-            wp_send_json_error(['message' => 'Invalid action: ' . $action], 400);
+            wp_send_json_error(['message' => __('Invalid action', 'altos')], 400);
+        }
+
+        // A protected plugin always loads, a Block for it is refused.
+        if ($action === 'block' && method_exists('SAPM_Database', 'protected_block_error') && ($protected = SAPM_Database::protected_block_error([$plugin]))) {
+            wp_send_json_error(['message' => $protected->get_error_message()], 400);
         }
 
         // Handle per-object override scope
         if ($scope === 'override') {
-            $override_type = sanitize_key($_POST['override_type'] ?? '');
-            $override_id   = absint($_POST['override_id'] ?? 0);
+            $override_type = sanitize_key( wp_unslash( $_POST['override_type'] ?? '' ) );
+            $override_id   = absint( wp_unslash( $_POST['override_id'] ?? 0 ) );
 
             if (!in_array($override_type, ['post', 'term'], true) || $override_id <= 0) {
-                wp_send_json_error(['message' => 'Invalid override target'], 400);
+                wp_send_json_error(['message' => __('Invalid override target', 'altos')], 400);
             }
 
             $overrides = $this->get_overrides_for($override_type, $override_id);
@@ -1701,15 +2572,15 @@ class SAPM_Frontend {
         check_ajax_referer('sapm_frontend_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(['message' => 'Insufficient permissions'], 403);
+            wp_send_json_error(['message' => __('Insufficient permissions', 'altos')], 403);
         }
 
-        $override_type = sanitize_key($_POST['override_type'] ?? '');
-        $override_id   = absint($_POST['override_id'] ?? 0);
-        $context       = sanitize_key($_POST['context'] ?? '');
+        $override_type = sanitize_key( wp_unslash( $_POST['override_type'] ?? '' ) );
+        $override_id   = absint( wp_unslash( $_POST['override_id'] ?? 0 ) );
+        $context       = sanitize_key( wp_unslash( $_POST['context'] ?? '' ) );
 
         if (!in_array($override_type, ['post', 'term'], true) || $override_id <= 0) {
-            wp_send_json_error(['message' => 'Invalid override target'], 400);
+            wp_send_json_error(['message' => __('Invalid override target', 'altos')], 400);
         }
 
         // Delete override meta
@@ -1828,13 +2699,13 @@ class SAPM_Frontend {
      *
      * @return array Map of plugin => reason
      */
-    private function simulate_disabled_plugins(): array {
+    private function simulate_disabled_plugins(?string $context = null): array {
         $settings = $this->get_settings();
         if (empty($settings['enabled'])) {
             return [];
         }
 
-        $context = $this->detect_context();
+        $context = $context ?? $this->detect_context();
         $context_rules = $this->rules[$context] ?? [];
         $global_rules = $this->rules['_global'] ?? [];
         $mode = $this->normalize_filter_mode($context_rules['_mode'] ?? $global_rules['_mode'] ?? 'passthrough');
@@ -1844,17 +2715,11 @@ class SAPM_Frontend {
         }
 
         // Build context-level lists
-        $context_disabled = array_unique(array_merge(
-            $global_rules['disabled_plugins'] ?? [],
-            $context_rules['disabled_plugins'] ?? []
-        ));
-        $context_enabled = array_unique(array_merge(
-            $global_rules['enabled_plugins'] ?? [],
-            $context_rules['enabled_plugins'] ?? []
-        ));
+        $context_wins = self::context_rule_wins();
+        $lists = self::resolve_rule_lists($global_rules, $context_rules, $context_wins);
 
         // Apply per-object overrides
-        $resolved = $this->apply_overrides($context_disabled, $context_enabled, $mode);
+        $resolved = $this->apply_overrides($lists['disabled'], $lists['enabled'], $mode);
         $effective_disabled = $resolved['disabled'];
         $effective_enabled = $resolved['enabled'];
 
@@ -1871,14 +2736,14 @@ class SAPM_Frontend {
                 }
             }
         } elseif ($mode === 'whitelist') {
-            if (in_array('*', $effective_enabled, true)) {
+            if (!$context_wins && in_array('*', $effective_enabled, true)) {
                 return [];
             }
             foreach ($plugins as $plugin) {
                 if ($this->is_protected_plugin($plugin, $context)) {
                     continue;
                 }
-                if (!in_array($plugin, $effective_enabled, true)) {
+                if (self::rule_skips($plugin, $mode, $effective_disabled, $effective_enabled, $context_wins)) {
                     $simulated[$plugin] = 'context:' . $context;
                 }
             }
@@ -1899,614 +2764,44 @@ class SAPM_Frontend {
     }
 
     /**
-     * Simulate which assets WOULD be dequeued for non-admin visitors.
-     *
-     * @return array{scripts: string[], styles: string[]}
+     * Load the frontend panel class (admin-ui), only when an administrator needs it.
      */
-    private function simulate_dequeued_assets(): array {
-        $settings = $this->get_settings();
-        if (empty($settings['enabled'])) {
-            return ['scripts' => [], 'styles' => []];
-        }
-
-        $context = $this->detect_context();
-        $context_rules = $this->asset_rules[$context] ?? [];
-        $global_rules = $this->asset_rules['_global'] ?? [];
-
-        $scripts = array_unique(array_merge(
-            $global_rules['dequeue_scripts'] ?? [],
-            $context_rules['dequeue_scripts'] ?? []
-        ));
-
-        $styles = array_unique(array_merge(
-            $global_rules['dequeue_styles'] ?? [],
-            $context_rules['dequeue_styles'] ?? []
-        ));
-
-        return [
-            'scripts' => array_values($scripts),
-            'styles'  => array_values($styles),
-        ];
-    }
-
-    /**
-     * Get the asset audit data for a specific context (or all).
-     */
-    public function get_asset_audit(?string $context = null): array {
-        $audit = get_option('sapm_frontend_asset_audit', []);
-        if ($context !== null) {
-            return $audit[$context] ?? [];
-        }
-        return $audit;
-    }
-
-    /**
-     * Get frontend performance summary from sampling data.
-     */
-    public function get_frontend_performance_summary(): array {
-        if (!class_exists('SAPM_Database')) {
-            return [];
-        }
-
-        return SAPM_Database::get_request_type_summary('frontend');
-    }
-
-    /**
-     * Get per-plugin performance payload for the frontend drawer.
-     * Mirrors admin's get_perf_payload() but uses sampling data.
-     *
-     * @param array  $plugin_names Map of plugin_file => display name
-     * @param string $context      Current frontend context ID
-     * @return array|null Perf payload or null if no data
-     */
-    private function get_frontend_perf_payload(array $plugin_names, string $context): ?array {
-        $live_payload = $this->get_live_perf_payload($plugin_names);
-        if ($live_payload !== null) {
-            return $live_payload;
-        }
-
-        if (!class_exists('SAPM_Database')) {
-            return null;
-        }
-
-        $summary = SAPM_Database::get_request_type_summary('frontend');
-        if (empty($summary)) {
-            return null;
-        }
-
-        // Try exact context match first, then fallback to any frontend data
-        $trigger_key = 'context:' . $context;
-        $data = $summary[$trigger_key] ?? null;
-
-        // Fallback: pick the trigger with the most samples
-        if (!$data) {
-            $best = null;
-            $best_samples = 0;
-            foreach ($summary as $trigger => $tdata) {
-                foreach ($tdata['plugins'] ?? [] as $pstats) {
-                    if (($pstats['samples'] ?? 0) > $best_samples) {
-                        $best_samples = $pstats['samples'];
-                        $best = $tdata;
-                    }
-                }
+    private static function load_panel(): bool {
+        if (!class_exists('ALTOS_Frontend_Panel', false)) {
+            $file = __DIR__ . '/admin-ui/class-altos-frontend-panel.php';
+            if (!is_readable($file)) {
+                return false;
             }
-            $data = $best;
+            require_once $file;
         }
-
-        if (!$data || empty($data['plugins'])) {
-            return null;
-        }
-
-        $plugins = $data['plugins'];
-
-        // Sort by avg_load_ms descending
-        uasort($plugins, function ($a, $b) {
-            return ($b['avg_load_ms'] ?? 0) <=> ($a['avg_load_ms'] ?? 0);
-        });
-
-        $items = [];
-        $all_items = [];
-        $total_ms = 0;
-        $total_queries = 0;
-        $count = 0;
-
-        foreach ($plugin_names as $plugin_file => $plugin_name) {
-            $stats = $plugins[$plugin_file] ?? [];
-            $all_items[$plugin_file] = [
-                'plugin'  => $plugin_file,
-                'name'    => $plugin_name,
-                'ms'      => round((float) ($stats['avg_load_ms'] ?? 0), 2),
-                'queries' => isset($stats['avg_queries']) ? round((float) $stats['avg_queries'], 1) : 0,
-                'samples' => (int) ($stats['samples'] ?? 0),
-            ];
-        }
-
-        foreach ($plugins as $plugin_file => $stats) {
-            if ($plugin_file === '_total') {
-                $total_ms = $stats['avg_load_ms'] ?? 0;
-                $total_queries = (int) ($stats['avg_queries'] ?? 0);
-                continue;
-            }
-            $count++;
-            if ($count > 15) {
-                break;
-            }
-            $ms = round($stats['avg_load_ms'] ?? 0, 2);
-            $queries = isset($stats['avg_queries']) ? round($stats['avg_queries'], 1) : null;
-            $items[] = [
-                'plugin'  => $plugin_file,
-                'name'    => $plugin_names[$plugin_file] ?? $plugin_file,
-                'ms'      => $ms,
-                'queries' => $queries,
-                'samples' => $stats['samples'] ?? 0,
-            ];
-        }
-
-        if (empty($items)) {
-            return null;
-        }
-
-        return [
-            'total_ms'      => round($total_ms, 2),
-            'total_queries'  => $total_queries,
-            'context'        => $context,
-            'items'          => $items,
-            'all_items'      => $all_items,
-        ];
+        return true;
     }
 
     /**
-     * Build frontend perf payload from the latest live SAPM transient snapshot.
-     * This mirrors backend drawer behavior and provides non-zero ms values immediately.
+     * Enqueue the frontend panel loader for administrators (wp_enqueue_scripts).
      */
-    private function get_live_perf_payload(array $plugin_names): ?array {
-        $payload = null;
-
-        if (is_object($this->core) && method_exists($this->core, 'get_runtime_perf_snapshot')) {
-            $runtime_payload = $this->core->get_runtime_perf_snapshot();
-            if (is_array($runtime_payload) && !empty($runtime_payload['plugins'])) {
-                $payload = $runtime_payload;
-            }
+    public function maybe_enqueue_frontend_panel(): void {
+        if (is_user_logged_in() && current_user_can('manage_options') && self::load_panel()) {
+            ALTOS_Frontend_Panel::enqueue();
         }
-
-        if (!is_array($payload) || empty($payload['plugins'])) {
-            $payload = get_transient('sapm_perf_last');
-        }
-
-        if (!is_array($payload) || empty($payload['plugins']) || !is_array($payload['plugins'])) {
-            return null;
-        }
-
-        $plugins = (array) $payload['plugins'];
-        arsort($plugins);
-
-        $query_counts = is_array($payload['query_counts'] ?? null) ? (array) $payload['query_counts'] : [];
-
-        $items = [];
-        $all_items = [];
-        $count = 0;
-
-        foreach ($plugins as $plugin_file => $seconds) {
-            $count++;
-            if ($count > 15) {
-                break;
-            }
-
-            $items[] = [
-                'plugin'  => $plugin_file,
-                'name'    => $plugin_names[$plugin_file] ?? $plugin_file,
-                'ms'      => round(((float) $seconds) * 1000, 2),
-                'queries' => (int) ($query_counts[$plugin_file] ?? 0),
-                'samples' => 1,
-            ];
-        }
-
-        foreach ($plugin_names as $plugin_file => $plugin_name) {
-            $seconds = (float) ($plugins[$plugin_file] ?? 0.0);
-            $all_items[$plugin_file] = [
-                'plugin'  => $plugin_file,
-                'name'    => $plugin_name,
-                'ms'      => round($seconds * 1000, 2),
-                'queries' => (int) ($query_counts[$plugin_file] ?? 0),
-                'samples' => isset($plugins[$plugin_file]) ? 1 : 0,
-            ];
-        }
-
-        if (empty($all_items)) {
-            return null;
-        }
-
-        $total_queries = isset($payload['query_total'])
-            ? (int) $payload['query_total']
-            : array_sum($query_counts);
-
-        return [
-            'total_ms'        => isset($payload['total_ms']) ? (float) $payload['total_ms'] : round(array_sum($plugins) * 1000, 2),
-            'total_queries'   => $total_queries,
-            'captured_at'     => !empty($payload['captured_at'])
-                ? date_i18n(get_option('date_format') . ' ' . get_option('time_format'), (int) $payload['captured_at'])
-                : '',
-            'context'         => (string) ($payload['context'] ?? ''),
-            'matches_current' => $this->is_live_payload_for_current_request($payload),
-            'items'           => $items,
-            'all_items'       => $all_items,
-        ];
     }
 
     /**
-     * Check whether a live perf payload belongs to the current request path.
+     * Print the frontend panel host for administrators (wp_footer).
      */
-    private function is_live_payload_for_current_request(array $payload): bool {
-        $saved_uri = (string) ($payload['uri'] ?? '');
-        $current_uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
-
-        if ($saved_uri === '' || $current_uri === '') {
-            return false;
+    public function maybe_render_frontend_panel(): void {
+        if (is_user_logged_in() && current_user_can('manage_options') && self::load_panel()) {
+            ALTOS_Frontend_Panel::render($this);
         }
-
-        $saved_path = parse_url($saved_uri, PHP_URL_PATH);
-        $current_path = parse_url($current_uri, PHP_URL_PATH);
-
-        if (!is_string($saved_path) || !is_string($current_path)) {
-            return false;
-        }
-
-        return untrailingslashit($saved_path) === untrailingslashit($current_path);
     }
 
     /**
-     * Get auto-suggestions for frontend based on sampling data.
-     * 
-     * Suggests which plugins can be safely blocked per context based on:
-     * - Low usage/load time (plugin not needed on that context)
-     * - Known frontend-only patterns
-     * - Asset audit (plugins only loading CSS/JS, no critical functionality)
+     * AJAX sapm_frontend_panel_data: plugin list of the frontend panel, loaded when it opens.
      */
-    public function get_auto_suggestions(): array {
-        $suggestions = [];
-
-        // Known plugins safe to block on specific frontend contexts
-        $known_safe = [
-            // Admin-only plugins - safe to block everywhere on frontend
-            '_global' => [
-                'loco-translate/*',
-                'index-wp-mysql-for-speed/*',
-                'code-profiler/*',
-                'query-monitor/*',
-                'wp-optimize/*',
-                'updraftplus/*',
-                'duplicator/*',
-                'wp-all-export/*',
-                'wp-all-import/*',
-                'woo-preview-emails/*',
-                'order-import-export/*',
-            ],
-            // Plugins safe to block on non-WC pages
-            'single_post' => [
-                'woocommerce/*',       // If not using WC blocks in posts
-            ],
-            'archive_category' => [
-                'woocommerce/*',       // If not using WC blocks in archives
-            ],
-            'error_404' => [
-                'woocommerce/*',
-                'contact-form-7/*',
-                'wpforms-lite/*',
-            ],
-            'feed' => [
-                'woocommerce/*',
-                'contact-form-7/*',
-                'wpforms-lite/*',
-                'complianz-gdpr/*',
-                'cookie-notice/*',
-            ],
-        ];
-
-        // Merge with sampling data suggestions
-        $sampling_suggestions = $this->generate_sampling_suggestions();
-
-        return array_merge_recursive($known_safe, $sampling_suggestions);
-    }
-
-    /**
-     * Generate suggestions from sampling data analysis.
-     */
-    private function generate_sampling_suggestions(): array {
-        // Will be populated from SAPM_Database sampling data
-        // when enough frontend samples are collected
-        if (!class_exists('SAPM_Database')) {
-            return [];
+    public function ajax_frontend_panel_data(): void {
+        if (!self::load_panel()) {
+            wp_send_json_error(['message' => __('Unavailable', 'altos')], 500);
         }
-
-        $summary = SAPM_Database::get_request_type_summary('frontend');
-        $suggestions = [];
-
-        // Analyze per-context plugin performance
-        foreach ($summary as $trigger => $data) {
-            $context_id = str_replace('context:', '', $trigger);
-            if (!isset($this->context_definitions[$context_id])) {
-                continue;
-            }
-
-            // Find plugins with zero contribution (not needed)
-            foreach ($data['plugins'] ?? [] as $plugin => $stats) {
-                if (($stats['avg_load_ms'] ?? 0) < 0.1 && ($stats['avg_queries'] ?? 0) < 1) {
-                    $suggestions[$context_id][] = $plugin;
-                }
-            }
-        }
-
-        return $suggestions;
-    }
-
-    // ========================================
-    // Frontend Info Bar (for logged-in admins)
-    // ========================================
-
-    /**
-     * Add SAPM toggle item to the WP admin toolbar on frontend pages.
-     * Clicking the item opens/closes the SAPM drawer sidebar.
-     * Hooked to admin_bar_menu with priority 999.
-     */
-    public function frontend_admin_bar_toggle(WP_Admin_Bar $wp_admin_bar): void {
-        // Frontend only — admin pages use the admin drawer toggle in class-sapm-admin.php
-        if (is_admin() || !is_user_logged_in() || !current_user_can('manage_options')) {
-            return;
-        }
-
-        // Compute badge count (mirrors maybe_render_frontend_bar logic)
-        if ($this->admin_bypass) {
-            $disabled_list = array_keys($this->simulate_disabled_plugins());
-            $dq            = $this->simulate_dequeued_assets();
-        } else {
-            $disabled_list = array_keys($this->disabled_plugins);
-            $dq            = $this->dequeued_assets;
-        }
-        $count = count($disabled_list) + count($dq['scripts'] ?? []) + count($dq['styles'] ?? []);
-
-        if ($count > 0) {
-            $badge = ' <span class="sapm-adminbar-badge sapm-adminbar-badge--active">' . intval($count) . '</span>';
-        } else {
-            $badge = ' <span class="sapm-adminbar-badge">SAPM</span>';
-        }
-
-        $wp_admin_bar->add_node([
-            'id'    => 'sapm-frontend',
-            'title' => '<span class="sapm-adminbar-label">⚡SAPM</span>' . $badge,
-            'href'  => '#sapm-fe-drawer',
-            'meta'  => ['class' => 'sapm-adminbar-frontend-toggle'],
-        ]);
-    }
-
-    /**
-     * Enqueue frontend bar assets for admins.
-     * Hooked to wp_enqueue_scripts with low priority.
-     */
-    public function maybe_enqueue_frontend_bar(): void {
-        if (!is_user_logged_in() || !current_user_can('manage_options')) {
-            return;
-        }
-
-        $drawer_version = $this->get_asset_version('assets/drawer.css');
-        $bar_version = $this->get_asset_version('assets/frontend-bar.js');
-
-        wp_enqueue_style(
-            'sapm-drawer',
-            SAPM_PLUGIN_URL . 'assets/drawer.css',
-            [],
-            $drawer_version
-        );
-
-        wp_enqueue_script(
-            'sapm-frontend-bar',
-            SAPM_PLUGIN_URL . 'assets/frontend-bar.js',
-            [],
-            $bar_version,
-            true
-        );
-    }
-
-    /**
-     * Build deterministic asset version string (plugin version + file mtime).
-     */
-    private function get_asset_version(string $relative_path): string {
-        $relative_path = ltrim($relative_path, '/\\');
-        $asset_path = SAPM_PLUGIN_DIR . $relative_path;
-        $mtime = file_exists($asset_path) ? (int) filemtime($asset_path) : 0;
-
-        if ($mtime <= 0) {
-            return SAPM_VERSION;
-        }
-
-        return SAPM_VERSION . '.' . $mtime;
-    }
-
-    /**
-     * Render the frontend info bar HTML for admins.
-     * Hooked to wp_footer.
-     */
-    public function maybe_render_frontend_bar(): void {
-        if (!is_user_logged_in() || !current_user_can('manage_options')) {
-            return;
-        }
-
-        // Capture page-level metrics BEFORE any SAPM rendering overhead queries.
-        $captured_total_queries = get_num_queries();
-        $captured_total_time = defined('WP_START_TIMESTAMP')
-            ? round((microtime(true) - WP_START_TIMESTAMP) * 1000) . ' ms'
-            : null;
-
-        // Also freeze perf_query_total so the payload doesn't include bar-rendering queries.
-        if (is_object($this->core) && method_exists($this->core, 'freeze_query_total')) {
-            $this->core->freeze_query_total();
-        }
-
-        $context = $this->detect_context();
-        $context_def = $this->context_definitions[$context] ?? [];
-        $settings = $this->get_settings();
-
-        // Build plugin names map
-        if (!function_exists('get_plugins')) {
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        }
-        $all_installed = get_plugins();
-        $active_files  = get_option('active_plugins', []);
-        $plugin_names  = [];
-        foreach ($active_files as $file) {
-            $plugin_names[$file] = $all_installed[$file]['Name'] ?? $file;
-        }
-
-        // If admin bypass is active, simulate what visitors would see
-        $is_preview = $this->admin_bypass && !$this->safe_mode;
-        if ($is_preview) {
-            $sim_disabled  = $this->simulate_disabled_plugins();
-            $sim_assets    = $this->simulate_dequeued_assets();
-            $disabled_list = array_keys($sim_disabled);
-            $dq_scripts    = $sim_assets['scripts'];
-            $dq_styles     = $sim_assets['styles'];
-        } else {
-            $disabled_list = array_keys($this->disabled_plugins);
-            $dq_scripts    = $this->dequeued_assets['scripts'] ?? [];
-            $dq_styles     = $this->dequeued_assets['styles'] ?? [];
-        }
-
-        $disabled_count = count($disabled_list)
-            + count($dq_scripts)
-            + count($dq_styles);
-
-        // Determine filtering mode for context
-        $context_rules = $this->rules[$context] ?? [];
-        $global_rules_mode = $this->rules['_global'] ?? [];
-        $current_mode = $this->normalize_filter_mode($context_rules['_mode'] ?? $global_rules_mode['_mode'] ?? 'passthrough');
-        $drawer_css_url = add_query_arg('ver', $this->get_asset_version('assets/drawer.css'), SAPM_PLUGIN_URL . 'assets/drawer.css');
-
-        // Detect per-object override target
-        $this->detect_override_target();
-        $override_data = null;
-        if ($this->override_type !== null && $this->override_id !== null) {
-            $override_data = [
-                'type'      => $this->override_type,
-                'id'        => $this->override_id,
-                'label'     => $this->get_override_label(),
-                'hasRules'  => $this->get_current_overrides() !== null,
-                'overrides' => $this->get_current_overrides() ?: ['disabled_plugins' => [], 'enabled_plugins' => []],
-            ];
-        }
-
-        $bar_data = [
-            'context'          => $context,
-            'contextLabel'     => $context_def['label'] ?? $context,
-            'enabled'          => !empty($settings['enabled']),
-            'safeMode'         => $this->safe_mode,
-            'adminBypass'      => false,
-            'isPreview'        => $is_preview,
-            'filteringMode'    => $current_mode,
-            'disabledPlugins'  => $disabled_list,
-            'dequeuedScripts'  => $dq_scripts,
-            'dequeuedStyles'   => $dq_styles,
-            'pluginNames'      => $plugin_names,
-            'totalTime'        => $captured_total_time,
-            'totalQueries'     => $captured_total_queries,
-            'activePlugins'    => count(get_option('active_plugins', [])),
-            'perf'             => $this->get_frontend_perf_payload($plugin_names, $context),
-            'ajaxUrl'          => admin_url('admin-ajax.php'),
-            'nonce'            => wp_create_nonce('sapm_frontend_nonce'),
-            'drawerCssUrl'     => esc_url_raw($drawer_css_url),
-            'allPlugins'       => $this->get_all_plugins_state($context),
-            'override'         => $override_data,
-            'settingsUrl'      => admin_url('options-general.php?page=smart-admin-plugin-manager'),
-            'strings'          => [
-                'safeMode'          => __('Safe Mode is active — filtering disabled', 'sapm'),
-                'adminBypass'       => __('Admin Bypass — full site without restrictions', 'sapm'),
-                'preview'           => __('Preview — showing what visitors see', 'sapm'),
-                'contextLabel'      => __('Page context', 'sapm'),
-                'disabledTitle'     => __('Blocked plugins', 'sapm'),
-                'assetsTitle'       => __('Dequeued assets', 'sapm'),
-                'assetsHint'        => __('Shows CSS/JS handles removed on this page by dequeue rules.', 'sapm'),
-                'assetsHowTo'       => __('To see data here, create dequeue rules for this page context in settings, then reload this page.', 'sapm'),
-                'assetsOpenSettings'=> __('Open Asset Rules', 'sapm'),
-                'jsLabel'           => __('JS', 'sapm'),
-                'cssLabel'          => __('CSS', 'sapm'),
-                'perfTitle'         => __('Performance', 'sapm'),
-                'noDisabled'        => __('No plugins are blocked on this page', 'sapm'),
-                'noAssets'          => __('No assets are dequeued on this page', 'sapm'),
-                'filteringInactive' => __('Filtering is not active', 'sapm'),
-                'modePassthrough'   => __('Passthrough — nothing is filtered', 'sapm'),
-                'modeBlacklist'     => __('Blacklist — selected plugins are blocked', 'sapm'),
-                'modeWhitelist'     => __('Whitelist — only selected plugins are allowed', 'sapm'),
-                'queries'           => __('queries', 'sapm'),
-                'plugins'           => __('plugins', 'sapm'),
-                'rulesTitle'        => __('Plugin Management', 'sapm'),
-                'actionEnable'      => __('Enable', 'sapm'),
-                'actionDisable'     => __('Block', 'sapm'),
-                'actionDefault'     => __('Default', 'sapm'),
-                'block'             => __('Block', 'sapm'),
-                'allow'             => __('Allow', 'sapm'),
-                'default'           => __('Default', 'sapm'),
-                'blocked'           => __('Blocked', 'sapm'),
-                'allowed'           => __('Enabled', 'sapm'),
-                'stateEnabled'      => __('Enabled', 'sapm'),
-                'stateDisabled'     => __('Blocked', 'sapm'),
-                'stateDefault'      => __('Default', 'sapm'),
-                'protectedPlugin'   => __('Protected', 'sapm'),
-                'global'            => __('global', 'sapm'),
-                'contextRule'       => __('context', 'sapm'),
-                'saving'            => __('Saving…', 'sapm'),
-                'saved'             => __('Saved ✓', 'sapm'),
-                'errorSaving'       => __('Error while saving', 'sapm'),
-                'reloadNotice'      => __('Changes take effect after page reload', 'sapm'),
-                'perfTotal'         => __('Plugin load', 'sapm'),
-                'perfQueries'       => __('Queries', 'sapm'),
-                'perfQueriesShort'  => __('queries', 'sapm'),
-                'perfEmpty'         => __('No performance data yet. Enable sampling to collect data.', 'sapm'),
-                'perfCapturedAt'    => __('Captured', 'sapm'),
-                'perfInlineHint'    => __('Per-plugin load times shown in Plugin Management below.', 'sapm'),
-                'perfSamples'       => __('samples', 'sapm'),
-                'scopeContext'      => __('All of this type', 'sapm'),
-                'scopeOverride'     => __('Only this page', 'sapm'),
-                'scopeLabel'        => __('Apply to', 'sapm'),
-                'overrideActive'    => __('Per-page override active', 'sapm'),
-                'overrideSource'    => __('override', 'sapm'),
-                'resetOverride'     => __('Reset per-page overrides', 'sapm'),
-                'resetOverrideDone' => __('Overrides cleared', 'sapm'),
-                'overrideHint'      => __('Per-page rules override context rules for this specific content', 'sapm'),
-            ],
-        ];
-
-        // Localize data for JS
-        echo '<script>window.SAPM_FRONTEND_BAR = ' . wp_json_encode($bar_data) . ';</script>' . "\n";
-
-        // Render drawer HTML (side panel matching admin drawer pattern)
-        ?>
-        <div id="sapm-fe-drawer" class="sapm-fe-drawer sapm-admin-drawer<?php echo is_admin_bar_showing() ? ' sapm-has-adminbar' : ''; ?>" aria-hidden="true">
-            <div class="sapm-fe-drawer-backdrop"></div>
-            <button class="sapm-fe-drawer-toggle sapm-drawer-toggle" aria-expanded="false" title="SAPM Frontend Optimizer">
-                <span class="sapm-fe-drawer-toggle-icon">⚡</span>
-                <span class="sapm-drawer-toggle-label">SAPM</span>
-                <span class="sapm-fe-drawer-toggle-badge"><?php echo intval($disabled_count); ?></span>
-            </button>
-            <div class="sapm-fe-drawer-panel sapm-drawer-panel" role="dialog" aria-label="SAPM Frontend Optimizer">
-                <div class="sapm-fe-drawer-header sapm-drawer-header">
-                    <div class="sapm-fe-drawer-title sapm-drawer-title">
-                        <span class="sapm-fe-drawer-title-icon">⚡</span>
-                        SAPM Frontend Optimizer
-                    </div>
-                    <button class="sapm-fe-drawer-close sapm-drawer-close" aria-label="<?php esc_attr_e('Close', 'sapm'); ?>">&times;</button>
-                </div>
-                <div class="sapm-fe-drawer-context sapm-drawer-context">
-                    <span class="sapm-fe-drawer-context-label"><?php esc_html_e('Page context', 'sapm'); ?>:</span>
-                    <span class="sapm-fe-drawer-context-value"><?php echo esc_html($context_def['label'] ?? $context); ?></span>
-                </div>
-                <div class="sapm-fe-drawer-body">
-                    <!-- Populated by frontend-bar.js -->
-                </div>
-                <div class="sapm-fe-drawer-footer sapm-drawer-footer">
-                    <a href="<?php echo esc_url(admin_url('options-general.php?page=smart-admin-plugin-manager')); ?>" class="sapm-fe-drawer-settings-link sapm-drawer-settings">
-                        ⚙ <?php esc_html_e('Settings', 'sapm'); ?>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <?php
+        ALTOS_Frontend_Panel::ajax_data($this);
     }
 }

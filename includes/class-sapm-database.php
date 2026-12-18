@@ -1,12 +1,26 @@
 <?php
 /**
  * SAPM Database Handler
- * 
- * Manages custom database tables for sampling data storage
- * with 30-day retention policy.
+ *
+ * Manages a plugin-owned custom database table (`{prefix}sapm_sampling_data`)
+ * for performance-sampling storage with a 30-day retention policy.
+ *
+ * The table is specific to this plugin (not a WordPress core table). All
+ * queries operate on this single table. The table name is built from
+ * `$wpdb->prefix` and a hard-coded identifier - there is no user input on
+ * the table identifier. WordPress.org plugin-check rules around direct
+ * database queries, caching and prepared-statement placeholders for table
+ * names are therefore not applicable; the queries are sanitised via
+ * `$wpdb->prepare()` for all user-supplied values.
+ *
+ * phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery
+ * phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching
+ * phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange
+ * phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+ * phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter
  *
  * @package SmartAdminPluginManager
- * @since 1.2.0
+ * @since   1.2.0
  */
 
 if (!defined('ABSPATH')) {
@@ -27,6 +41,23 @@ class SAPM_Database {
     /** @var int Maximum triggers per request type */
     private const MAX_TRIGGERS_PER_TYPE = 50;
 
+    /** Score of a High suggestion (ALTOS_Page_Suggestions::HIGH) and of a Medium one (SAPM_Core::AUTO_CONFIDENCE_THRESHOLD). */
+    public const SCORE_HIGH = 0.9;
+    public const SCORE_MEDIUM = 0.7;
+
+    /** Sampled requests a screen or request type needs before a suggestion there can be High (SAPM_Perf_Store::DEFAULT_TARGET). */
+    public const MIN_SAMPLES_HIGH = 20;
+
+    /** Below this many sampled requests a suggestion is at most Low. */
+    public const MIN_SAMPLES_MEDIUM = 5;
+
+    /** Highest score a suggestion keeps when it may not be High, and when it may not be Medium. */
+    public const CAP_MEDIUM = 0.85;
+    public const CAP_LOW = 0.6;
+
+    /** Plugins seen registering public post types or taxonomies on sampled requests (ALTOS_Content_Types). */
+    public const CONTENT_TYPES_OPTION = 'altos_content_type_plugins';
+
     /** @var bool|null Cached result of tables_exist check (per-request) */
     private static $tables_exist_cache = null;
 
@@ -41,71 +72,75 @@ class SAPM_Database {
      * @var array<string, array<string>>
      */
     private static $safe_to_block_patterns = [
-        // Translation plugins - no AJAX/REST/Cron needed
-        'loco-translate' => ['ajax', 'rest', 'cron'],
-        'translatepress' => ['ajax', 'rest', 'cron'],
-        
-        // Font optimization - frontend only
-        'host-webfonts-local' => ['ajax', 'rest', 'cron'], // OMGF
-        'omgf' => ['ajax', 'rest', 'cron'], // OMGF alternate slug
-        'font-awesome' => ['ajax', 'rest', 'cron'],
-        
-        // Database tools - no realtime processing needed
-        'index-wp-mysql-for-speed' => ['ajax', 'rest', 'cron'],
-        'wp-optimize' => ['ajax', 'rest'], // Keep cron for scheduled optimization
-        
-        // Frontend-only plugins
-        'gallery-lightbox' => ['ajax', 'rest', 'cron'],
-        'instagram-feed' => ['ajax', 'rest', 'cron'],
-        'wp-reviews-plugin-for-google' => ['ajax', 'rest', 'cron'],
-        'complianz' => ['ajax', 'rest', 'cron'], // GDPR consent - frontend only
-        'cookie-notice' => ['ajax', 'rest', 'cron'],
-        
-        // Analytics/tracking - frontend only  
-        'duracelltomi-google-tag-manager' => ['ajax', 'rest', 'cron'], // GTM4WP
-        'google-analytics' => ['ajax', 'rest', 'cron'],
-        'facebook-pixel' => ['ajax', 'cron'], // Keep REST for FB integration
-        'enhanced-e-commerce-for-woocommerce-store' => ['ajax', 'rest', 'cron'], // Conversios.io - heavy, frontend analytics only
-        'enhanced-e-commerce' => ['ajax', 'rest', 'cron'], // Generic enhanced e-commerce
-        'conversios' => ['ajax', 'rest', 'cron'], // Conversios.io plugin
-        'woo-ecommerce-tracking' => ['ajax', 'rest', 'cron'], // E-commerce tracking
-        
-        // Email marketing - only needs cron for sync
-        'ecomail' => ['ajax', 'rest'],
-        'mailchimp' => ['ajax', 'rest'],
-        
-        // Backup plugins - only need cron
-        'updraftplus' => ['ajax', 'rest'],
-        'duplicator' => ['ajax', 'rest'],
-        'backwpup' => ['ajax', 'rest'],
-        
-        // Dev/debug tools - not needed in production requests
-        'code-profiler' => ['ajax', 'rest', 'cron'],
-        'query-monitor' => ['cron'], // Keep AJAX/REST for debugging
-        
-        // Preview/utility tools
-        'woo-preview-emails' => ['ajax', 'rest', 'cron'],
-        'order-import-export' => ['ajax', 'rest', 'cron'],
-        'woo-order-export-lite' => ['ajax', 'rest', 'cron'],
-        'wp-all-export' => ['ajax', 'rest', 'cron'],
-        'wp-all-import' => ['ajax', 'rest', 'cron'],
-        
-        // Social embeds - frontend only
-        'smash-balloon' => ['ajax', 'rest', 'cron'],
-        'feeds-for-youtube' => ['ajax', 'rest', 'cron'],
-        
-        // Shipping plugins - only need specific WC hooks, not general AJAX/REST
-        'packeta' => ['rest', 'cron'], // Keep AJAX for checkout widget
-        'zasilkovna' => ['rest', 'cron'], // Czech name for Packeta
-        
-        // Points/rewards plugins - typically frontend only
-        'points-and-rewards-for-woocommerce' => ['ajax', 'rest', 'cron'],
-        'simple-points-and-rewards' => ['ajax', 'rest', 'cron'],
-        'wc-points-rewards' => ['ajax', 'rest', 'cron'],
-        
-        // SEO plugins - only need admin and frontend
-        'wp-seopress' => ['cron'], // Keep AJAX/REST for admin
+        // Only plugins that register no AJAX actions or REST routes used by their own UI or jobs.
+        // Admin settings pages of most plugins talk to AJAX/REST, so the list stays cron-only.
+        'host-webfonts-local' => ['cron'], // OMGF
+        'omgf' => ['cron'],
+        'gallery-lightbox' => ['cron'],
+        'duracelltomi-google-tag-manager' => ['cron'], // GTM4WP
+        'code-profiler' => ['cron'],
+        'query-monitor' => ['cron'],
+        'wp-seopress' => ['cron'],
         'seopress' => ['cron'],
+    ];
+
+    /**
+     * Plugins that are never suggested for blocking, by category (exact slug = plugin folder).
+     * @var array<string, array<string>>
+     */
+    private static $never_suggest_slugs = [
+        'builder' => [
+            'elementor', 'elementor-pro', 'beaver-builder-lite-version', 'bb-plugin', 'bb-theme-builder',
+            'divi-builder', 'oxygen', 'breakdance', 'brizy', 'brizy-pro', 'js_composer', 'siteorigin-panels',
+            'ultimate-addons-for-gutenberg', 'generateblocks', 'generateblocks-pro', 'kadence-blocks',
+            'stackable-ultimate-gutenberg-blocks', 'bricks', 'fusion-builder', 'fusion-core', 'thrive-visual-editor',
+            'visualcomposer', 'cornerstone', 'zionbuilder', 'oxygen-gutenberg', 'beaver-themer', 'divi-ghoster',
+        ],
+        'security' => [
+            'wordfence', 'sucuri-scanner', 'better-wp-security', 'ithemes-security-pro', 'solid-security',
+            'all-in-one-wp-security-and-firewall', 'wp-defender', 'defender-security', 'wps-hide-login',
+            'limit-login-attempts-reloaded', 'two-factor', 'wp-2fa', 'really-simple-ssl', 'cleantalk-spam-protect',
+            'akismet', 'shield-security', 'wp-cerber', 'bulletproof-security', 'ninjafirewall',
+        ],
+        'cache' => [
+            'zizi-cache', 'litespeed-cache', 'wp-rocket', 'w3-total-cache', 'wp-super-cache', 'wp-fastest-cache',
+            'autoptimize', 'perfmatters', 'sg-cachepress', 'breeze', 'cache-enabler', 'comet-cache',
+            'hummingbird-performance', 'flying-press', 'swift-performance-lite', 'nitropack', 'wp-optimize',
+            'redis-cache', 'object-cache-pro', 'docket-cache',
+        ],
+        'backup' => [
+            'updraftplus', 'duplicator', 'duplicator-pro', 'backwpup', 'backwpup-pro', 'all-in-one-wp-migration',
+            'wp-migrate-db', 'wp-migrate-db-pro', 'wpvivid-backuprestore', 'backup-backup', 'blogvault-real-time-backup',
+            'wp-all-import', 'wp-all-import-pro', 'wp-all-export', 'wp-all-export-pro', 'wordpress-importer',
+            'order-import-export-for-woocommerce', 'woo-order-export-lite', 'woocommerce-xml-csv-product-import',
+        ],
+        'translation' => [
+            'loco-translate', 'translatepress-multilingual', 'sitepress-multilingual-cms', 'polylang', 'polylang-pro',
+            'weglot', 'wpml-string-translation', 'woocommerce-multilingual',
+        ],
+        'email' => [
+            'wp-mail-smtp', 'wp-mail-smtp-pro', 'fluent-smtp', 'post-smtp', 'easy-wp-smtp', 'mailpoet',
+            'mailpoet-premium', 'newsletter', 'fluent-crm', 'sendinblue-wordpress-plugin', 'mailchimp-for-wp',
+        ],
+        'consent' => [
+            'complianz-gdpr', 'complianz-gdpr-premium', 'cookie-notice', 'cookiebot', 'cookie-law-info',
+            'gdpr-cookie-compliance', 'cookieyes',
+        ],
+    ];
+
+    /**
+     * Plugins that register post types, taxonomies or custom fields (exact folder slug). Fallback for the
+     * behavior check (ALTOS_Content_Types records the plugins seen registering public post types or taxonomies
+     * on sampled requests). Blocking them on AJAX, REST, cron, WP-CLI or a content screen can break every request
+     * that touches their content, so a suggestion there is at most Low and carries a warning.
+     * @var string[]
+     */
+    private static $content_type_slugs = [
+        'acpt', 'acpt-lite', 'advanced-custom-post-type', 'advanced-custom-fields', 'advanced-custom-fields-pro',
+        'secure-custom-fields', 'acf-extended', 'acf-extended-pro', 'pods', 'jet-engine', 'meta-box', 'meta-box-aio',
+        'mb-custom-post-type', 'meta-box-builder', 'custom-post-type-ui', 'types', 'toolset-blocks', 'wp-views',
+        'custom-field-suite', 'carbon-fields', 'piklist', 'wck-custom-fields-and-custom-post-types-creator',
+        'custom-post-types', 'cpt-ui', 'acf-pro', 'jetengine', 'metabox',
     ];
 
     /**
@@ -121,11 +156,29 @@ class SAPM_Database {
         'fibosearch' => ['rest', 'cron'],
         'searchwp' => ['rest', 'cron'],
         
-        // Form plugins - need AJAX for submissions
-        'fluentform' => ['cron'],
-        'wpforms' => ['cron'],
-        'contact-form-7' => ['cron'],
-        'gravityforms' => ['cron'],
+        // Form plugins: AJAX and REST take the submissions, cron or Action Scheduler sends their e-mails,
+        // integrations and retries (a blocked cron run marks the job failed and the e-mail is lost). Never.
+        'fluentform' => [],
+        'fluentformpro' => [],
+        'wpforms' => [],
+        'contact-form-7' => [],
+        'gravityforms' => [],
+        'ninja-forms' => [],
+        'formidable' => [],
+        'forminator' => [],
+        'metform' => [],
+        'everest-forms' => [],
+        'happyforms' => [],
+
+        // E-mail delivery and newsletters: queues run on cron.
+        'wp-mail-smtp' => [],
+        'fluent-smtp' => [],
+        'post-smtp' => [],
+        'easy-wp-smtp' => [],
+        'mailpoet' => [],
+        'newsletter' => [],
+        'fluent-crm' => [],
+        'action-scheduler' => [],
         
         // Cache plugins - need to run everywhere for purging
         'litespeed-cache' => [],
@@ -133,13 +186,13 @@ class SAPM_Database {
         'wp-super-cache' => [],
         'w3-total-cache' => [],
         
-        // Security plugins - need cron for scans, block AJAX/REST for performance
-        'wordfence' => ['ajax', 'rest'], // Block AJAX/REST, keep cron for security scans
-        'sucuri' => ['ajax', 'rest'], // Block AJAX/REST, keep cron
-        'ithemes-security' => ['ajax', 'rest'], // Block AJAX/REST, keep cron
+        // Security plugins - their UI, firewall and scans use AJAX/REST and cron
+        'wordfence' => [],
+        'sucuri' => [],
+        'ithemes-security' => [],
         
         // This plugin itself
-        'smart-admin-plugin-manager' => [],
+        'altos' => [],
     ];
 
     /**
@@ -190,32 +243,36 @@ class SAPM_Database {
                 // Empty array = never suggest blocking
                 if (empty($blockable_types)) {
                     return [
-                        'safe' => false, 
-                        'reason' => sprintf(__('Plugin "%s" is critical and should not be blocked', 'sapm'), $pattern)
+                        'safe' => false,
+                        /* translators: %s: plugin slug */
+                        'reason' => sprintf(__('Plugin "%s" is critical and should not be blocked', 'altos'), $pattern),
                     ];
                 }
                 // If request_type is in blockable_types, it's safe to block
                 if (in_array($request_type, $blockable_types, true)) {
                     return [
                         'safe' => true,
-                        'reason' => sprintf(__('Plugin "%s" does not need to run for %s requests', 'sapm'), $pattern, strtoupper($request_type))
+                        /* translators: 1: plugin slug, 2: request type (e.g., AJAX) */
+                        'reason' => sprintf(__('Plugin "%1$s" does not need to run for %2$s requests', 'altos'), $pattern, strtoupper($request_type)),
                     ];
                 }
                 // Otherwise, don't block
                 return [
                     'safe' => false,
-                    'reason' => sprintf(__('Plugin "%s" needs to run for %s requests', 'sapm'), $pattern, strtoupper($request_type))
+                    /* translators: 1: plugin slug, 2: request type (e.g., AJAX) */
+                    'reason' => sprintf(__('Plugin "%1$s" needs to run for %2$s requests', 'altos'), $pattern, strtoupper($request_type)),
                 ];
             }
         }
         
         // Check if plugin matches "safe to block" patterns
         foreach ($safe_patterns as $pattern => $safe_request_types) {
-            if (stripos($plugin_slug, $pattern) !== false) {
+            if ($plugin_slug === strtolower((string) $pattern)) {
                 if (in_array($request_type, $safe_request_types, true)) {
                     return [
                         'safe' => true,
-                        'reason' => sprintf(__('Plugin "%s" is typically frontend-only and can be safely blocked for %s', 'sapm'), $pattern, strtoupper($request_type))
+                        /* translators: 1: plugin slug, 2: request type (e.g., AJAX) */
+                        'reason' => sprintf(__('Plugin "%1$s" is typically frontend-only and can be safely blocked for %2$s', 'altos'), $pattern, strtoupper($request_type)),
                     ];
                 }
             }
@@ -223,6 +280,411 @@ class SAPM_Database {
         
         // Default: analyze via sampling data
         return ['safe' => null, 'reason' => null];
+    }
+
+    /**
+     * Plugins whose work runs on cron (form e-mails and integrations, mail queues, newsletters): 'form', 'email'
+     * or '' (folder slug or its prefix, like the critical list). Used by the safety check of the cron rules.
+     */
+    public static function cron_critical_kind(string $plugin_file): string {
+        $slug = self::plugin_slug($plugin_file);
+        $kinds = [
+            'form' => ['fluentform', 'wpforms', 'contact-form-7', 'gravityforms', 'ninja-forms', 'formidable', 'forminator',
+                'metform', 'everest-forms', 'happyforms'],
+            'email' => array_merge(self::$never_suggest_slugs['email'], ['action-scheduler']),
+        ];
+        foreach ($kinds as $kind => $slugs) {
+            foreach ($slugs as $pattern) {
+                if ($slug === $pattern || strpos($slug, $pattern . '-') === 0 || strpos($slug, $pattern . 'pro') === 0) {
+                    return $kind;
+                }
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Plugin folder slug ("woocommerce" for "woocommerce/woocommerce.php").
+     */
+    private static function plugin_slug(string $plugin_file): string {
+        $plugin_file = str_replace('\\', '/', $plugin_file);
+        $slug = dirname($plugin_file);
+        if ($slug === '.' || $slug === '') {
+            $slug = basename($plugin_file, '.php');
+        }
+        return strtolower($slug);
+    }
+
+    /** Option with the list of protected plugin files (autoloaded, read by the loader on every request). */
+    public const PROTECTED_OPTION = 'sapm_protected_plugins';
+
+    /** Protected plugins of a new install and of an install without the option. ALTOS is added always. */
+    public const DEFAULT_PROTECTED = ['zizi-cache/zizi-cache.php'];
+
+    /** @var array{0:mixed,1:string,2:array<string,true>}|null Raw option, self basename and result of the last call. */
+    private static $protected_cache = null;
+
+    /**
+     * Basename of ALTOS itself (no pluggable functions, safe in the MU loader phase).
+     */
+    public static function self_basename(): string {
+        if (defined('SAPM_PLUGIN_FILE') && function_exists('plugin_basename')) {
+            return (string) plugin_basename(SAPM_PLUGIN_FILE);
+        }
+        return 'altos/altos.php';
+    }
+
+    /**
+     * Protected plugins: ALTOS itself (always) and the list stored in sapm_protected_plugins. No rule blocks or defers them in any request type and they are
+     * never suggested. Cheap: the option is autoloaded and the result is reused while the stored value is the same.
+     *
+     * @return array<string, true> plugin file => true
+     */
+    public static function get_protected_plugins(): array {
+        $saved = function_exists('get_option') ? get_option(self::PROTECTED_OPTION, null) : null;
+        $self = self::self_basename();
+        if (self::$protected_cache !== null && self::$protected_cache[0] === $saved && self::$protected_cache[1] === $self) {
+            return self::$protected_cache[2];
+        }
+        $protected = ['altos/altos.php' => true, $self => true];
+        // Without the option (an update before its migration ran) only ALTOS is protected: the defaults are stored
+        // for new installs only, so the rules of an earlier version keep working.
+        foreach (is_array($saved) ? $saved : [] as $plugin) {
+            if (is_string($plugin) && $plugin !== '' && strpos($plugin, '..') === false) {
+                $protected[$plugin] = true;
+            }
+        }
+        self::$protected_cache = [$saved, $self, $protected];
+        return $protected;
+    }
+
+    /**
+     * Store the protected plugins once (autoloaded, the loader reads them on every request): ALTOS and the defaults
+     * on a new install, only ALTOS on an install of an earlier version, whose rules may limit a default plugin.
+     * An existing list is never changed. Call before sapm_db_version is written (it marks an existing install).
+     */
+    public static function persist_protected_defaults(): void {
+        if (get_option(self::PROTECTED_OPTION, null) !== null) {
+            return;
+        }
+        if (!class_exists('SAPM_Logic_Fixes', false) && is_readable(__DIR__ . '/class-sapm-logic-fixes.php')) {
+            require_once __DIR__ . '/class-sapm-logic-fixes.php';
+        }
+        $existing = !class_exists('SAPM_Logic_Fixes', false) || SAPM_Logic_Fixes::is_existing_install();
+        $list = array_merge([self::self_basename()], $existing ? [] : self::DEFAULT_PROTECTED);
+        add_option(self::PROTECTED_OPTION, array_values(array_unique($list)), '', 'yes');
+    }
+
+    public static function is_protected_plugin(string $plugin_file): bool {
+        return isset(self::get_protected_plugins()[$plugin_file]);
+    }
+
+    /**
+     * Protected plugins among the given plugin files (list, same order).
+     *
+     * @param array $plugins Plugin files.
+     * @return string[]
+     */
+    public static function protected_among(array $plugins): array {
+        $protected = self::get_protected_plugins();
+        $out = [];
+        foreach ($plugins as $plugin) {
+            if (is_string($plugin) && isset($protected[$plugin]) && !in_array($plugin, $out, true)) {
+                $out[] = $plugin;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Error for a save that would newly Block (or Defer) protected plugins, null when there are none.
+     * Used by the rule pages; the loader ignores such rules anyway.
+     *
+     * @param string[] $plugins Plugin files the save newly blocks or defers.
+     * @return WP_Error|null
+     */
+    public static function protected_block_error(array $plugins) {
+        $hit = self::protected_among($plugins);
+        if (!$hit || !class_exists('WP_Error')) {
+            return null;
+        }
+        return new WP_Error(
+            'protected_plugin',
+            sprintf(
+                /* translators: %s: list of plugin files */
+                _n(
+                    '%s is a protected plugin and always loads. Remove it from Protected plugins on the Dependencies page first.',
+                    '%s are protected plugins and always load. Remove them from Protected plugins on the Dependencies page first.',
+                    count($hit),
+                    'altos'
+                ),
+                implode(', ', $hit)
+            ),
+            ['status' => 400, 'plugins' => $hit]
+        );
+    }
+
+    /**
+     * WooCommerce or one of its extensions (by folder slug).
+     */
+    private static function is_woocommerce_family(string $slug): bool {
+        return $slug === 'woocommerce'
+            || strpos($slug, 'woocommerce-') === 0
+            || strpos($slug, 'woo-') === 0
+            || strpos($slug, 'wc-') === 0
+            || substr($slug, -12) === '-woocommerce'
+            || strpos($slug, '-for-woocommerce') !== false;
+    }
+
+    /**
+     * Admin screens that belong to WooCommerce (lists, editors, settings, reports).
+     */
+    private static function is_woocommerce_screen(string $screen): bool {
+        return in_array($screen, ['product', 'edit-product', 'shop_order', 'edit-shop_order', 'shop_coupon', 'edit-shop_coupon'], true)
+            || strpos($screen, 'woocommerce') !== false
+            || strpos($screen, 'edit-product_') === 0
+            || strpos($screen, '_page_wc-') !== false;
+    }
+
+    /**
+     * Whether the admin screen is one of the plugin's own pages: a menu page the plugin registered
+     * (menu snapshot) or a screen ID that contains the plugin slug.
+     */
+    public static function is_plugin_own_screen(string $plugin_file, string $screen): bool {
+        $screen = strtolower($screen);
+        $slug = self::plugin_slug($plugin_file);
+        if ($slug !== '' && strpos($screen, $slug) !== false) {
+            return true;
+        }
+
+        $snapshot_key = defined('SAPM_MENU_SNAPSHOT_OPTION') ? SAPM_MENU_SNAPSHOT_OPTION : 'sapm_menu_snapshots';
+        $snapshots = function_exists('get_option') ? get_option($snapshot_key, []) : [];
+        $entry = is_array($snapshots) ? ($snapshots[$plugin_file] ?? null) : null;
+        if (!is_array($entry)) {
+            return false;
+        }
+
+        $menu_slugs = array_keys((array) ($entry['__extra'] ?? []));
+        $primary = $entry['__primary'] ?? null;
+        if (is_array($primary) && !empty($primary['parent_slug'])) {
+            $menu_slugs[] = (string) $primary['parent_slug'];
+        }
+        // Pages the plugin registered (found by their callback): its own top-level page, and its own items under a
+        // foreign parent (WooCommerce, Settings), never that parent.
+        foreach ((array) ($entry['__owned'] ?? []) as $owned) {
+            if (!is_array($owned)) {
+                continue;
+            }
+            if (empty($owned['foreign'])) {
+                // Own top-level page; its submenu also holds the items of add-ons, so only the page itself counts.
+                if (!empty($owned['parent_slug'])) {
+                    $menu_slugs[] = (string) $owned['parent_slug'];
+                }
+                continue;
+            }
+            foreach ((array) ($owned['submenu'] ?? []) as $item) {
+                if (is_array($item) && !empty($item['slug'])) {
+                    $menu_slugs[] = (string) $item['slug'];
+                }
+            }
+        }
+
+        foreach ($menu_slugs as $menu_slug) {
+            $menu_slug = strtolower((string) $menu_slug);
+            if (preg_match('/[?&]page=([^&#]+)/', $menu_slug, $m)) {
+                $menu_slug = $m[1];
+            }
+            if ($menu_slug === '' || strpos($menu_slug, '.php') !== false) {
+                continue;
+            }
+            $hook = '_page_' . $menu_slug;
+            if (substr($screen, -strlen($hook)) === $hook || $screen === $menu_slug) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Why a plugin must never be suggested for blocking in the given place, or null when it may be.
+     *
+     * @param string $plugin_file Plugin file
+     * @param string $scope       'request_type' (ajax, rest, cron, cli), 'screen' (admin screen ID) or 'frontend' (context ID)
+     * @param string $where       Request type, screen ID or frontend context
+     * @return string|null Reason shown in the UI
+     */
+    public static function get_block_exclusion_reason(string $plugin_file, string $scope, string $where = ''): ?string {
+        $slug = self::plugin_slug($plugin_file);
+        $reason = null;
+
+        if ($slug === 'altos' || isset(self::get_protected_plugins()[$plugin_file])) {
+            $reason = __('Protected plugin', 'altos');
+        } elseif (class_exists('SAPM_Dependencies') && method_exists('SAPM_Dependencies', 'is_defer_unsafe')
+            && SAPM_Dependencies::is_defer_unsafe($plugin_file)) {
+            $reason = __('Other active plugins depend on it', 'altos');
+        } else {
+            foreach (self::$never_suggest_slugs as $category => $slugs) {
+                if (in_array($slug, $slugs, true)) {
+                    $labels = [
+                        'builder' => __('Page builder', 'altos'),
+                        'security' => __('Security plugin', 'altos'),
+                        'cache' => __('Cache or performance plugin', 'altos'),
+                        'backup' => __('Backup, migration or import plugin', 'altos'),
+                        'translation' => __('Translation plugin', 'altos'),
+                        'consent' => __('Cookie consent plugin', 'altos'),
+                        'email' => __('E-mail delivery or newsletter plugin', 'altos'),
+                    ];
+                    $reason = $labels[$category];
+                    break;
+                }
+            }
+        }
+
+        if ($reason === null && self::is_woocommerce_family($slug)) {
+            if ($scope === 'frontend' || ($scope === 'screen' && self::is_woocommerce_screen($where))) {
+                $reason = __('WooCommerce or an extension, needed here', 'altos');
+            }
+        }
+
+        if ($reason === null && $scope === 'screen' && $where !== '' && self::is_plugin_own_screen($plugin_file, $where)) {
+            $reason = __('This is the plugin\'s own screen', 'altos');
+        }
+
+        /**
+         * Filter the reason a plugin is excluded from block suggestions (null = may be suggested).
+         *
+         * @param string|null $reason
+         * @param string      $plugin_file
+         * @param string      $scope
+         * @param string      $where
+         */
+        $reason = apply_filters('sapm_block_suggestion_exclusion', $reason, $plugin_file, $scope, $where);
+        return is_string($reason) && $reason !== '' ? $reason : null;
+    }
+
+    /**
+     * Highest confidence a suggestion may keep with this many sampled requests behind it: below MIN_SAMPLES_HIGH it
+     * cannot be High, below MIN_SAMPLES_MEDIUM (or with a risk such as a content type plugin) it cannot be Medium.
+     */
+    public static function cap_confidence(float $score, int $samples, bool $risky = false): float {
+        $cap = 1.0;
+        if ($samples < self::MIN_SAMPLES_HIGH) {
+            $cap = self::CAP_MEDIUM;
+        }
+        if ($samples < self::MIN_SAMPLES_MEDIUM || $risky) {
+            $cap = self::CAP_LOW;
+        }
+        return min($score, $cap);
+    }
+
+    /**
+     * Confidence in words for a score with this many sampled requests behind it: high, medium or low.
+     */
+    public static function confidence_level(float $score, int $samples, bool $risky = false): string {
+        if ($risky || $samples < self::MIN_SAMPLES_MEDIUM) {
+            return 'low';
+        }
+        if ($score >= self::SCORE_HIGH && $samples >= self::MIN_SAMPLES_HIGH) {
+            return 'high';
+        }
+        return $score >= self::SCORE_MEDIUM ? 'medium' : 'low';
+    }
+
+    /**
+     * Why blocking or deferring this plugin here is risky enough to keep the suggestion Low, or null.
+     * Plugins that register post types, taxonomies or fields (seen on sampled requests, or on the known list)
+     * and add-ons of page builders are risky on AJAX, REST, cron, WP-CLI, the frontend and admin screens that
+     * show or edit content. Other admin screens (settings, tools) are not.
+     */
+    public static function content_type_risk(string $plugin_file, string $scope, string $where = ''): ?string {
+        if ($scope === 'screen' && !self::is_content_screen($where)) {
+            return null;
+        }
+        $slug = self::plugin_slug($plugin_file);
+        $reason = null;
+        $seen = function_exists('get_option') ? get_option(self::CONTENT_TYPES_OPTION, []) : [];
+        $entry = is_array($seen) && isset($seen[$plugin_file]) && is_array($seen[$plugin_file]) ? $seen[$plugin_file] : null;
+        if ($entry !== null) {
+            $names = array_slice(array_map('strval', array_merge((array) ($entry['post_types'] ?? []), (array) ($entry['taxonomies'] ?? []))), 0, 5);
+            $reason = $names
+                /* translators: %s: comma separated post type and taxonomy names */
+                ? sprintf(__('Registers content types (seen: %s). Blocking it can break requests that touch that content.', 'altos'), implode(', ', $names))
+                : __('Registers content types. Blocking it can break requests that touch that content.', 'altos');
+        } elseif (in_array($slug, self::$content_type_slugs, true)) {
+            $reason = __('Registers content types or custom fields. Blocking it can break requests that touch that content.', 'altos');
+        } elseif (self::is_builder_addon($slug)) {
+            $reason = __('Extends a page builder. Blocking it can break the builder and the pages built with it.', 'altos');
+        }
+
+        /**
+         * Filter the risk note of a block or defer suggestion (null = no extra risk). A non-null value keeps the
+         * suggestion at most Low and shows the note in its Why panel.
+         *
+         * @param string|null $reason
+         * @param string      $plugin_file
+         * @param string      $scope 'request_type', 'screen' or 'frontend'
+         * @param string      $where
+         */
+        $reason = apply_filters('altos_suggestion_content_risk', $reason, $plugin_file, $scope, $where);
+        return is_string($reason) && $reason !== '' ? $reason : null;
+    }
+
+    /**
+     * Admin screens that list, edit or show content: post and term editors and lists, media, menus, widgets,
+     * the Customizer and the site editor. A screen named like a registered post type counts too.
+     */
+    public static function is_content_screen(string $screen): bool {
+        $screen = strtolower($screen);
+        if ($screen === '') {
+            return true;
+        }
+        if (in_array($screen, ['post', 'page', 'upload', 'media', 'attachment', 'nav-menus', 'widgets', 'customize', 'site-editor', 'term', 'export', 'import'], true)
+            || strpos($screen, 'edit') === 0) {
+            return true;
+        }
+        return function_exists('post_type_exists') && post_type_exists($screen);
+    }
+
+    /**
+     * Add-on of a page builder by folder slug (the builders themselves are never suggested).
+     */
+    private static function is_builder_addon(string $slug): bool {
+        foreach (['elementor', 'bricks', 'oxygen', 'beaver', 'divi', 'wpbakery', 'js_composer', 'breakdance', 'brizy'] as $builder) {
+            if (strpos($slug, $builder) !== false) {
+                return true;
+            }
+        }
+        return strpos($slug, 'bb-') === 0;
+    }
+
+    /**
+     * A suggestion with its raw score, the score capped by the samples and risk behind it, the sample count and
+     * the risk note.
+     */
+    private static function scored(array $suggestion, float $raw, int $samples, ?string $risk): array {
+        $suggestion['raw_confidence'] = round($raw, 2);
+        $suggestion['confidence'] = round(self::cap_confidence($raw, $samples, $risk !== null), 2);
+        $suggestion['samples'] = $samples;
+        $suggestion['warning'] = $risk ?? '';
+        return $suggestion;
+    }
+
+    /**
+     * Whether suggestions may target this admin screen: only a screen with its own fixed
+     * definition, never a dynamic group (plugin pages, custom post types) or a load-all screen.
+     */
+    public static function is_screen_suggestible(string $screen): bool {
+        if (!class_exists('SAPM_Core')) {
+            return true;
+        }
+        $core = SAPM_Core::init();
+        $def_id = $core->match_screen_definition($screen);
+        if ($def_id === null) {
+            return true;
+        }
+        $defs = $core->get_screen_definitions();
+        $def = $defs[$def_id] ?? [];
+        return empty($def['dynamic']) && empty($def['always_all']);
     }
 
     /**
@@ -256,7 +718,9 @@ class SAPM_Database {
         $table_name = self::get_table_name();
         $charset_collate = $wpdb->get_charset_collate();
 
-        $sql = "CREATE TABLE IF NOT EXISTS {$table_name} (
+        // dbDelta() requires plain "CREATE TABLE" (no IF NOT EXISTS) and two spaces
+        // after PRIMARY KEY, otherwise it can never diff/upgrade an existing table.
+        $sql = "CREATE TABLE {$table_name} (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             request_type VARCHAR(20) NOT NULL,
             trigger_name VARCHAR(255) NOT NULL,
@@ -270,22 +734,46 @@ class SAPM_Database {
             last_sample DATETIME NOT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
+            PRIMARY KEY  (id),
             UNIQUE KEY idx_trigger_plugin (request_type, trigger_name, plugin_file),
-            KEY idx_request_type (request_type),
-            KEY idx_trigger_name (trigger_name),
-            KEY idx_last_sample (last_sample),
-            KEY idx_plugin_file (plugin_file)
+            KEY idx_last_sample (last_sample)
         ) {$charset_collate};";
 
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         dbDelta($sql);
+
+        // Store the logic fix switches before the DB version: sapm_db_version marks an existing
+        // install, so a first table creation without the activation hook (silent activation, a new
+        // subsite whose first sample creates the table) would otherwise turn the fixes off.
+        if (!class_exists('SAPM_Logic_Fixes', false) && is_readable(__DIR__ . '/class-sapm-logic-fixes.php')) {
+            require_once __DIR__ . '/class-sapm-logic-fixes.php';
+        }
+        if (class_exists('SAPM_Logic_Fixes', false) && method_exists('SAPM_Logic_Fixes', 'persist_defaults')) {
+            SAPM_Logic_Fixes::persist_defaults();
+        }
+        self::persist_protected_defaults();
 
         // Store DB version
         update_option('sapm_db_version', '1.0.0', false);
         
         // Reset cache since table now definitely exists
         self::$tables_exist_cache = true;
+    }
+
+    /**
+     * Indexes of 1.x no query uses (idx_request_type is a prefix of the unique key): every sample updated them.
+     * dbDelta() never drops an index, so an update removes them here.
+     */
+    public static function drop_unused_indexes(): void {
+        global $wpdb;
+        if (!self::tables_exist()) {
+            return;
+        }
+        $table = self::get_safe_table_identifier();
+        $names = $wpdb->get_col("SHOW INDEX FROM `{$table}`", 2); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from the prefix.
+        foreach (array_intersect(['idx_request_type', 'idx_trigger_name', 'idx_plugin_file'], array_unique((array) $names)) as $index) {
+            $wpdb->query("ALTER TABLE `{$table}` DROP INDEX `{$index}`"); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed names.
+        }
     }
 
     /**
@@ -338,85 +826,61 @@ class SAPM_Database {
      *   - query_count: int
      */
     public static function store_sample(array $sample): bool {
+        return self::store_samples([$sample]);
+    }
+
+    /**
+     * Store several samples with one INSERT ... ON DUPLICATE KEY UPDATE on the unique key
+     * (request_type, trigger_name, plugin_file). The database adds the sample to the row atomically, so
+     * concurrent requests no longer lose counts (the old SELECT then UPDATE did), and a sampled request
+     * with N plugins writes once instead of 2N times. Past MAX_SAMPLES_PER_TRIGGER the sums are scaled down,
+     * so old samples weigh less, as before. Assignments run left to right: the sums use the old count.
+     *
+     * @param array[] $samples Samples as for store_sample().
+     */
+    public static function store_samples(array $samples): bool {
         global $wpdb;
-        
+
+        if (!$samples) {
+            return true;
+        }
         if (!self::tables_exist()) {
+            // Schema changes only from trusted contexts, never from a visitor request.
+            $trusted = (function_exists('wp_doing_cron') && wp_doing_cron())
+                || (defined('WP_CLI') && WP_CLI)
+                || (function_exists('current_user_can') && current_user_can('manage_options'));
+            if (!$trusted) {
+                return false;
+            }
             self::create_tables();
         }
 
         $table_name = self::get_table_name();
-        $request_type = sanitize_key($sample['request_type'] ?? 'unknown');
-        $trigger = sanitize_text_field($sample['trigger_name'] ?? 'unknown');
-        $plugin_file = sanitize_text_field($sample['plugin_file'] ?? 'unknown');
-        $ms = floatval($sample['load_time_ms'] ?? 0);
-        $queries = intval($sample['query_count'] ?? 0);
         $now = current_time('mysql');
-
-        // Check trigger count limit
-        self::maybe_cleanup_old_triggers($request_type);
-
-        // Try to update existing record
-        $existing = $wpdb->get_row($wpdb->prepare(
-            "SELECT id, sample_count, total_ms_sum, total_queries_sum 
-             FROM `{$table_name}` 
-             WHERE request_type = %s AND trigger_name = %s AND plugin_file = %s",
-            $request_type,
-            $trigger,
-            $plugin_file
-        ));
-
-        if ($existing) {
-            // Update existing record
-            $new_sample_count = $existing->sample_count + 1;
-            $new_total_ms = $existing->total_ms_sum + $ms;
-            $new_total_queries = $existing->total_queries_sum + $queries;
-
-            // Apply scaling if exceeding max samples
-            if ($new_sample_count > self::MAX_SAMPLES_PER_TRIGGER) {
-                $scale = self::MAX_SAMPLES_PER_TRIGGER / $new_sample_count;
-                $new_sample_count = self::MAX_SAMPLES_PER_TRIGGER;
-                $new_total_ms *= $scale;
-                $new_total_queries = (int) round($new_total_queries * $scale);
-            }
-
-            $avg_ms = $new_sample_count > 0 ? $new_total_ms / $new_sample_count : 0;
-            $avg_queries = $new_sample_count > 0 ? $new_total_queries / $new_sample_count : 0;
-
-            $wpdb->update(
-                $table_name,
-                [
-                    'sample_count' => $new_sample_count,
-                    'total_ms_sum' => $new_total_ms,
-                    'total_queries_sum' => $new_total_queries,
-                    'avg_ms' => round($avg_ms, 2),
-                    'avg_queries' => round($avg_queries, 2),
-                    'last_sample' => $now,
-                ],
-                ['id' => $existing->id],
-                ['%d', '%f', '%d', '%f', '%f', '%s'],
-                ['%d']
-            );
-        } else {
-            // Insert new record
-            $wpdb->insert(
-                $table_name,
-                [
-                    'request_type' => $request_type,
-                    'trigger_name' => $trigger,
-                    'plugin_file' => $plugin_file,
-                    'sample_count' => 1,
-                    'total_ms_sum' => $ms,
-                    'total_queries_sum' => $queries,
-                    'avg_ms' => $ms,
-                    'avg_queries' => $queries,
-                    'first_sample' => $now,
-                    'last_sample' => $now,
-                ],
-                ['%s', '%s', '%s', '%d', '%f', '%d', '%f', '%f', '%s', '%s']
-            );
+        $rows = [];
+        $args = [];
+        foreach ($samples as $sample) {
+            $request_type = sanitize_key($sample['request_type'] ?? 'unknown');
+            $ms = floatval($sample['load_time_ms'] ?? 0);
+            $queries = intval($sample['query_count'] ?? 0);
+            self::maybe_cleanup_old_triggers($request_type);
+            $rows[] = '(%s, %s, %s, 1, %f, %d, %f, %d, %s, %s)';
+            array_push($args, $request_type, sanitize_text_field($sample['trigger_name'] ?? 'unknown'), sanitize_text_field($sample['plugin_file'] ?? 'unknown'), $ms, $queries, $ms, $queries, $now, $now);
         }
-
-        return true;
+        $max = (int) self::MAX_SAMPLES_PER_TRIGGER;
+        $sql = "INSERT INTO `{$table_name}` (request_type, trigger_name, plugin_file, sample_count, total_ms_sum, total_queries_sum, avg_ms, avg_queries, first_sample, last_sample) VALUES "
+            . implode(', ', $rows)
+            // The averages come first and read only the old columns, so the result does not depend on whether the
+            // server assigns in order (MySQL) or simultaneously (MariaDB SIMULTANEOUS_ASSIGNMENT).
+            . " ON DUPLICATE KEY UPDATE"
+            . " avg_ms = ROUND((total_ms_sum + VALUES(total_ms_sum)) * LEAST(1, {$max} / (sample_count + 1)) / LEAST(sample_count + 1, {$max}), 2),"
+            . " avg_queries = ROUND(ROUND((total_queries_sum + VALUES(total_queries_sum)) * LEAST(1, {$max} / (sample_count + 1))) / LEAST(sample_count + 1, {$max}), 2),"
+            . " total_ms_sum = (total_ms_sum + VALUES(total_ms_sum)) * LEAST(1, {$max} / (sample_count + 1)),"
+            . " total_queries_sum = ROUND((total_queries_sum + VALUES(total_queries_sum)) * LEAST(1, {$max} / (sample_count + 1))),"
+            . " sample_count = LEAST(sample_count + 1, {$max}),"
+            . ' last_sample = VALUES(last_sample)';
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name from the prefix, placeholders for every value.
+        return $wpdb->query($wpdb->prepare($sql, $args)) !== false;
     }
 
     /**
@@ -483,11 +947,13 @@ class SAPM_Database {
         }
 
         $query = "SELECT * FROM `{$table_name}` {$where} ORDER BY request_type, trigger_name, avg_ms DESC";
-        
+
         if (!empty($params)) {
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query was just returned by $wpdb->prepare()
             $query = $wpdb->prepare($query, ...$params);
         }
 
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $query is already prepared or contains only literal SQL with sanitized table identifier
         $rows = $wpdb->get_results($query, ARRAY_A);
         
         if (empty($rows)) {
@@ -588,7 +1054,8 @@ class SAPM_Database {
         }
 
         $table_name = self::get_table_name();
-        $cutoff_date = date('Y-m-d H:i:s', strtotime('-' . self::RETENTION_DAYS . ' days'));
+        // last_sample is stored in site time (current_time('mysql')), so the cutoff is site time too.
+        $cutoff_date = gmdate('Y-m-d H:i:s', (int) current_time('timestamp') - self::RETENTION_DAYS * 86400);
 
         $deleted = $wpdb->query($wpdb->prepare(
             "DELETE FROM `{$table_name}` WHERE last_sample < %s",
@@ -660,6 +1127,39 @@ class SAPM_Database {
             'table_size_kb' => $table_size,
             'retention_days' => self::RETENTION_DAYS,
         ];
+    }
+
+    /**
+     * Sampled requests per request type (not plugin rows): the sum over its triggers of the largest sample count
+     * of each trigger, as every sampled request stores one row per loaded plugin. A trigger is dropped
+     * RETENTION_DAYS days after its last sample.
+     *
+     * @return array<string,int> request type => requests
+     */
+    public static function get_request_counts(): array {
+        global $wpdb;
+
+        if (!self::tables_exist()) {
+            return [];
+        }
+
+        $table_name = self::get_table_name();
+        $rows = $wpdb->get_results(
+            "SELECT request_type, trigger_name, MAX(sample_count) AS requests
+             FROM `{$table_name}`
+             GROUP BY request_type, trigger_name",
+            ARRAY_A
+        );
+
+        $out = [];
+        foreach ((array) $rows as $row) {
+            $type = (string) ($row['request_type'] ?? '');
+            if ($type === '') {
+                continue;
+            }
+            $out[$type] = ($out[$type] ?? 0) + (int) ($row['requests'] ?? 0);
+        }
+        return $out;
     }
 
     /**
@@ -833,12 +1333,16 @@ class SAPM_Database {
 
         // Analyze patterns
         $plugin_trigger_map = [];
+        // Sampled requests per trigger: every sampled request stores a row for every loaded plugin,
+        // so the largest sample count of a trigger is its request count.
+        $trigger_requests = [];
         foreach ($results as $row) {
             $rt = $row['request_type'];
             $plugin = $row['plugin_file'];
             $trigger = $row['trigger_name'];
             $avg_ms = floatval($row['avg_ms']);
             $samples = intval($row['sample_count']);
+            $trigger_requests[$rt][$trigger] = max($trigger_requests[$rt][$trigger] ?? 0, $samples);
 
             if (!isset($plugin_trigger_map[$rt][$plugin])) {
                 $plugin_trigger_map[$rt][$plugin] = [
@@ -858,6 +1362,8 @@ class SAPM_Database {
 
         // Generate suggestions
         foreach ($plugin_trigger_map as $rt => $plugins) {
+            // Sampled requests of the request type: a block applies to all of them.
+            $type_samples = (int) array_sum($trigger_requests[$rt] ?? []);
             // Calculate average load time across all plugins for this request type
             $all_avg_ms = array_map(fn($p) => $p['count'] > 0 ? $p['total_avg_ms'] / $p['count'] : 0, $plugins);
             $global_avg_ms = count($all_avg_ms) > 0 ? array_sum($all_avg_ms) / count($all_avg_ms) : 0;
@@ -870,24 +1376,34 @@ class SAPM_Database {
                 // Calculate confidence
                 $presence_ratio = $total_triggers > 0 ? $trigger_count / $total_triggers : 0;
                 
-                // === NEW: Check contextual relevance first ===
+                if (self::get_block_exclusion_reason($plugin, 'request_type', $rt) !== null) {
+                    continue;
+                }
+
                 $safe_check = self::is_plugin_safe_to_block($plugin, $rt);
-                
+                $risk = self::content_type_risk((string) $plugin, 'request_type', $rt);
+
                 // If plugin is known to be safe to block, suggest with high confidence
                 if ($safe_check['safe'] === true) {
                     // Only add if not already suggested and has meaningful load time
-                    if ($avg_ms >= 1 && !in_array($plugin, array_column($auto_rules[$rt]['suggested_blocks'], 'plugin'))) {
-                        $auto_rules[$rt]['suggested_blocks'][] = [
+                    if ($avg_ms >= 1 && !in_array($plugin, array_column($auto_rules[$rt]['suggested_blocks'], 'plugin'), true)) {
+                        $suggestion = [
                             'plugin' => $plugin,
                             'confidence' => 0.90, // High confidence for known patterns
                             'reason' => $safe_check['reason'] ?? sprintf(
-                                __('Plugin can be safely blocked for %s requests (savings: %.1fms)', 'sapm'),
+                                /* translators: 1: request type (e.g., AJAX), 2: estimated savings in milliseconds */
+                                __('Plugin can be safely blocked for %1$s requests (savings: %2$.1fms)', 'altos'),
                                 strtoupper($rt),
                                 $avg_ms
                             ),
                             'savings_ms' => round($avg_ms, 2),
                             'source' => 'contextual', // Mark as contextually determined
                         ];
+                        // Known patterns still need samples: High only with MIN_SAMPLES_HIGH requests of the type.
+                        $suggestion = self::scored($suggestion, (float) $suggestion['confidence'], $type_samples, $risk);
+                        if ($suggestion['confidence'] >= $confidence_threshold) {
+                            $auto_rules[$rt]['suggested_blocks'][] = $suggestion;
+                        }
                     }
                     continue; // Skip further analysis for this plugin
                 }
@@ -904,66 +1420,53 @@ class SAPM_Database {
                 // UPDATED: Relaxed thresholds - avg_ms > 5ms and presence_ratio < 0.5 (50%)
                 if ($avg_ms > 5 && $presence_ratio < 0.5) {
                     $confidence = min(0.95, (1 - $presence_ratio) * ($avg_ms / 30));
-                    if ($confidence >= $confidence_threshold) {
-                        $auto_rules[$rt]['suggested_blocks'][] = [
-                            'plugin' => $plugin,
-                            'confidence' => round($confidence, 2),
-                            'reason' => sprintf(
-                                __('Plugin has %.1fms average load time, but appears in only %d%% of %s triggers', 'sapm'),
-                                $avg_ms,
-                                round($presence_ratio * 100),
-                                $rt
-                            ),
-                            'savings_ms' => round($avg_ms, 2),
-                            'source' => 'sampling',
-                        ];
+                    $suggestion = self::scored([
+                        'plugin' => $plugin,
+                        'confidence' => round($confidence, 2),
+                        'reason' => sprintf(
+                            /* translators: 1: average load time in ms, 2: presence ratio percentage, 3: request type */
+                            __('Plugin has %1$.1fms average load time, but appears in only %2$d%% of %3$s triggers', 'altos'),
+                            $avg_ms,
+                            round($presence_ratio * 100),
+                            $rt
+                        ),
+                        'savings_ms' => round($avg_ms, 2),
+                        'source' => 'sampling',
+                    ], $confidence, $type_samples, $risk);
+                    if ($suggestion['confidence'] >= $confidence_threshold) {
+                        $auto_rules[$rt]['suggested_blocks'][] = $suggestion;
                     }
                 }
                 
                 // Strategy 2: Heavy plugin (high avg_ms) - good optimization candidate
                 // Plugin is 1.5x heavier than average = optimization candidate (relaxed from 2x)
                 $is_heavy = $avg_ms > 8 && ($global_avg_ms > 0 && $avg_ms > $global_avg_ms * 1.5);
-                if ($is_heavy && !in_array($plugin, array_column($auto_rules[$rt]['suggested_blocks'], 'plugin'))) {
-                    // Calculate confidence based on how much heavier than average
+                if ($is_heavy && !in_array($plugin, array_column($auto_rules[$rt]['suggested_blocks'], 'plugin'), true)) {
+                    // Calculate confidence based on how much heavier than average. Weight alone does not show
+                    // that the request type does not need the plugin, so this is never High (CAP_MEDIUM).
                     $weight_factor = $global_avg_ms > 0 ? $avg_ms / $global_avg_ms : 1;
-                    $confidence = min(0.90, 0.5 + ($weight_factor - 1.5) * 0.15);
-                    
-                    if ($confidence >= $confidence_threshold) {
-                        $auto_rules[$rt]['suggested_blocks'][] = [
-                            'plugin' => $plugin,
-                            'confidence' => round($confidence, 2),
-                            'reason' => sprintf(
-                                __('Plugin has %.1fms average load time (%.1f× more than average %.1fms) - optimization candidate', 'sapm'),
-                                $avg_ms,
-                                round($weight_factor, 1),
-                                round($global_avg_ms, 1)
-                            ),
-                            'savings_ms' => round($avg_ms, 2),
-                            'source' => 'sampling',
-                        ];
-                    }
-                }
+                    $confidence = min(self::CAP_MEDIUM, 0.5 + ($weight_factor - 1.5) * 0.15);
 
-                // === UPDATED: Stricter whitelist criteria ===
-                // Only whitelist if:
-                // 1. Very high presence (>90% instead of 80%)
-                // 2. Very low load time (<3ms instead of 5ms)
-                // 3. Sufficient sample count (at least 3 triggers)
-                // 4. Not in "safe to block" list
-                $min_trigger_count = max(3, min(5, $total_triggers));
-                if ($presence_ratio > 0.9 && $trigger_count >= $min_trigger_count && $avg_ms < 3) {
-                    $confidence = min(0.95, $presence_ratio);
-                    $auto_rules[$rt]['suggested_whitelist'][] = [
+                    $suggestion = self::scored([
                         'plugin' => $plugin,
                         'confidence' => round($confidence, 2),
                         'reason' => sprintf(
-                            __('Plugin appears in %d%% of %s triggers and has minimal load (%.1fms) - likely needed', 'sapm'),
-                            round($presence_ratio * 100),
-                            $rt,
-                            $avg_ms
+                            /* translators: 1: plugin avg load time in ms, 2: multiplier vs. global average, 3: global average load time in ms */
+                            __('Plugin has %1$.1fms average load time (%2$.1f× more than average %3$.1fms) - optimization candidate', 'altos'),
+                            $avg_ms,
+                            round($weight_factor, 1),
+                            round($global_avg_ms, 1)
                         ),
-                    ];
+                        'savings_ms' => round($avg_ms, 2),
+                        'source' => 'sampling',
+                    ], $confidence, $type_samples, $risk);
+                    if ($suggestion['confidence'] >= $confidence_threshold) {
+                        $auto_rules[$rt]['suggested_blocks'][] = $suggestion;
+                    }
                 }
+
+                // No whitelist suggestions: a whitelist drops every unlisted plugin, so it is
+                // only ever set by hand (suggested_whitelist stays empty for the UI).
             }
 
             // Sort by confidence
@@ -996,18 +1499,20 @@ class SAPM_Database {
         $table_name = self::get_table_name();
         
         // Get admin screen data
+        $screen_prefix = $wpdb->esc_like('screen:') . '%';
         $results = $wpdb->get_results($wpdb->prepare(
-            "SELECT 
+            "SELECT
                 trigger_name,
                 plugin_file,
                 sample_count,
                 avg_ms,
                 avg_queries
              FROM `{$table_name}`
-             WHERE request_type = 'admin' 
-             AND trigger_name LIKE 'screen:%%'
+             WHERE request_type = 'admin'
+             AND trigger_name LIKE %s
              AND sample_count >= %d
              ORDER BY trigger_name, avg_ms DESC",
+            $screen_prefix,
             1
         ), ARRAY_A);
 
@@ -1055,6 +1560,10 @@ class SAPM_Database {
         
         // Analyze each screen for optimization opportunities
         foreach ($screens as $screen => $data) {
+            if (!self::is_screen_suggestible((string) $screen)) {
+                continue;
+            }
+
             $screen_suggestions = [
                 'screen' => $screen,
                 'screen_label' => self::get_screen_label($screen),
@@ -1070,6 +1579,12 @@ class SAPM_Database {
             
             foreach ($data['plugins'] as $plugin => $plugin_data) {
                 $avg_ms = $plugin_data['avg_ms'];
+                if (self::get_block_exclusion_reason((string) $plugin, 'screen', (string) $screen) !== null) {
+                    continue;
+                }
+                // Sampled requests of the screen: the largest sample count of its plugin rows.
+                $screen_samples = (int) $data['samples'];
+                $risk = self::content_type_risk((string) $plugin, 'screen', (string) $screen);
                 $plugin_screen_count = count($all_plugins[$plugin]['screens'] ?? []);
                 $presence_ratio = $total_screens > 0 ? $plugin_screen_count / $total_screens : 1;
                 
@@ -1079,67 +1594,51 @@ class SAPM_Database {
                 if ($avg_ms > 8 && $presence_ratio < 0.7) {
                     // Higher confidence if plugin is very heavy and rarely used
                     $confidence = min(0.90, 0.4 + ($avg_ms / 80) + (1 - $presence_ratio) * 0.4);
-                    
-                    if ($confidence >= $confidence_threshold) {
-                        $screen_suggestions['suggested_blocks'][] = [
-                            'plugin' => $plugin,
-                            'confidence' => round($confidence, 2),
-                            'reason' => sprintf(
-                                __('Plugin has %.1fms load on this screen and is only needed on %d%% of screens', 'sapm'),
-                                $avg_ms,
-                                round($presence_ratio * 100)
-                            ),
-                            'savings_ms' => round($avg_ms, 2),
-                            'action' => 'block',
-                        ];
+
+                    $suggestion = self::scored([
+                        'plugin' => $plugin,
+                        'confidence' => round($confidence, 2),
+                        'reason' => sprintf(
+                            /* translators: 1: plugin load time in ms, 2: percentage of screens where plugin is used */
+                            __('Plugin has %1$.1fms load on this screen and is only needed on %2$d%% of screens', 'altos'),
+                            $avg_ms,
+                            round($presence_ratio * 100)
+                        ),
+                        'savings_ms' => round($avg_ms, 2),
+                        'action' => 'block',
+                    ], $confidence, $screen_samples, $risk);
+                    if ($suggestion['confidence'] >= $confidence_threshold) {
+                        $screen_suggestions['suggested_blocks'][] = $suggestion;
                     }
                 }
                 
                 // Strategy 2: Heavy plugin that might benefit from defer
                 // Plugin is heavy (>10ms) but used on most screens = defer candidate (relaxed from >20ms)
-                if ($avg_ms > 10 && $presence_ratio > 0.5 && $avg_ms > $screen_avg_ms * 1.3) {
+                if ($avg_ms > 10 && $presence_ratio > 0.5 && $avg_ms > $screen_avg_ms * 1.3
+                    && (!method_exists('SAPM_Dependencies', 'is_defer_unsafe') || !SAPM_Dependencies::is_defer_unsafe($plugin))) {
                     $weight_factor = $screen_avg_ms > 0 ? $avg_ms / $screen_avg_ms : 1;
                     $confidence = min(0.85, 0.35 + ($weight_factor - 1.3) * 0.25);
-                    
-                    if ($confidence >= $confidence_threshold) {
-                        $screen_suggestions['suggested_defer'][] = [
-                            'plugin' => $plugin,
-                            'confidence' => round($confidence, 2),
-                            'reason' => sprintf(
-                                __('Plugin has %.1fms load (%.1f× more than average) - consider deferring loading', 'sapm'),
-                                $avg_ms,
-                                round($weight_factor, 1)
-                            ),
-                            'savings_ms' => round($avg_ms * 0.7, 2), // Defer saves ~70% of initial load
-                            'action' => 'defer',
-                        ];
-                    }
-                }
-                
-                // Strategy 3: Plugin that is not contextually relevant for this screen type
-                // If plugin name doesn't match screen context AND has measurable load, suggest blocking
-                if ($avg_ms > 3 && !self::is_plugin_contextually_relevant($plugin, $screen)) {
-                    // Skip if already in suggested_blocks
-                    $already_suggested = array_filter($screen_suggestions['suggested_blocks'], fn($s) => $s['plugin'] === $plugin);
-                    if (empty($already_suggested)) {
-                        $confidence = min(0.80, 0.45 + ($avg_ms / 60));
-                        
-                        if ($confidence >= $confidence_threshold) {
-                            $screen_suggestions['suggested_blocks'][] = [
-                                'plugin' => $plugin,
-                                'confidence' => round($confidence, 2),
-                                'reason' => sprintf(
-                                    __('Plugin is probably not needed on this screen (%.1fms load)', 'sapm'),
-                                    $avg_ms
-                                ),
-                                'savings_ms' => round($avg_ms, 2),
-                                'action' => 'block',
-                            ];
-                        }
+
+                    $suggestion = self::scored([
+                        'plugin' => $plugin,
+                        'confidence' => round($confidence, 2),
+                        'reason' => sprintf(
+                            /* translators: 1: plugin load time in ms, 2: multiplier vs screen average */
+                            __('Plugin has %1$.1fms load (%2$.1f× more than average) - consider deferring loading', 'altos'),
+                            $avg_ms,
+                            round($weight_factor, 1)
+                        ),
+                        // A deferred plugin still loads in the same request (plugins_loaded:999),
+                        // so Defer changes the order, it saves no time.
+                        'savings_ms' => 0.0,
+                        'action' => 'defer',
+                    ], $confidence, $screen_samples, $risk);
+                    if ($suggestion['confidence'] >= $confidence_threshold) {
+                        $screen_suggestions['suggested_defer'][] = $suggestion;
                     }
                 }
             }
-            
+
             // Only include screens with suggestions
             if (!empty($screen_suggestions['suggested_blocks']) || !empty($screen_suggestions['suggested_defer'])) {
                 // Sort by savings
@@ -1151,10 +1650,8 @@ class SAPM_Database {
         
         // Sort screens by total potential savings
         usort($suggestions, function($a, $b) {
-            $savings_a = array_sum(array_column($a['suggested_blocks'], 'savings_ms')) + 
-                        array_sum(array_column($a['suggested_defer'], 'savings_ms'));
-            $savings_b = array_sum(array_column($b['suggested_blocks'], 'savings_ms')) + 
-                        array_sum(array_column($b['suggested_defer'], 'savings_ms'));
+            $savings_a = array_sum(array_column($a['suggested_blocks'], 'savings_ms'));
+            $savings_b = array_sum(array_column($b['suggested_blocks'], 'savings_ms'));
             return $savings_b <=> $savings_a;
         });
         
@@ -1162,155 +1659,39 @@ class SAPM_Database {
     }
 
     /**
-     * Check if a plugin is contextually relevant for a given screen
-     * 
-     * @param string $plugin_file Plugin file path
-     * @param string $screen_id Screen ID (e.g., 'edit-product', 'dashboard')
-     * @return bool True if plugin is likely relevant for this screen
-     */
-    private static function is_plugin_contextually_relevant(string $plugin_file, string $screen_id): bool {
-        $plugin_slug = strtolower(dirname($plugin_file));
-        if ($plugin_slug === '.') {
-            $plugin_slug = strtolower(basename($plugin_file, '.php'));
-        }
-        
-        // Define context mappings: screen patterns => relevant plugin keywords
-        $context_map = [
-            // WooCommerce product screens
-            'product' => ['woocommerce', 'woo', 'product', 'shop', 'ecommerce', 'commerce', 'cart', 'checkout', 'payment', 'shipping', 'inventory', 'pricing', 'stock', 'packeta', 'dobirka', 'heureka', 'zbozi', 'feed'],
-            'shop_order' => ['woocommerce', 'woo', 'order', 'payment', 'shipping', 'invoice', 'delivery', 'checkout', 'packeta', 'dobirka', 'dpd', 'ppl', 'zasilkovna'],
-            'shop_coupon' => ['woocommerce', 'woo', 'coupon', 'discount', 'promotion', 'voucher'],
-            
-            // WooCommerce settings and admin screens (wc-settings, wc-admin, wc-reports, etc.)
-            'wc-' => ['woocommerce', 'woo', 'shop', 'ecommerce', 'commerce', 'cart', 'checkout', 'payment', 'shipping', 'order', 'product', 'stock', 'tax', 'email', 'packeta', 'dobirka', 'heureka', 'zbozi'],
-            'woocommerce' => ['woocommerce', 'woo', 'shop', 'ecommerce', 'commerce', 'payment', 'shipping', 'order'],
-            
-            // Content screens
-            'post' => ['seo', 'yoast', 'rank-math', 'aioseo', 'editor', 'gutenberg', 'content', 'meta', 'schema', 'social', 'elementor', 'beaver', 'divi', 'bricks', 'acf', 'custom-fields'],
-            'page' => ['seo', 'yoast', 'rank-math', 'aioseo', 'editor', 'gutenberg', 'content', 'meta', 'schema', 'social', 'elementor', 'beaver', 'divi', 'bricks', 'acf', 'custom-fields'],
-            'edit-post' => ['seo', 'yoast', 'rank-math', 'aioseo', 'bulk', 'quick-edit'],
-            'edit-page' => ['seo', 'yoast', 'rank-math', 'aioseo', 'bulk', 'quick-edit'],
-            
-            // Media
-            'upload' => ['media', 'image', 'gallery', 'optimization', 'smush', 'imagify', 'shortpixel', 'compress', 'webp'],
-            
-            // Users
-            'users' => ['user', 'member', 'profile', 'role', 'permission', 'login', 'security'],
-            'profile' => ['user', 'profile', 'author', 'bio'],
-            
-            // Comments
-            'edit-comments' => ['comment', 'spam', 'akismet', 'antispam', 'discussion'],
-            
-            // Settings
-            'options-general' => ['settings', 'options', 'config'],
-            'options-permalink' => ['permalink', 'url', 'seo', 'redirect'],
-            
-            // Dashboard - most plugins should show here
-            'dashboard' => ['dashboard', 'analytics', 'stats', 'monitor', 'health', 'performance'],
-            
-            // Theme/Appearance
-            'themes' => ['theme', 'template', 'design', 'style'],
-            'widgets' => ['widget', 'sidebar'],
-            'nav-menus' => ['menu', 'navigation', 'mega-menu'],
-            'customize' => ['customizer', 'theme', 'design', 'style'],
-            
-            // Plugins management
-            'plugins' => ['plugin', 'update', 'manage'],
-            
-            // LiteSpeed Cache - relevant screens
-            'litespeed' => ['litespeed', 'cache', 'performance', 'optimization', 'cdn', 'quic'],
-            
-            // Elementor screens
-            'elementor' => ['elementor', 'builder', 'widget', 'template', 'design'],
-        ];
-        
-        // Find matching context for this screen
-        $relevant_keywords = [];
-        foreach ($context_map as $screen_pattern => $keywords) {
-            if (stripos($screen_id, $screen_pattern) !== false || $screen_id === $screen_pattern) {
-                $relevant_keywords = array_merge($relevant_keywords, $keywords);
-            }
-        }
-        
-        // If no context found, assume plugin might be relevant
-        if (empty($relevant_keywords)) {
-            return true;
-        }
-        
-        $relevant_keywords = array_unique($relevant_keywords);
-        
-        // Check if plugin slug contains any relevant keyword
-        foreach ($relevant_keywords as $keyword) {
-            if (stripos($plugin_slug, $keyword) !== false) {
-                return true;
-            }
-        }
-        
-        // Known plugins that should always be allowed on certain screen types
-        $always_relevant = [
-            'query-monitor' => true, // Debug plugin
-            'debug-bar' => true,
-            'user-switching' => true,
-            'health-check' => true,
-            'wp-crontrol' => true,
-        ];
-        
-        if (isset($always_relevant[$plugin_slug])) {
-            return true;
-        }
-        
-        // Check if screen ID contains plugin slug (plugin's own pages)
-        // e.g., 'toplevel_page_packeta-home' should allow 'packeta/packeta.php'
-        if (stripos($screen_id, $plugin_slug) !== false) {
-            return true;
-        }
-        
-        // Also check if plugin file contains screen identifier
-        // e.g., 'toplevel_page_woocommerce' should match 'woocommerce/woocommerce.php'
-        $screen_words = preg_split('/[_\-\s]+/', $screen_id);
-        foreach ($screen_words as $word) {
-            if (strlen($word) > 3 && stripos($plugin_slug, $word) !== false) {
-                return true;
-            }
-        }
-        
-        // Plugin doesn't match any relevant keyword for this screen
-        return false;
-    }
-
-    /**
      * Get human-readable screen label
      */
     public static function get_screen_label(string $screen_id): string {
         $labels = [
-            'dashboard' => __('Dashboard', 'sapm'),
-            'edit-post' => __('Posts (List)', 'sapm'),
-            'post' => __('Post Editor', 'sapm'),
-            'edit-page' => __('Pages (List)', 'sapm'),
-            'page' => __('Page Editor', 'sapm'),
-            'upload' => __('Media', 'sapm'),
-            'edit-comments' => __('Comments', 'sapm'),
-            'themes' => __('Appearance - Themes', 'sapm'),
-            'customize' => __('Customizer', 'sapm'),
-            'widgets' => __('Widgets', 'sapm'),
-            'nav-menus' => __('Menu', 'sapm'),
-            'plugins' => __('Plugins', 'sapm'),
-            'users' => __('Users', 'sapm'),
-            'profile' => __('Profile', 'sapm'),
-            'tools' => __('Tools', 'sapm'),
-            'options-general' => __('Settings - General', 'sapm'),
-            'options-writing' => __('Settings - Writing', 'sapm'),
-            'options-reading' => __('Settings - Reading', 'sapm'),
-            'options-discussion' => __('Settings - Discussion', 'sapm'),
-            'options-media' => __('Settings - Media', 'sapm'),
-            'options-permalink' => __('Settings - Permalinks', 'sapm'),
+            'dashboard' => __('Dashboard', 'altos'),
+            'edit-post' => __('Posts (List)', 'altos'),
+            'post' => __('Post Editor', 'altos'),
+            'edit-page' => __('Pages (List)', 'altos'),
+            'page' => __('Page Editor', 'altos'),
+            'upload' => __('Media', 'altos'),
+            'edit-comments' => __('Comments', 'altos'),
+            'themes' => __('Appearance - Themes', 'altos'),
+            'customize' => __('Customizer', 'altos'),
+            'widgets' => __('Widgets', 'altos'),
+            'nav-menus' => __('Menu', 'altos'),
+            'plugins' => __('Plugins', 'altos'),
+            'users' => __('Users', 'altos'),
+            'profile' => __('Profile', 'altos'),
+            'tools' => __('Tools', 'altos'),
+            'options-general' => __('Settings - General', 'altos'),
+            'options-writing' => __('Settings - Writing', 'altos'),
+            'options-reading' => __('Settings - Reading', 'altos'),
+            'options-discussion' => __('Settings - Discussion', 'altos'),
+            'options-media' => __('Settings - Media', 'altos'),
+            'options-permalink' => __('Settings - Permalinks', 'altos'),
         ];
         
         // Check for custom post type screens
         if (strpos($screen_id, 'edit-') === 0) {
             $post_type = substr($screen_id, 5);
             if (!isset($labels[$screen_id])) {
-                return sprintf(__('List: %s', 'sapm'), $post_type);
+                /* translators: %s: post type slug */
+                return sprintf(__('List: %s', 'altos'), $post_type);
             }
         }
         
@@ -1342,6 +1723,7 @@ class SAPM_Database {
     public static function run_scheduled_cleanup(): void {
         $deleted = self::cleanup_old_data();
         if ($deleted > 0 && defined('WP_DEBUG') && WP_DEBUG) {
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug-only, guarded by WP_DEBUG.
             error_log("[SAPM] Cleaned up {$deleted} old sampling records");
         }
     }

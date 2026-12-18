@@ -1,0 +1,29 @@
+/* ALTOS Network Admin page: shared tokens and components, the cards of Tools; only the layout of the tables here. */
+.altos-ui .altos-nw-sites { --altos-cols: minmax(0, 1.6fr) minmax(110px, auto) 56px 110px 96px 110px auto; }
+.altos-ui .altos-nw-site { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.altos-ui .altos-nw-state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--altos-muted); white-space: nowrap; }
+.altos-ui .altos-nw-state__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--altos-ink3); }
+.altos-ui .altos-nw-state[data-tone="ok"] { color: var(--altos-green-ink); }
+.altos-ui .altos-nw-state[data-tone="ok"] .altos-nw-state__dot { background: var(--altos-green); }
+.altos-ui .altos-nw-pager { justify-content: flex-end; padding-inline: var(--altos-gap); }
+.altos-ui .altos-nw-pager > .altos-small { margin-inline-end: auto; }
+.altos-ui .altos-nw-scope__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.altos-ui .altos-nw-scope__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.altos-ui .altos-nw-scope__text > p { margin: 0; }
+.altos-ui .altos-nw-scope select.altos-field { --altos-min-w: 260px; }
+.altos-ui .altos-nw-rules { --altos-cols: minmax(0, 1fr) minmax(150px, auto) auto; }
+.altos-ui .altos-nw-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.altos-ui .altos-nw-locked-from { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.altos-ui .altos-nw-locked-from > svg { width: 12px; height: 12px; }
+/* Enforce on every site: a 36 px toggle next to the rule control, navy when locked, like the pressed mode buttons */
+.altos-ui .altos-nw-rule { display: inline-flex; align-items: center; gap: 8px; }
+.altos-ui .altos-nw-lock { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid var(--altos-border); border-radius: 9px; background: var(--altos-sub4); color: var(--altos-ink3); cursor: pointer; }
+.altos-ui .altos-nw-lock:hover { color: var(--altos-ink); }
+.altos-ui .altos-nw-lock:has(:checked) { border-color: var(--altos-navy); background: var(--altos-navy); color: var(--altos-on-navy); }
+.altos-ui .altos-nw-lock:has(:disabled) { border-style: dashed; background: transparent; color: var(--altos-dis); cursor: not-allowed; }
+.altos-ui .altos-nw-lock:has(:focus-visible) { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+/* narrow: the rule control goes under the plugin, the name keeps the whole width */
+@container (max-width: 560px) {
+  .altos-ui .altos-nw-rules .altos-tr { grid-template-columns: minmax(0, 1fr); }
+  .altos-ui .altos-nw-rules .altos-tr > :last-child:not(.altos-cells) { grid-column: 1; grid-row: auto; justify-self: start; }
+}

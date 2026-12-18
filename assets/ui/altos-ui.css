@@ -1,0 +1,890 @@
+/* ALTOS admin UI: Geist fonts, design tokens (light, dark, auto) and base components.
+   Everything lives under .altos-ui so nothing leaks into wp-admin.
+   Usage: <div class="altos-ui" data-altos-theme="light|dark|auto"> ... </div>
+   State comes from native attributes (checked, disabled, hidden, open, aria-current, aria-expanded, aria-pressed)
+   and data-tone / data-dirty. Per-instance values are custom properties: --altos-v (0-100), --altos-n, --altos-h,
+   --altos-cols, --altos-basis, --altos-grow, --altos-inst-gap. */
+
+/* Fonts: Geist and Geist Mono, local, variable 100-900 (the design uses 400-700), latin + latin-ext (SIL Open Font License: ../fonts/OFL-Geist.txt) */
+@font-face {
+  font-family: 'ALTOS Geist';
+  src: url('../fonts/geist-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'ALTOS Geist';
+  src: url('../fonts/geist-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'ALTOS Geist Mono';
+  src: url('../fonts/geist-mono-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'ALTOS Geist Mono';
+  src: url('../fonts/geist-mono-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Design tokens */
+.altos-ui {
+  /* Surfaces */
+  --altos-page: #F4F3EF;
+  --altos-side: #F9F8F5;
+  --altos-surface: #FFFFFF;
+  --altos-raised: #FFFFFF;
+  --altos-sub: #F1F0EC;
+  --altos-sub2: #F3F2EE;
+  --altos-sub3: #F7F6F2;
+  --altos-sub4: #FAFAF8;
+  --altos-sub5: #FCFCFA;
+  --altos-track: #EAE9E4;
+  --altos-track2: #ECEBE6;
+  /* Text */
+  --altos-ink: #141B2D;
+  --altos-ink2: #2F3442;
+  --altos-ink3: #4A4F5E;
+  --altos-muted: #5C6070;
+  --altos-muted2: #6B6F7C;
+  --altos-faint: #9A9DA8;
+  --altos-sep: #A3A6AF;
+  --altos-dis: #A9ACB5;
+  --altos-dis2: #C4C6CC;
+  --altos-dis3: #CFD0D5;
+  /* Lines */
+  --altos-border: #E6E4DE;
+  --altos-divider: #EFEDE8;
+  --altos-input: #DAD8D1;
+  --altos-line2: #E0DED7;
+  --altos-line-strong: #BDBBB4;
+  --altos-bar-base: #D3D1CA;
+  --altos-track-off: #C9C7C0;
+  /* Primary (navy from the ALTOS icon) */
+  --altos-navy: #111F46;
+  --altos-on-navy: #FFFFFF;
+  --altos-navy-tint: #E8EBF3;
+  --altos-navy-tint2: #F3F5FA;
+  --altos-navy-line: #C9D3EA;
+  /* Enable state (green) */
+  --altos-green: #1E9E62;
+  --altos-green-ink: #13794A;
+  --altos-green-ink2: #2E5E45;
+  --altos-green-ink3: #145C3A;
+  --altos-green-tint: #E6F4EC;
+  --altos-green-tint2: #DDF1E6;
+  --altos-green-line: #A9DABF;
+  /* Defer state (orange) */
+  --altos-amber: #E39B1B;
+  --altos-amber-ink: #8A5200;
+  --altos-amber-ink2: #6B4100;
+  --altos-amber-tint: #FCF1DC;
+  --altos-amber-line: #EFCF8F;
+  --altos-amber-row: #FFFCF4;
+  /* Block state (neutral) */
+  --altos-skip-tint: #ECEBE7;
+  /* Info (blue) */
+  --altos-blue: #1F4FB5;
+  --altos-blue-ink: #1B3F8F;
+  --altos-blue-tint: #EAF0FB;
+  /* Suggestions (coral from the icon) */
+  --altos-coral-ink: #9E2A43;
+  --altos-coral-ink2: #A3314A;
+  --altos-coral-tint: #FFE9EC;
+  --altos-coral-tint2: #FFE3E8;
+  /* Danger (red) */
+  --altos-red: #B42318;
+  --altos-red-line: #F1C9C4;
+  --altos-red-line2: #E8A59D;
+  --altos-red-line3: #F6E3E0;
+  /* Other */
+  --altos-purple: #7A4FA0;
+
+  /* Typography (fonts are bundled locally, no CDN) */
+  --altos-font: 'ALTOS Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --altos-font-mono: 'ALTOS Geist Mono', ui-monospace, Menlo, Consolas, monospace;
+  /* headings and KPI numbers: 1.45 like the body text of screens/*.html (the Simple design sets 1.5, view-simple.css) */
+  --altos-lh-head: 1.45;
+  --altos-text-h1: 600 28px/var(--altos-lh-head) var(--altos-font);
+  --altos-text-h2: 600 15px/var(--altos-lh-head) var(--altos-font);
+  --altos-text-body: 400 14px/1.45 var(--altos-font);
+  --altos-text-small: 400 13px/1.45 var(--altos-font);
+  --altos-text-caption: 400 12px/1.45 var(--altos-font);
+  --altos-text-micro: 400 11px/1.4 var(--altos-font);
+
+  /* Dimensions */
+  --altos-radius-card: 14px;
+  --altos-radius-control: 10px;
+  --altos-radius-small: 8px;
+  --altos-radius-pill: 999px;
+  --altos-h-primary: 40px;
+  --altos-h-secondary: 36px;
+  --altos-h-compact: 32px;
+  --altos-h-dense: 28px;
+  /* link buttons in content: screens/*.html renders them content-box, 36 + border and 40 + border */
+  --altos-h-link: 38px;
+  --altos-h-link-lg: 42px;
+  /* the aside of screens/*.html renders 285 px wide (HANDOFF says 264, the design HTML decides) */
+  --altos-sidebar-w: 285px;
+  --altos-content-max: 1280px;
+  --altos-page-pad: 36px;
+  --altos-gap: 22px;
+  --altos-page-gap: 20px;
+  --altos-card-pad: 20px 22px;
+  --altos-shadow-raised: 0 1px 2px rgba(17, 31, 70, 0.08);
+  --altos-shadow-drawer: -12px 0 32px rgba(17, 31, 70, 0.12);
+  --altos-shadow-pop: 0 1px 2px rgba(17, 31, 70, 0.06), 0 12px 32px rgba(17, 31, 70, 0.14);
+  --altos-ring: rgba(17, 31, 70, 0.16);
+
+  color: var(--altos-ink);
+  background: var(--altos-page);
+  font: var(--altos-text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dark mode */
+.altos-ui[data-altos-theme="dark"] {
+  color-scheme: dark;
+  --altos-page: #111318;
+  --altos-side: #15171D;
+  --altos-surface: #1B1E25;
+  --altos-raised: #30343E;
+  --altos-sub: #23262E;
+  --altos-sub2: #24272F;
+  --altos-sub3: #20232A;
+  --altos-sub4: #1E2128;
+  --altos-sub5: #1D2027;
+  --altos-track: #1E2128;
+  --altos-track2: #262931;
+  --altos-ink: #E8E9ED;
+  --altos-ink2: #D0D3DA;
+  --altos-ink3: #B4B7C1;
+  --altos-muted: #A3A7B2;
+  --altos-muted2: #9498A4;
+  --altos-faint: #7C808C;
+  --altos-sep: #5E626D;
+  --altos-dis: #5F636E;
+  --altos-dis2: #4E525D;
+  --altos-dis3: #464A54;
+  --altos-border: #2B2F38;
+  --altos-divider: #252830;
+  --altos-input: #363A44;
+  --altos-line2: #343841;
+  --altos-line-strong: #4A4E58;
+  --altos-bar-base: #3A3E48;
+  --altos-track-off: #3F434D;
+  --altos-navy: #DCE3F5;
+  --altos-on-navy: #111318;
+  --altos-navy-tint: #252D42;
+  --altos-navy-tint2: #1C2232;
+  --altos-navy-line: #3B4766;
+  --altos-green: #2FB574;
+  --altos-green-ink: #5BD39A;
+  --altos-green-ink2: #9ADFBA;
+  --altos-green-ink3: #9ADFBA;
+  --altos-green-tint: #15301F;
+  --altos-green-tint2: #1A3426;
+  --altos-green-line: #2E5E44;
+  --altos-amber: #F0B046;
+  --altos-amber-ink: #F2BE63;
+  --altos-amber-ink2: #F5C97A;
+  --altos-amber-tint: #352812;
+  --altos-amber-line: #6A4E1C;
+  --altos-amber-row: #1F1C15;
+  --altos-skip-tint: #2B2E36;
+  --altos-blue: #8FB0F5;
+  --altos-blue-ink: #AFC6F8;
+  --altos-blue-tint: #18233A;
+  --altos-coral-ink: #FF9DB0;
+  --altos-coral-ink2: #FF9DB0;
+  --altos-coral-tint: #3A1D25;
+  --altos-coral-tint2: #3F1F28;
+  --altos-red: #FF8A80;
+  --altos-red-line: #5A2A26;
+  --altos-red-line2: #7A3A33;
+  --altos-red-line3: #3A2321;
+  --altos-purple: #B48BDB;
+  --altos-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --altos-shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.45);
+  --altos-shadow-pop: 0 0 0 1px #2B2F38, 0 16px 40px rgba(0, 0, 0, 0.5);
+  --altos-ring: rgba(220, 227, 245, 0.22);
+}
+
+/* Auto = follows the system */
+@media (prefers-color-scheme: dark) {
+  .altos-ui[data-altos-theme="auto"] {
+    color-scheme: dark;
+    --altos-page: #111318;
+    --altos-side: #15171D;
+    --altos-surface: #1B1E25;
+    --altos-raised: #30343E;
+    --altos-sub: #23262E;
+    --altos-sub2: #24272F;
+    --altos-sub3: #20232A;
+    --altos-sub4: #1E2128;
+    --altos-sub5: #1D2027;
+    --altos-track: #1E2128;
+    --altos-track2: #262931;
+    --altos-ink: #E8E9ED;
+    --altos-ink2: #D0D3DA;
+    --altos-ink3: #B4B7C1;
+    --altos-muted: #A3A7B2;
+    --altos-muted2: #9498A4;
+    --altos-faint: #7C808C;
+    --altos-sep: #5E626D;
+    --altos-dis: #5F636E;
+    --altos-dis2: #4E525D;
+    --altos-dis3: #464A54;
+    --altos-border: #2B2F38;
+    --altos-divider: #252830;
+    --altos-input: #363A44;
+    --altos-line2: #343841;
+    --altos-line-strong: #4A4E58;
+    --altos-bar-base: #3A3E48;
+    --altos-track-off: #3F434D;
+    --altos-navy: #DCE3F5;
+    --altos-on-navy: #111318;
+    --altos-navy-tint: #252D42;
+    --altos-navy-tint2: #1C2232;
+    --altos-navy-line: #3B4766;
+    --altos-green: #2FB574;
+    --altos-green-ink: #5BD39A;
+    --altos-green-ink2: #9ADFBA;
+    --altos-green-ink3: #9ADFBA;
+    --altos-green-tint: #15301F;
+    --altos-green-tint2: #1A3426;
+    --altos-green-line: #2E5E44;
+    --altos-amber: #F0B046;
+    --altos-amber-ink: #F2BE63;
+    --altos-amber-ink2: #F5C97A;
+    --altos-amber-tint: #352812;
+    --altos-amber-line: #6A4E1C;
+    --altos-amber-row: #1F1C15;
+    --altos-skip-tint: #2B2E36;
+    --altos-blue: #8FB0F5;
+    --altos-blue-ink: #AFC6F8;
+    --altos-blue-tint: #18233A;
+    --altos-coral-ink: #FF9DB0;
+    --altos-coral-ink2: #FF9DB0;
+    --altos-coral-tint: #3A1D25;
+    --altos-coral-tint2: #3F1F28;
+    --altos-red: #FF8A80;
+    --altos-red-line: #5A2A26;
+    --altos-red-line2: #7A3A33;
+    --altos-red-line3: #3A2321;
+    --altos-purple: #B48BDB;
+    --altos-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --altos-shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.45);
+    --altos-shadow-pop: 0 0 0 1px #2B2F38, 0 16px 40px rgba(0, 0, 0, 0.5);
+    --altos-ring: rgba(220, 227, 245, 0.22);
+  }
+}
+
+/* Note: --altos-raised is the raised surface (selected segment, active menu item); --altos-on-navy is the text on the primary button.
+   In light mode both are white, in dark mode they differ. */
+
+/* Base, layout and components */
+/* 2. Base and utilities --------------------------------------------- */
+.altos-ui { font: var(--altos-text-body); color: var(--altos-ink); background: var(--altos-page); font-variant-numeric: tabular-nums; text-wrap: pretty; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.altos-ui :where(h2, h3, .altos-title, .altos-ov-step__text > :first-child) { text-wrap: balance; }
+/* altos-ui.js wraps each sentence of a longer text: a sentence that does not fit moves whole to the next line */
+.altos-ui .altos-sentence { display: inline-block; max-width: 100%; }
+.altos-ui *,
+.altos-ui *::before,
+.altos-ui *::after { box-sizing: border-box; }
+.altos-ui :where(h1, h2, h3, h4, p, dl, dd, ul, ol, li, fieldset) { margin: 0; padding: 0; border: 0; }
+/* wp-admin sizes h2-h4 (1.3em, 1em), p (13px) and li (margin 6px): inside .altos-ui text takes its component's size */
+.altos-ui :where(h2, h3, h4, p):where(:not(.notice *)) { font-size: inherit; line-height: inherit; }
+.altos-ui :where(ol) { padding-inline-start: 20px; }
+.altos-ui :where(strong, b) { font-weight: 600; }
+.altos-ui :where(code) { margin: 0; padding: 1px 4px; border-radius: 4px; background: var(--altos-sub); font-family: var(--altos-font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.altos-ui abbr[title] { text-decoration: none; cursor: help; }
+.altos-ui :where(button, input, select, textarea) { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+.altos-ui :where(button) { cursor: pointer; }
+.altos-ui :where(button:disabled) { cursor: not-allowed; opacity: .45; }
+.altos-ui :where(a) { color: inherit; text-underline-offset: 2px; text-decoration-thickness: from-font; }
+/* wp-admin and its colour schemes paint a:hover, a:focus and a:active (0,1,1) blue and round a:focus: a link keeps
+   the colour of its component (hover feedback is the background, or the opacity of a text link) */
+.altos-ui a:is(:hover, :focus, :active) { color: inherit; }
+.altos-ui a.altos-mono { text-decoration: none; }
+.altos-ui a:is(.altos-nav__item, .altos-brand, .altos-state__link, .altos-menu__item):is(:hover, :focus, :active) { color: var(--altos-ink); }
+.altos-ui a.altos-crumb__link:is(:hover, :focus, :active) { color: var(--altos-muted); }
+.altos-ui a.altos-btn:is(:hover, :focus, :active) { color: var(--altos-ink); }
+.altos-ui a.altos-btn--primary:is(:hover, :focus, :active) { color: var(--altos-on-navy); }
+.altos-ui a.altos-btn--danger:is(:hover, :focus, :active) { color: var(--altos-on-navy); }
+.altos-ui a[data-tone="ok"]:is(:hover, :focus, :active) { color: var(--altos-green-ink); }
+.altos-ui a[data-tone="warn"]:is(:hover, :focus, :active) { color: var(--altos-amber-ink); }
+.altos-ui a[data-tone="danger"]:is(:hover, :focus, :active) { color: var(--altos-red); }
+.altos-ui :where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+.altos-ui svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.altos-ui ::placeholder { color: var(--altos-muted); opacity: .8; }
+.altos-ui [data-tone="ok"] { color: var(--altos-green-ink); }
+.altos-ui [data-tone="warn"] { color: var(--altos-amber-ink); }
+.altos-ui [data-tone="danger"] { color: var(--altos-red); }
+.altos-ui .altos-mono { font-family: var(--altos-font-mono); font-size: 12px; }
+.altos-ui .altos-muted { color: var(--altos-muted); }
+.altos-ui .altos-small { font-size: 12px; }
+.altos-ui .altos-strong { font-weight: 500; }
+.altos-ui .altos-trunc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.altos-ui .altos-sr,
+.altos-ui .altos-sr > caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.altos-ui .altos-chev { width: 14px; height: 14px; transition: rotate 150ms ease-out; }
+.altos-ui [aria-expanded="true"] > .altos-chev { rotate: 180deg; }
+/* 3. Layout primitives ---------------------------------------------- */
+.altos-ui .altos-stack { display: flex; flex-direction: column; gap: var(--altos-inst-gap, 16px); }
+@property --altos-align { syntax: "*"; inherits: false; }
+.altos-ui .altos-flex { display: flex; flex-wrap: wrap; gap: 16px; align-items: var(--altos-align, stretch); }
+.altos-ui .altos-flex > * { flex: var(--altos-grow, 1) 1 var(--altos-basis, 300px); min-width: 0; }
+.altos-ui .altos-cluster { display: flex; flex-wrap: wrap; gap: var(--altos-inst-gap, 8px); align-items: center; }
+.altos-ui .altos-row { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.altos-ui .altos-row > :last-child { flex: 1; min-width: 0; }
+.altos-ui .altos-split { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.altos-ui .altos-split:has(> .altos-search) { align-items: center; }
+.altos-ui .altos-split > :first-child:not(:only-child):has(> .altos-sub) { flex: 1 1 20rem; }
+.altos-ui .altos-split:has(> :last-child:is(.altos-btn, .altos-cluster, .altos-seg)) { align-items: center; }
+/* 4. Shell: sidebar, top bar, page (values 1:1 from screens/*.html and component-sidebar.*.html) -- */
+.altos-ui .altos-app { display: grid; grid-template-columns: var(--altos-sidebar-w) minmax(0, 1fr); height: 100dvh; overflow: hidden; position: relative; }
+.altos-ui .altos-side { display: flex; flex-direction: column; gap: 22px; min-height: 0; padding: 20px 16px 28px; overflow-y: auto; overscroll-behavior: contain; background: var(--altos-side); border-inline-end: 1px solid var(--altos-border); }
+.altos-ui .altos-brand { display: flex; align-items: center; gap: 12px; padding: 0 4px; color: var(--altos-ink); text-decoration: none; }
+.altos-ui .altos-brand__mark { display: block; flex: none; width: 36px; height: 36px; border-radius: 9px; }
+.altos-ui .altos-brand__name { display: flex; align-items: baseline; gap: 8px; }
+.altos-ui .altos-brand__word { font-family: var(--altos-font-mono); font-size: 18px; font-weight: 700; letter-spacing: .04em; }
+.altos-ui .altos-brand__ver { font-size: 12px; color: var(--altos-muted2); }
+.altos-ui .altos-modebox { display: flex; flex-direction: column; gap: 8px; }
+.altos-ui .altos-modebox__label { padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--altos-ink); }
+.altos-ui .altos-main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--altos-page); }
+.altos-ui .altos-top { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px; padding: 12px var(--altos-page-pad); background: var(--altos-page); border-bottom: 1px solid var(--altos-border); position: relative; z-index: 30; }
+.altos-ui .altos-crumb { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--altos-ink); white-space: nowrap; overflow: hidden; }
+.altos-ui .altos-crumb__link { color: var(--altos-muted); text-decoration: none; }
+.altos-ui .altos-crumb__sep { color: var(--altos-sep); }
+.altos-ui .altos-crumb__group { color: var(--altos-muted); }
+.altos-ui .altos-crumb__here { font-weight: 500; }
+.altos-ui .altos-top__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
+/* top bar buttons are all 40 px: secondary 14/500 padding 14 with the input border, primary 14/600 padding 16, theme 40 x 40 */
+.altos-ui .altos-top .altos-btn { height: var(--altos-h-primary); padding: 0 14px; border-color: var(--altos-input); border-radius: var(--altos-radius-control); font-size: 14px; font-weight: 500; }
+.altos-ui .altos-top .altos-btn.altos-btn--primary { gap: 8px; padding: 0 16px; border: 0; font-weight: 600; }
+.altos-ui .altos-top .altos-btn--icon { width: var(--altos-h-primary); }
+.altos-ui .altos-top__theme svg { width: 18px; height: 18px; stroke-width: 1.7; }
+.altos-ui .altos-top .altos-btn.altos-menu__btn { gap: 8px; padding: 0 12px 0 14px; }
+.altos-ui .altos-menu__btn > svg { stroke-width: 1.8; }
+.altos-ui .altos-dirty { display: inline-flex; align-items: center; gap: 6px; margin-inline-end: 4px; font-size: 13px; color: var(--altos-amber-ink); }
+.altos-ui .altos-dirty__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--altos-amber); }
+/* Actions menu of the top bar */
+.altos-ui .altos-menu { position: relative; }
+.altos-ui .altos-menu__list { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 40; min-width: 220px; max-width: calc(100vw - 24px); padding: 6px; display: grid; gap: 2px; background: var(--altos-surface); border: 1px solid var(--altos-border); border-radius: 12px; box-shadow: var(--altos-shadow-pop); }
+.altos-ui .altos-menu__item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: var(--altos-radius-small); background: none; color: var(--altos-ink); font-size: 14px; text-align: start; text-decoration: none; white-space: nowrap; }
+.altos-ui .altos-menu__item > svg { color: var(--altos-muted); }
+.altos-ui .altos-menu__item:is(:hover, :focus-visible) { background: var(--altos-sub2); }
+.altos-ui .altos-menu__item:focus-visible { outline-offset: -2px; }
+.altos-ui .altos-menu__list:has(.altos-menu__item--desc) { width: 300px; }
+.altos-ui .altos-menu__item--desc { align-items: flex-start; padding-block: 8px; white-space: normal; }
+.altos-ui .altos-menu__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.altos-ui .altos-menu__label { font-weight: 500; }
+.altos-ui .altos-menu__desc { font-size: 12px; line-height: 1.45; color: var(--altos-muted); text-wrap: pretty; }
+.altos-ui .altos-top__actions .altos-btn > svg { stroke-width: 1.8; }
+/* the main column is the container of the page layouts: @container altos-main (...) instead of the window width */
+.altos-ui .altos-scroll { flex: 1; min-height: 0; overflow: auto; container: altos-main / inline-size; }
+.altos-ui .altos-page { max-width: var(--altos-content-max); margin: 0; padding: 32px var(--altos-page-pad) 56px; display: flex; flex-direction: column; gap: var(--altos-page-gap); }
+/* the router wraps every page in .altos-view (view model attribute); it keeps the page rhythm of .altos-page */
+.altos-ui .altos-view { display: flex; flex-direction: column; gap: var(--altos-page-gap); min-width: 0; }
+.altos-ui .altos-head { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.altos-ui .altos-head > :first-child { flex: 1 1 320px; min-width: 0; }
+.altos-ui .altos-head h1 { font: var(--altos-text-h1); letter-spacing: -.01em; text-wrap: balance; }
+.altos-ui .altos-head h1:focus { outline: none; }
+.altos-ui .altos-head p { max-width: 760px; margin-top: 6px; color: var(--altos-muted); text-wrap: pretty; }
+.altos-ui .altos-anchor { position: relative; }
+.altos-ui .altos-catch { position: absolute; inset: 0; z-index: 25; }
+/* admin notices of WordPress and other plugins: one block under the page header, every notice a card */
+.altos-ui .altos-notices { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.altos-ui .altos-notices:not(:has(> :not(hr))) { display: none; }
+.altos-ui .altos-notices > :is(.notice, div.updated, div.error, .update-nag) { position: relative; display: block; margin: 0; padding: 10px 14px; background: var(--altos-surface); border: 1px solid var(--altos-border); border-inline-start: 4px solid var(--altos-line-strong); border-radius: var(--altos-radius-control); box-shadow: none; color: var(--altos-ink); font-size: 13px; line-height: 1.5; }
+.altos-ui .altos-notices > .is-dismissible { padding-inline-end: 38px; }
+.altos-ui .altos-notices > :is(.notice, div.updated, div.error) p { margin: 4px 0; padding: 0; font-size: 13px; line-height: 1.5; }
+.altos-ui .altos-notices > :is(.notice, div.updated, div.error, .update-nag) :is(p, span, strong, em, b, li, div, h2, h3) { color: inherit; }
+.altos-ui .altos-notices > :is(.notice-success, div.updated) { border-inline-start-color: var(--altos-green); }
+.altos-ui .altos-notices > :is(.notice-error, div.error) { border-inline-start-color: var(--altos-red); }
+.altos-ui .altos-notices > :is(.notice-warning, .update-nag) { border-inline-start-color: var(--altos-amber); }
+.altos-ui .altos-notices > .notice-info { border-inline-start-color: var(--altos-blue); }
+.altos-ui .altos-notices .notice-dismiss { color: var(--altos-muted); }
+/* links and secondary buttons of foreign notices: the info ink of the theme (WP blue is 2.9:1 on the dark card) */
+.altos-ui .altos-notices > :is(.notice, div.updated, div.error, .update-nag) :is(a, .button-link):not(.button-primary) { color: var(--altos-blue-ink); text-decoration: underline; text-underline-offset: 2px; }
+.altos-ui .altos-notices > :is(.notice, div.updated, div.error, .update-nag) .button:not(.button-primary) { border-color: var(--altos-input); background: var(--altos-surface); color: var(--altos-blue-ink); text-decoration: none; }
+.altos-ui .altos-notices > :is(.notice, div.updated, div.error, .update-nag) .button:not(.button-primary):is(:hover, :focus) { border-color: var(--altos-line-strong); background: var(--altos-sub2); color: var(--altos-ink); }
+/* 5. Navigation: flat groups, item 40 px on a 42 px step, heading 12/500 (23 px), 18 px between groups */
+.altos-ui .altos-nav { display: flex; flex-direction: column; gap: 18px; }
+.altos-ui .altos-nav__group { display: flex; flex-direction: column; gap: 2px; }
+.altos-ui .altos-nav__label { display: block; padding: 0 12px 6px; font-size: 12px; font-weight: 500; color: var(--altos-muted2); }
+.altos-ui .altos-nav__item { display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 10px 0 12px; border: 1px solid transparent; border-radius: 9px; background: none; color: var(--altos-ink); font-weight: 400; text-align: start; text-decoration: none; transition: background-color 150ms; }
+.altos-ui .altos-nav__item > svg { width: 18px; height: 18px; stroke-width: 1.6; color: var(--altos-muted); }
+.altos-ui .altos-nav__item > .altos-nav__text { flex: 1; }
+.altos-ui .altos-nav__item[aria-current="page"] { background-color: var(--altos-raised); border-color: var(--altos-border); box-shadow: 0 1px 2px rgba(17, 31, 70, .06); font-weight: 600; }
+.altos-ui .altos-nav__item[aria-current="page"] > svg { color: var(--altos-navy); }
+.altos-ui .altos-nav__badge { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 7px; border-radius: var(--altos-radius-pill); background: var(--altos-coral-tint2); color: var(--altos-coral-ink); font-size: 12px; font-weight: 600; }
+/* Simple sidebar (component-sidebar.simple.html): note under the items (items 38 px + border = 40 as in Advanced) */
+.altos-ui .altos-nav__note { margin: 0; padding: 4px 12px 0; font-size: 12px; line-height: 1.5; color: var(--altos-muted); }
+/* sidebar search: 42 px, placeholder 13 px, "/" key 11 px mono */
+.altos-ui .altos-search.altos-search--side { gap: 8px; height: 42px; min-height: 0; padding: 0 10px 0 12px; border-color: var(--altos-input); border-radius: var(--altos-radius-control); }
+.altos-ui .altos-search--side > svg { color: var(--altos-muted2); stroke-width: 1.8; }
+.altos-ui .altos-search.altos-search--side > input { min-height: 0; height: auto; font-size: 13px; line-height: 1.45; }
+.altos-ui .altos-search--side > input::placeholder { color: var(--altos-ink); opacity: 1; }
+.altos-ui .altos-kbd { flex: none; margin: 0; padding: 2px 6px; border: 1px solid var(--altos-input); border-radius: 5px; background: var(--altos-side); color: var(--altos-muted); font-family: var(--altos-font-mono); font-size: 11px; line-height: 1.45; }
+/* status card at the end of the sidebar */
+.altos-ui .altos-state { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--altos-border); border-radius: 12px; background: var(--altos-surface); }
+.altos-ui .altos-state[data-tone] { color: var(--altos-ink); }
+.altos-ui .altos-state__head { display: flex; align-items: center; gap: 8px; }
+.altos-ui .altos-state__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--altos-green); box-shadow: 0 0 0 3px var(--altos-green-tint2); }
+.altos-ui .altos-state[data-tone="warn"] .altos-state__dot { background: var(--altos-amber); box-shadow: 0 0 0 3px var(--altos-amber-tint); }
+.altos-ui .altos-state__title { font-size: 13px; font-weight: 600; }
+.altos-ui .altos-state__facts { font-size: 12px; line-height: 1.5; color: var(--altos-muted); }
+.altos-ui .altos-state__link { align-self: flex-start; font-size: 12px; font-weight: 500; color: var(--altos-ink); text-decoration: underline; }
+/* 6. Card and list rows ---------------------------------------------- */
+.altos-ui .altos-card { container-type: inline-size; min-width: 0; background: var(--altos-surface); border: 1px solid var(--altos-border); border-radius: var(--altos-radius-card); box-shadow: none; overflow: clip; }
+/* :where() keeps these at class specificity, so a child component's own padding wins */
+.altos-ui .altos-card > :where(*) { padding-inline: var(--altos-gap); }
+.altos-ui .altos-card > :where(form[style*="contents"]) > :where(*) { padding-inline: var(--altos-gap); }
+.altos-ui .altos-card > :where(:first-child) { padding-top: 18px; }
+.altos-ui .altos-card > :where(.altos-sr:first-child + *) { padding-top: 18px; }
+.altos-ui .altos-card > :where(:last-child, :not([hidden]):not(:has(~ :not([hidden])))) { padding-bottom: 18px; }
+.altos-ui .altos-card > .altos-split:first-child { padding-bottom: 14px; }
+.altos-ui .altos-card > .altos-split:first-child:not(:has(~ :not([hidden]))) { padding-bottom: 18px; }
+.altos-ui .altos-card > .altos-stat,
+.altos-ui .altos-card > .altos-stack:has(+ .altos-foot) { padding-bottom: 16px; }
+.altos-ui .altos-list,
+.altos-ui .altos-table { padding: 0 !important; }
+/* a list between other blocks of a card keeps a gap above and below; a heading after a list starts a new group */
+.altos-ui .altos-card > .altos-stack:has(+ .altos-list) { padding-bottom: 12px; }
+.altos-ui .altos-card > .altos-list + :is(h3, h4) { padding-block: 16px 4px; border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-card > .altos-list + .altos-cluster { padding-top: 12px; }
+.altos-ui .altos-list { list-style: none; }
+.altos-ui .altos-title { font: var(--altos-text-h2); }
+.altos-ui .altos-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; padding-block: 14px; border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-li { display: flex; align-items: var(--altos-align, center); justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 40px; padding: 8px var(--altos-gap); border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-li > :first-child { min-width: 0; }
+.altos-ui .altos-li > .altos-row:first-child { flex: 1 1 12rem; }
+.altos-ui .altos-li > dt { color: var(--altos-ink3); }
+.altos-ui .altos-li > dd { text-align: end; }
+.altos-ui .altos-li > .altos-meter { flex: none; width: 96px; --altos-h: 8px; }
+.altos-ui .altos-li > .altos-li__label { flex: 1 1 0; }
+.altos-ui .altos-li > .altos-meter + dd { min-width: var(--altos-w, 8ch); font-variant-numeric: tabular-nums; }
+.altos-ui .altos-li > .altos-meter--thin { flex-basis: 100%; }
+.altos-ui :where(button, label).altos-li { width: 100%; border-inline: 0; border-bottom: 0; background: none; text-align: start; cursor: pointer; transition: background-color 150ms; }
+.altos-ui .altos-sub { display: block; font-size: 12px; color: var(--altos-muted); text-wrap: pretty; }
+/* the intro under a card title (card_open) is 13 px, 4 px under the title */
+.altos-ui .altos-title + .altos-sub { margin-top: 4px; font-size: 13px; }
+.altos-ui .altos-empty { padding: 16px var(--altos-gap); border-top: 1px solid var(--altos-divider); color: var(--altos-muted); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
+/* 7. Buttons and segmented control ----------------------------------- */
+/* secondary (design): 36 px, 13/500, padding 14 (12 before an icon), input border, radius 9 */
+.altos-ui .altos-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--altos-h-secondary); padding: 0 14px; border: 1px solid var(--altos-input); border-radius: 9px; background: var(--altos-surface); color: var(--altos-ink); font-size: 13px; font-weight: 500; line-height: 1.45; white-space: nowrap; text-decoration: none; transition-property: scale, background-color, opacity; transition-duration: 150ms; transition-timing-function: ease-out; }
+.altos-ui .altos-btn:has(> svg:first-child) { padding-inline-start: 12px; }
+.altos-ui .altos-btn--danger { background: var(--altos-red); border-color: var(--altos-red); color: var(--altos-on-navy); }
+.altos-ui .altos-btn--link { height: auto; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 2px; }
+.altos-ui .altos-btn--sm { height: var(--altos-h-compact); padding-inline: 12px; border-radius: var(--altos-radius-small); }
+.altos-ui .altos-btn--lg { height: var(--altos-h-link); padding-inline: 14px; }
+.altos-ui .altos-btn--xl { height: var(--altos-h-primary); padding-inline: 16px; border-radius: var(--altos-radius-control); font-size: 14px; }
+/* primary (design): 40 px, 14/600, padding 16, radius 10, no border, gap 8, at every size modifier */
+.altos-ui .altos-btn--primary { gap: 8px; height: var(--altos-h-primary); padding: 0 16px; border: 0; border-radius: var(--altos-radius-control); background: var(--altos-navy); color: var(--altos-on-navy); font-size: 14px; font-weight: 600; }
+.altos-ui .altos-btn--primary:has(> svg:first-child) { padding-inline-start: 16px; }
+.altos-ui .altos-btn--icon { width: var(--altos-h-secondary); padding: 0 !important; }
+.altos-ui .altos-btn--icon.altos-btn--sm { width: var(--altos-h-compact); }
+.altos-ui .altos-btn--icon.altos-btn--xl { width: var(--altos-h-primary); }
+/* close of the quick panel and the frontend panel: 36 x 36 with the card border */
+.altos-ui .altos-btn--close { border-color: var(--altos-border); }
+@media (prefers-reduced-motion: no-preference) {
+  .altos-ui .altos-btn:not(:disabled, .altos-btn--link):active { scale: .96; }
+}
+.altos-ui .altos-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; border-radius: 9px; background: var(--altos-sub); }
+.altos-ui .altos-seg > button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--altos-muted); font-size: 13px; white-space: nowrap; }
+.altos-ui .altos-seg > [aria-pressed="true"] { background: var(--altos-raised); color: var(--altos-ink); font-weight: 600; box-shadow: var(--altos-shadow-raised); }
+/* every button keeps the width of its label in the pressed weight (data-label), so pressing one moves nothing */
+.altos-ui .altos-seg > button[data-label]::after { content: attr(data-label); content: attr(data-label) / ""; display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.altos-ui .altos-seg--strong > [aria-pressed="true"] { background: var(--altos-navy); color: var(--altos-on-navy); }
+/* Interface mode of the sidebar: two columns, 32 px, 13 px; pressed navy 600 with on-navy text, the other ink3 500 */
+.altos-ui .altos-seg.altos-seg--mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; gap: 4px; padding: 4px; border-radius: var(--altos-radius-control); background: var(--altos-track2); }
+.altos-ui .altos-seg.altos-seg--mode > button { height: var(--altos-h-compact); padding: 0; border-radius: 7px; color: var(--altos-ink3); font-size: 13px; font-weight: 500; }
+.altos-ui .altos-seg.altos-seg--mode > [aria-pressed="true"] { background: var(--altos-navy); color: var(--altos-on-navy); font-weight: 600; box-shadow: none; }
+/* rule_state(): Enable green, Defer amber, Block neutral; Default outlines the inherited value (data-altos-inherited) */
+.altos-ui .altos-seg[data-altos-plugin] { padding: 2px; border: 1px solid var(--altos-border); background: var(--altos-sub4); }
+.altos-ui .altos-seg[data-altos-plugin] > button { padding: 0 10px; border: 1px solid transparent; font-weight: 500; }
+.altos-ui .altos-seg[data-altos-plugin] > button::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 6px; vertical-align: 1px; box-sizing: border-box; border: 1.5px solid var(--altos-dis2); border-radius: 50%; background: var(--altos-dis2); }
+.altos-ui .altos-seg[data-altos-plugin] > button[data-label]::after { padding-inline-start: 13px; }
+.altos-ui .altos-seg[data-altos-plugin] > [data-altos-value="disabled"]::before { border-color: var(--altos-faint); background: transparent; }
+.altos-ui .altos-seg[data-altos-plugin] > [aria-pressed="true"] { box-shadow: none; font-weight: 600; }
+.altos-ui .altos-seg[data-altos-plugin] > [data-altos-value="enabled"][aria-pressed="true"] { border-color: var(--altos-green-line); background: var(--altos-green-tint); color: var(--altos-green-ink); }
+.altos-ui .altos-seg[data-altos-plugin] > [data-altos-value="defer"][aria-pressed="true"] { border-color: var(--altos-amber-line); background: var(--altos-amber-tint); color: var(--altos-amber-ink); }
+.altos-ui .altos-seg[data-altos-plugin] > [data-altos-value="disabled"][aria-pressed="true"] { border-color: var(--altos-line-strong); background: var(--altos-skip-tint); color: var(--altos-ink2); }
+.altos-ui .altos-seg[data-altos-plugin] > [data-altos-value="enabled"][aria-pressed="true"]::before { border-color: var(--altos-green); background: var(--altos-green); }
+.altos-ui .altos-seg[data-altos-plugin] > [data-altos-value="defer"][aria-pressed="true"]::before { border-color: var(--altos-amber); background: var(--altos-amber); }
+.altos-ui .altos-seg[data-altos-plugin] > [data-altos-value="disabled"][aria-pressed="true"]::before { border-color: var(--altos-ink3); }
+/* a state that cannot be chosen (Defer of a core dependency): dis text and a dis3 ring at full opacity, like the design */
+.altos-ui .altos-seg[data-altos-plugin] > button:disabled { opacity: 1; color: var(--altos-dis); cursor: not-allowed; }
+.altos-ui .altos-seg[data-altos-plugin] > button:disabled:not([aria-pressed="true"])::before { border-color: var(--altos-dis3); background: transparent; }
+/* Default: nothing pressed, the inherited value is drawn with a dashed line on the surface */
+.altos-ui .altos-seg[data-altos-default][data-altos-inherited="enabled"] > [data-altos-value="enabled"],
+.altos-ui .altos-seg[data-altos-default][data-altos-inherited="defer"] > [data-altos-value="defer"],
+.altos-ui .altos-seg[data-altos-default][data-altos-inherited="disabled"] > [data-altos-value="disabled"] { border: 1px dashed var(--altos-line-strong); background: var(--altos-surface); color: var(--altos-ink2); font-weight: 600; }
+.altos-ui .altos-seg[data-altos-default][data-altos-inherited="enabled"] > [data-altos-value="enabled"] { border-color: var(--altos-green-line); color: var(--altos-green-ink); }
+.altos-ui .altos-seg[data-altos-default][data-altos-inherited="defer"] > [data-altos-value="defer"] { border-color: var(--altos-amber-line); color: var(--altos-amber-ink); }
+.altos-ui .altos-seg[data-altos-default][data-altos-inherited="enabled"] > [data-altos-value="enabled"]::before { border-color: var(--altos-green); background: var(--altos-green); }
+.altos-ui .altos-seg[data-altos-default][data-altos-inherited="defer"] > [data-altos-value="defer"]::before { border-color: var(--altos-amber); background: var(--altos-amber); }
+.altos-ui .altos-seg[data-altos-default][data-altos-inherited="disabled"] > [data-altos-value="disabled"]::before { border-color: var(--altos-ink3); }
+.altos-ui .altos-seg[data-altos-plugin] > button[data-altos-value]:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: -2px; }
+/* dense rule control of the quick panel and the frontend panel (11, 12): 28 px, 12 px, radius 6, text only, as wide as the label */
+.altos-ui .altos-seg.altos-seg--dense { grid-auto-columns: auto; border-radius: var(--altos-radius-small); }
+.altos-ui .altos-seg.altos-seg--dense > button { height: var(--altos-h-dense); padding: 0 8px; border-radius: 6px; font-size: 12px; }
+.altos-ui .altos-seg.altos-seg--dense > button::before { content: none; }
+.altos-ui .altos-seg.altos-seg--dense > button[data-label]::after { padding-inline-start: 0; }
+/* 8. Form controls (native elements) ---------------------------------
+   Prefixed with .altos-ui so they beat wp-admin forms.css (input[type=...], select). */
+.altos-ui .altos-field { width: var(--altos-w, 100%); min-height: var(--altos-h-secondary); margin: 0; padding: 6px 10px; color: var(--altos-ink); font-size: 13px; line-height: 1.5; box-shadow: none; border: 1px solid var(--altos-input); border-radius: var(--altos-radius-control); background: var(--altos-surface); }
+.altos-ui textarea.altos-field { display: block; min-height: 80px; font-family: var(--altos-font-mono); font-size: 12px; line-height: 1.6; resize: vertical; }
+.altos-ui input.altos-field { max-width: 240px; font-family: var(--altos-font-mono); font-size: 12px; }
+.altos-ui select.altos-field { width: var(--altos-w, auto); max-width: 100%; min-width: var(--altos-min-w, 200px); padding-inline-end: 32px; appearance: none; cursor: pointer;
+  background: var(--altos-surface) no-repeat right 10px center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+.altos-ui .altos-field:focus,
+.altos-ui .altos-search:focus-within { outline: none; border-color: var(--altos-ink); box-shadow: 0 0 0 3px var(--altos-ring); }
+.altos-ui .altos-search { display: flex; align-items: center; gap: 8px; min-height: var(--altos-h-secondary); padding: 0 10px; border: 1px solid var(--altos-input); border-radius: var(--altos-radius-control); background: var(--altos-surface); color: var(--altos-muted); }
+.altos-ui .altos-search > input { flex: 1; min-width: 0; margin: 0; border: 0; border-radius: 0; padding: 0; background: none; color: var(--altos-ink); outline: none; box-shadow: none; }
+.altos-ui .altos-switch { appearance: none; box-shadow: none; min-width: 0; flex: none; position: relative; width: 40px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: var(--altos-radius-pill); background: var(--altos-track-off); cursor: pointer; transition: background-color 150ms; }
+.altos-ui .altos-switch::before { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; margin: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: translate 150ms ease-out; }
+.altos-ui .altos-switch::after { content: ""; position: absolute; inset: -10px -4px; }
+.altos-ui .altos-switch:checked { background: var(--altos-green); }
+.altos-ui .altos-switch:checked::before { content: ""; float: none; width: 18px; height: 18px; margin: 0; translate: 16px; }
+.altos-ui .altos-switch--lg { width: 48px; height: 28px; }
+.altos-ui .altos-switch--lg::before,
+.altos-ui .altos-switch--lg:checked::before { width: 22px; height: 22px; }
+.altos-ui .altos-switch--lg:checked::before { translate: 20px; }
+.altos-ui:dir(rtl) .altos-switch:checked::before { translate: -16px; }
+.altos-ui:dir(rtl) .altos-switch--lg:checked::before { translate: -20px; }
+.altos-ui .altos-switch:disabled { cursor: not-allowed; opacity: .45; }
+/* native checkboxes and radios; every switch (.altos-switch, .sg-switch, .altos-sm-switch) carries role="switch" and keeps its own look */
+.altos-ui :is(input[type="checkbox"]:not([role="switch"]), input[type="radio"]) { appearance: auto; flex: none; width: 16px; height: 16px; margin: 0; box-shadow: none; accent-color: var(--altos-navy); }
+.altos-ui :is(input[type="checkbox"]:not([role="switch"]), input[type="radio"])::before { content: none; }
+/* wp-admin forms.css (0,2,1) gives checkbox and radio :focus a transparent outline and the scheme-blue box-shadow ring */
+.altos-ui input:is([type="checkbox"], [type="radio"]):focus { box-shadow: none; }
+.altos-ui input:is([type="checkbox"], [type="radio"]):focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+/* 9. Setting row ---------------------------------------------------- */
+.altos-ui .altos-set { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; padding: 16px var(--altos-gap); border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-set:not(:has(> :nth-child(2))) { grid-template-columns: minmax(0, 1fr); }
+.altos-ui .altos-set > :first-child { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.altos-ui .altos-set > :first-child > :is(textarea, .altos-stack:has(> textarea)) { align-self: stretch; }
+.altos-ui .altos-set > :first-child > .altos-stack:has(> textarea) + .altos-set__label { margin-top: 8px; }
+.altos-ui .altos-set > :last-child > input:not([type="checkbox"], [type="radio"], [type="range"]).altos-field { width: var(--altos-w, 188px); }
+.altos-ui .altos-set__label { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; font-weight: 500; }
+.altos-ui .altos-set__desc { max-width: 76ch; margin-top: -4px; color: var(--altos-muted); line-height: 1.6; text-wrap: pretty; }
+.altos-ui .altos-set--child { padding-top: 4px; padding-inline-start: calc(var(--altos-gap) + 28px); border-top: 0; background: linear-gradient(var(--altos-border), var(--altos-border)) no-repeat calc(var(--altos-gap) + 8px) 0 / 1px 100%; }
+.altos-ui .altos-set[data-dirty] { box-shadow: inset 3px 0 0 var(--altos-ink); }
+.altos-ui .altos-help { position: relative; width: 18px; height: 18px; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--altos-line-strong); border-radius: 50%; background: none; color: var(--altos-muted); font-size: 11px; font-weight: 600; line-height: 1; }
+.altos-ui .altos-help::after { content: ""; position: absolute; inset: -6px; }
+.altos-ui .altos-help[aria-expanded="true"] { background: var(--altos-green-ink); border-color: var(--altos-green-ink); color: var(--altos-on-navy); }
+.altos-ui .altos-note { max-width: 76ch; font-size: 13px; color: var(--altos-muted); line-height: 1.5; text-wrap: pretty; }
+.altos-ui .altos-note[data-tone="warn"] { color: var(--altos-amber-ink); }
+.altos-ui .altos-note[data-tone="ok"] { color: var(--altos-green-ink); }
+.altos-ui .altos-note[data-tone="danger"] { color: var(--altos-red); }
+/* notice(): tinted box, icon 18 px in the flex row (S4) */
+.altos-ui .altos-notice { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--altos-blue-tint); color: var(--altos-blue-ink); font-size: 13px; line-height: 1.45; text-wrap: pretty; }
+.altos-ui .altos-notice > svg { width: 18px; height: 18px; margin-top: 1px; stroke-width: 1.8; }
+.altos-ui .altos-notice > span { flex: 1; min-width: 0; }
+.altos-ui .altos-notice a { color: inherit; }
+.altos-ui .altos-notice[data-tone="warn"] { background: var(--altos-amber-tint); color: var(--altos-amber-ink2); }
+.altos-ui .altos-notice[data-tone="ok"] { background: var(--altos-green-tint); color: var(--altos-green-ink3); }
+.altos-ui .altos-notice[data-tone="danger"] { background: var(--altos-coral-tint); color: var(--altos-red); }
+.altos-ui .altos-card > .altos-notice { margin: 0 var(--altos-gap) 18px; padding: 12px 16px; }
+.altos-ui .altos-card > :not(.altos-split) + .altos-notice { margin-top: 14px; }
+@media (forced-colors: active) {
+  .altos-ui .altos-notice { border: 1px solid CanvasText; }
+  .altos-ui .altos-switch { border: 1px solid CanvasText; }
+  .altos-ui .altos-switch:checked { forced-color-adjust: none; background: Highlight; }
+}
+/* 10. Badge --------------------------------------------------------- */
+.altos-ui .altos-badge { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 400; line-height: 18px; white-space: nowrap; background: var(--altos-sub); }
+.altos-ui .altos-badge[data-tone] { padding: 0; background: none; }
+.altos-ui .altos-badge--solid { background: var(--altos-navy); color: var(--altos-on-navy); }
+.altos-ui .altos-badge svg { width: 12px; height: 12px; stroke-width: 2; }
+/* 11. Stat, meter, bars, scale, chart -------------------------------- */
+.altos-ui .altos-stat { display: flex; flex-direction: column; gap: 10px; }
+.altos-ui .altos-stats > .altos-card { display: flex; flex-direction: column; }
+.altos-ui .altos-stats > .altos-card > .altos-stat { flex: 1; }
+.altos-ui .altos-stats .altos-stat > .altos-meter:last-child { margin-top: auto; }
+.altos-ui .altos-stat__value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; color: var(--altos-muted); }
+.altos-ui .altos-stat__value > b { font-size: 28px; font-weight: 500; line-height: 1.1; letter-spacing: -.03em; color: var(--altos-ink); }
+/* --altos-v filled share 0-100, --altos-n segments, --altos-h height. One element, no children. */
+.altos-ui .altos-meter { --altos-n: 30; height: var(--altos-h, 20px); background: linear-gradient(90deg, var(--altos-green) calc(var(--altos-v) * 1%), var(--altos-track-off) 0);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--altos-n) - 2px), transparent 0 calc(100% / var(--altos-n)));
+          mask: repeating-linear-gradient(90deg, #000 0 calc(100% / var(--altos-n) - 2px), transparent 0 calc(100% / var(--altos-n))); }
+.altos-ui .altos-meter--thin { --altos-h: 4px; -webkit-mask: none; mask: none; border-radius: 2px; }
+.altos-ui .altos-meter[data-tone="warn"] { --altos-green: var(--altos-amber); }
+/* bars: each <i> gets --altos-v (height %) and optional --altos-p (filled share of the bar %) */
+.altos-ui .altos-bars { display: flex; align-items: flex-end; gap: var(--altos-inst-gap, 2px); height: var(--altos-h, 20px); }
+.altos-ui .altos-bars > i { flex: 1 1 0; min-width: 0; max-width: var(--altos-max, none); height: calc(var(--altos-v) * 1%); border-radius: 1px; background: linear-gradient(to top, var(--altos-green) calc(var(--altos-p, 0) * 1%), var(--altos-track-off) 0); transition: opacity 120ms; }
+.altos-ui .altos-bars--spark > i:last-child { --altos-p: 100; }
+@media (hover: hover) {
+  .altos-ui .altos-bars--hover:hover > i:not(:hover) { opacity: .35; }
+}
+.altos-ui .altos-scale { position: relative; height: 6px; margin-block: 7px; border-radius: 1px; background: linear-gradient(90deg, color-mix(in oklab, var(--altos-green-ink) 40%, transparent) var(--altos-a), color-mix(in oklab, var(--altos-amber-ink) 40%, transparent) 0 var(--altos-b), color-mix(in oklab, var(--altos-red) 40%, transparent) 0); }
+.altos-ui .altos-scale::after { content: ""; position: absolute; inset-inline-start: calc(var(--altos-v) - 1px); top: -5px; width: 2px; height: 16px; border-radius: 1px; background: var(--altos-ink); }
+.altos-ui .altos-scale[data-empty] { background: var(--altos-sub); }
+.altos-ui .altos-scale[data-empty]::after { content: none; }
+.altos-ui .altos-legend { display: inline-flex; align-items: center; gap: 6px; }
+.altos-ui .altos-legend::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--altos-c, var(--altos-green)); }
+.altos-ui .altos-chart { display: grid; grid-template-columns: var(--altos-axis, 44px) minmax(0, 1fr); grid-template-rows: 220px auto; column-gap: 0; row-gap: 8px; }
+.altos-ui .altos-chart__y { position: relative; font-size: 11px; color: var(--altos-muted); }
+.altos-ui .altos-chart__y > span { position: absolute; inset-inline-end: 10px; translate: 0 -50%; white-space: nowrap; }
+.altos-ui .altos-chart__plot { position: relative; border-bottom: 1px solid var(--altos-border); background: linear-gradient(var(--altos-divider) 1px, transparent 1px) 0 0 / 100% 25%; }
+.altos-ui .altos-chart__plot > .altos-bars,
+.altos-ui .altos-chart__plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; justify-content: space-around; }
+.altos-ui .altos-chart__x { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--altos-muted); white-space: nowrap; }
+.altos-ui .altos-chart__x > span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
+/* many narrow columns: the last label (now) ends at the plot edge instead of overflowing it */
+.altos-ui .altos-chart__x--end > span:last-child { justify-content: flex-end; }
+/* a label on every column: on a phone every other one, counted from now */
+@media (max-width: 400px) {
+  .altos-ui .altos-chart__x--thin > span:nth-last-child(even) { visibility: hidden; }
+}
+.altos-ui .altos-tip { position: absolute; top: 8px; z-index: 2; min-width: 180px; padding: 10px 12px; border-radius: var(--altos-radius-small); background: var(--altos-navy); color: var(--altos-on-navy); font-size: 12px; line-height: 1.6; pointer-events: none; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.altos-ui .altos-tip > div { display: flex; justify-content: space-between; gap: 16px; }
+/* 12. Table that stacks in narrow containers -------------------------- */
+.altos-ui .altos-table { container-type: inline-size; overflow: clip; }
+.altos-ui .altos-tr { display: grid; grid-template-columns: var(--altos-cols); gap: 4px 16px; align-items: center; padding: 10px var(--altos-gap); border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-tr--head { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-tr > .altos-cells { display: contents; }
+.altos-ui .altos-tr .end { justify-self: end; text-align: end; }
+.altos-ui .altos-tl { display: none; }
+/* a table with a column sized by its content (auto): the rows share the grid of the table, so the header lines up */
+.altos-ui .altos-table--sub { display: grid; grid-template-columns: var(--altos-cols); column-gap: 16px; }
+.altos-ui .altos-table--sub > [role="rowgroup"] { display: contents; }
+.altos-ui .altos-table--sub .altos-tr { grid-column: 1 / -1; grid-template-columns: subgrid; }
+@container (max-width: 560px) {
+  .altos-ui .altos-tr,
+  .altos-ui .altos-table--sub .altos-tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .altos-ui .altos-table--sub { display: block; }
+  .altos-ui .altos-tr--head { display: none; }
+  .altos-ui .altos-tr > .altos-cells { grid-column: 1; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--altos-muted); }
+  .altos-ui .altos-tr > .altos-cells > .end { justify-self: auto; }
+  .altos-ui .altos-tr > :last-child:not(.altos-cells) { grid-column: 2; grid-row: 1 / span 2; }
+  .altos-ui .altos-tl { display: inline; }
+  .altos-ui .altos-tr > .altos-trunc { white-space: normal; overflow-wrap: anywhere; }
+}
+/* 13. Radio choice card ---------------------------------------------- */
+.altos-ui .altos-choice { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--altos-border); border-radius: var(--altos-radius-small); cursor: pointer; }
+.altos-ui .altos-choice:has(:checked) { border-color: var(--altos-green); box-shadow: inset 0 0 0 1px var(--altos-green); }
+.altos-ui .altos-choice > span { flex: 1; min-width: 0; }
+.altos-ui .altos-choice > input[type="radio"] { appearance: none; margin-top: 2px; border: 1px solid var(--altos-line-strong); border-radius: 50%; background: var(--altos-surface); cursor: pointer; }
+.altos-ui .altos-choice > input[type="radio"]:checked { border: 5px solid var(--altos-green); }
+.altos-ui .altos-choice ul { margin-top: 10px; padding-top: 10px; list-style: none; border-top: 1px solid var(--altos-divider); display: grid; gap: 5px; font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-choice li { display: flex; gap: 8px; }
+.altos-ui .altos-choice li svg { width: 12px; height: 12px; margin-top: 3px; stroke-width: 2.5; color: var(--altos-green); }
+/* 14. Overlays: popover, dialog, floating bar/toast -------------------- */
+.altos-ui .altos-pop { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 40; width: min(300px, calc(100vw - 24px)); padding: 6px; display: grid; gap: 2px; background: var(--altos-surface); border: 1px solid var(--altos-border); border-radius: calc(var(--altos-radius-small) + 7px); box-shadow: var(--altos-shadow-pop); }
+.altos-ui .altos-pop > button { display: flex; gap: 12px; align-items: flex-start; padding: 9px 10px; border: 0; border-radius: var(--altos-radius-small); background: none; text-align: start; }
+.altos-ui .altos-pop > button > svg { margin-top: 2px; color: var(--altos-muted); }
+.altos-ui .altos-dialog { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--altos-border); border-radius: calc(var(--altos-radius-card) + 4px); background: var(--altos-surface); color: var(--altos-ink); box-shadow: var(--altos-shadow-pop); }
+.altos-ui .altos-dialog::backdrop { background: rgb(0 0 0 / .32); }
+.altos-ui .altos-dialog h2 { font-size: 16px; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.altos-ui .altos-dialog p { margin-top: 8px; color: var(--altos-muted); line-height: 1.6; text-wrap: pretty; }
+.altos-ui .altos-dialog .altos-cluster { justify-content: flex-end; margin-top: 24px; }
+.altos-ui .altos-float { position: absolute; z-index: 45; inset-inline: 12px max(12px, calc(100% - 1268px)); margin-inline: auto; width: fit-content; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding: 10px 10px 10px 18px; background: var(--altos-navy); color: var(--altos-on-navy); border-radius: var(--altos-radius-card); box-shadow: 0 16px 40px rgb(0 0 0 / .28); font-weight: 500; }
+.altos-ui .altos-float--bottom { bottom: 24px; }
+.altos-ui .altos-float--top { top: 80px; gap: 12px; padding: 12px 18px 12px 12px; border-radius: calc(var(--altos-radius-card) * 2); }
+.altos-ui .altos-float .altos-btn { border-color: rgb(127 127 127 / .45); background: none; color: inherit; }
+.altos-ui .altos-float .altos-btn--primary { background: var(--altos-on-navy); border-color: var(--altos-on-navy); color: var(--altos-navy); font-weight: 600; }
+.altos-ui .altos-float__icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--altos-on-navy); color: var(--altos-navy); }
+.altos-ui .altos-float__icon svg { width: 13px; height: 13px; stroke-width: 3; }
+/* 15. Motion --------------------------------------------------------- */
+@keyframes altos-in { from { opacity: 0; filter: blur(4px); translate: 0 12px; } }
+@keyframes altos-fade { from { opacity: 0; } }
+.altos-ui .altos-pop,
+.altos-ui .altos-float,
+.altos-ui .altos-dialog[open] { animation: altos-in 300ms ease-out both; }
+.altos-ui .altos-pop { animation-duration: 150ms; }
+.altos-ui .altos-dialog[open]::backdrop { animation: altos-fade 150ms ease-out both; }
+.altos-ui .altos-swap { display: inline-grid; }
+.altos-ui .altos-swap > * { grid-area: 1 / 1; transition: opacity 300ms cubic-bezier(.2, 0, 0, 1), scale 300ms cubic-bezier(.2, 0, 0, 1), filter 300ms cubic-bezier(.2, 0, 0, 1); }
+.altos-ui .altos-swap > [hidden] { display: block; opacity: 0; scale: .25; filter: blur(4px); }
+@media (prefers-reduced-motion: reduce) {
+  .altos-ui .altos-pop,
+  .altos-ui .altos-float,
+  .altos-ui .altos-dialog[open] { animation-name: altos-fade; }
+  .altos-ui .altos-swap > * { transition-property: opacity; }
+  .altos-ui .altos-switch::before { transition: none; }
+  .altos-ui .altos-chev { transition: none; }
+  .altos-ui .altos-swap > [hidden] { scale: 1; filter: none; }
+}
+.altos-ui .altos-no-motion,
+.altos-ui .altos-no-motion *:not(.altos-swap > *) { transition: none !important; }
+@media (hover: hover) {
+  .altos-ui .altos-btn:not(.altos-btn--primary, .altos-btn--danger, .altos-btn--link):hover,
+  .altos-ui .altos-nav__item:not([aria-current="page"]):hover,
+  .altos-ui .altos-pop > button:not(:disabled):hover,
+  .altos-ui :where(button, label).altos-li:hover,
+  .altos-ui .altos-tr:not(.altos-tr--head):hover { background-color: var(--altos-sub2); }
+  .altos-ui .altos-btn:is(.altos-btn--primary, .altos-btn--danger):hover { opacity: .88; }
+  /* the buttons of the views follow the same hover: secondary sub2, primary .88 */
+  .altos-ui :is(.altos-tl-btn:not(.altos-tl-btn--primary), .altos-uo-btn, .altos-dp-btn, .altos-fe-openbtn, .altos-fe-manage, .altos-cond-edit, .altos-cond-more, .altos-cond-cancel, .altos-sm-btn:not(.altos-sm-btn--primary), .altos-sm-tip__btn):not(:disabled):hover { background-color: var(--altos-sub2); }
+  .altos-ui :is(.altos-tl-btn--primary, .altos-sm-btn--primary, .altos-cond-new, .altos-cond-submit, .altos-fe-check):not(:disabled):hover { opacity: .88; }
+  .altos-ui .altos-btn--link:hover,
+  .altos-ui :where(a:not([class]), a.altos-mono):hover { opacity: .7; }
+  .altos-ui .altos-float .altos-btn:not(.altos-btn--primary, .altos-btn--danger, .altos-btn--link):hover { background-color: rgb(127 127 127 / .3); }
+  .altos-ui .altos-float #altos-discard:hover { background-color: var(--altos-red); border-color: var(--altos-red); color: var(--altos-on-navy); }
+}
+.altos-ui summary { cursor: pointer; }
+.altos-ui .altos-side .altos-empty { border-top: 0; }
+.altos-ui .altos-row > svg:first-child { margin-top: 2px; }
+.altos-ui .altos-small.altos-row > svg:first-child { margin-top: 1px; }
+.altos-ui .altos-foot > .altos-btn { flex: var(--altos-grow, 0) 1 auto; }
+.altos-ui .altos-choice:has(input:disabled) { cursor: not-allowed; opacity: .55; }
+.altos-ui .altos-choice .altos-sub { margin-top: 4px; }
+.altos-ui .altos-set .altos-flex[role="radiogroup"] { align-self: stretch; }
+.altos-ui input[type="range"] { width: var(--altos-w, 140px); margin: 0; accent-color: var(--altos-green); }
+.altos-ui .altos-break { overflow-wrap: anywhere; }
+.altos-ui .altos-pre { display: block; max-width: none; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--altos-ink); }
+/* a long key/value list in two columns on wide cards */
+.altos-ui .altos-list--cols { columns: 2 340px; column-gap: 0; }
+.altos-ui .altos-list--cols > .altos-li { break-inside: avoid; }
+.altos-ui .altos-li--kv { --altos-align: baseline; }
+.altos-ui .altos-li--kv > dt { flex: 0 1 var(--altos-basis, 200px); max-width: 100%; }
+.altos-ui .altos-li--kv > dd { flex: 1 1 300px; text-align: start; overflow-wrap: anywhere; }
+/* a value the page script loads: a bar in its place (and its unit hidden) until the script writes the value
+   (the page script drops .altos-skel at the first write); the text under it ("–") is hidden by an animation, so without the
+   script or with a request that never ends the bar goes after 20 s by itself and the "–" shows */
+@keyframes altos-pulse { to { opacity: .45; } }
+@keyframes altos-skel-text { from, to { color: transparent; } }
+@keyframes altos-skel-end { to { visibility: hidden; } }
+.altos-ui .altos-skel { position: relative; display: inline-block; min-width: var(--altos-w, 3.5ch); animation: altos-skel-text 20s; }
+.altos-ui .altos-skel::before { content: ""; position: absolute; inset: .2em 0; border-radius: 4px; background: var(--altos-sub); animation: altos-pulse .9s ease-in-out infinite alternate, altos-skel-end 0s 20s forwards; }
+.altos-ui .altos-stat__value:has(> .altos-skel) { animation: altos-skel-text 20s; }
+@media (prefers-reduced-motion: reduce) {
+  .altos-ui .altos-skel::before { animation: altos-skel-end 0s 20s forwards; }
+}
+/* the page content until the page script ran (Dashboard.php, browsers without link rel=expect): hidden, so the values
+   and lists the script writes do not move the sections; a script that never runs leaves it hidden for 3 s at most */
+@keyframes altos-reveal { to { visibility: visible; } }
+.altos-ui .altos-wait .altos-page { visibility: hidden; animation: altos-reveal 0s 3s forwards; }
+/* data a module reloads (aria-busy on a card, a table or a group of cards): after 120 ms, so a quick answer does not
+   flash, the old values fade and pulse and a bar runs along the top edge; the header with its switch stays as it is */
+@keyframes altos-busy-in { from { opacity: 1; } to { opacity: .45; } }
+@keyframes altos-busy-pulse { from { opacity: .45; } to { opacity: .25; } }
+@keyframes altos-busy-bar { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+@keyframes altos-spin { to { rotate: 1turn; } }
+.altos-ui :is(.altos-card, .altos-table)[aria-busy="true"],
+.altos-ui .altos-flex[aria-busy="true"] > .altos-card { position: relative; cursor: progress; }
+.altos-ui :is(.altos-card[aria-busy="true"], .altos-flex[aria-busy="true"] > .altos-card) > :not(.altos-split:first-child, .altos-stat),
+.altos-ui :is(.altos-card[aria-busy="true"], .altos-flex[aria-busy="true"] > .altos-card) > .altos-stat > :not(.altos-split),
+.altos-ui :is(.altos-table, .altos-list)[aria-busy="true"] > :not(.altos-tr--head),
+.altos-ui :is(p, span)[aria-busy="true"] { animation: altos-busy-in 200ms 120ms ease-out both, altos-busy-pulse .9s 320ms ease-in-out infinite alternate; }
+.altos-ui :is(.altos-card, .altos-table)[aria-busy="true"]::before,
+.altos-ui .altos-flex[aria-busy="true"] > .altos-card::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 2px; padding: 0; background: linear-gradient(var(--altos-green) 0 0) no-repeat; background-size: 40% 100%; animation: altos-fade 150ms 120ms both, altos-busy-bar 1.1s 120ms ease-in-out infinite; }
+/* a button that waits for its request: the spinner in place of its icon, the width stays */
+.altos-ui :where(button[aria-busy="true"]) { cursor: progress; opacity: .7; }
+.altos-ui .altos-btn[aria-busy="true"]:has(> svg:first-child) { position: relative; }
+.altos-ui .altos-btn[aria-busy="true"]:has(> svg:first-child) > svg:first-child { visibility: hidden; }
+.altos-ui .altos-btn[aria-busy="true"]:has(> svg:first-child)::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 10px; width: 16px; height: 16px; margin-block: auto; box-sizing: border-box; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: altos-spin .7s linear infinite; }
+.altos-ui .altos-btn--icon[aria-busy="true"]:has(> svg:first-child)::before { inset-inline: 0; margin-inline: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .altos-ui :is(.altos-card[aria-busy="true"], .altos-flex[aria-busy="true"] > .altos-card) > :not(.altos-split:first-child, .altos-stat),
+  .altos-ui :is(.altos-card[aria-busy="true"], .altos-flex[aria-busy="true"] > .altos-card) > .altos-stat > :not(.altos-split),
+  .altos-ui :is(.altos-table, .altos-list)[aria-busy="true"] > :not(.altos-tr--head),
+  .altos-ui :is(p, span)[aria-busy="true"] { animation: altos-busy-in 0s 120ms both; }
+  .altos-ui :is(.altos-card, .altos-table)[aria-busy="true"]::before,
+  .altos-ui .altos-flex[aria-busy="true"] > .altos-card::before { background-size: 100% 100%; animation: altos-fade 0s 120ms both; }
+  .altos-ui .altos-btn[aria-busy="true"]:has(> svg:first-child)::before { animation-duration: 2.5s; }
+}
+@media (forced-colors: active) {
+  .altos-ui :is(.altos-card, .altos-table)[aria-busy="true"]::before,
+  .altos-ui .altos-flex[aria-busy="true"] > .altos-card::before { forced-color-adjust: none; background-image: linear-gradient(Highlight 0 0); }
+  .altos-ui .altos-btn[aria-busy="true"]:has(> svg:first-child)::before { forced-color-adjust: none; border-color: ButtonText; border-inline-end-color: transparent; }
+}
+/* numbered steps: the text, the command with its button and the note under it keep a gap, the li stays a list item */
+.altos-ui .altos-steps > li > * + * { margin-top: 8px; }
+/* 16. Narrow screens: drawer navigation ------------------------------ */
+.altos-ui .altos-narrow { display: none !important; }
+@media (max-width: 859px) {
+  .altos-ui .altos-app { grid-template-columns: minmax(0, 1fr); }
+  .altos-ui .altos-side { position: absolute; inset-block: 0; inset-inline-start: 0; z-index: 60; width: min(300px, 86vw); translate: -102% 0; visibility: hidden; transition: translate 200ms ease-out, visibility 0s 200ms; }
+  .altos-ui .altos-app[data-nav="open"] .altos-side { translate: 0; visibility: visible; transition: translate 200ms ease-out; box-shadow: 0 0 48px rgb(0 0 0 / .25); }
+  .altos-ui .altos-scrim { position: absolute; inset: 0; z-index: 55; background: rgb(0 0 0 / .42); }
+  .altos-ui .altos-crumb { display: none; }
+  .altos-ui .altos-wide { display: none !important; }
+  .altos-ui .altos-narrow { display: inline-flex !important; }
+  .altos-ui :is(input, select, textarea).altos-field,
+  .altos-ui .altos-search > input,
+  .altos-ui .altos-search.altos-search--side > input { font-size: 16px; }
+}
+/* narrow main column (phone, or a narrow window): container query on .altos-scroll, not the window width */
+@container altos-main (max-width: 640px) {
+  .altos-ui .altos-page { --altos-gap: 16px; --altos-page-gap: 16px; }
+  .altos-ui .altos-set:has(> :last-child > :is(select, input:not([type="checkbox"], [type="radio"], [type="range"])).altos-field) { grid-template-columns: minmax(0, 1fr); }
+  .altos-ui .altos-set > :last-child > :is(select, input:not([type="checkbox"], [type="radio"], [type="range"])).altos-field { width: 100%; min-width: 0; }
+}
+@container (max-width: 560px) {
+  .altos-ui .altos-set:has(> :last-child > :is(select, input:not([type="checkbox"], [type="radio"], [type="range"])).altos-field) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 859px) and (prefers-reduced-motion: reduce) {
+  .altos-ui .altos-side { transition-property: visibility; }
+}
+/* 17. Base rules the script relies on (not left to inline page CSS) */
+.altos-ui [hidden]:not(.altos-swap > *) { display: none !important; }
+.altos-ui .altos-skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.altos-ui .altos-skip:focus { position: absolute; z-index: 70; inset-inline-start: 12px; top: 12px; }
+
+/* ALTOS sidebar search results (N14), see assets/ui/altos-search.js. Tokens from altos-ui.css. */
+.altos-ui .altos-sres { position: relative; }
+.altos-ui .altos-sres__list {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  z-index: 40;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--altos-surface);
+  border: 1px solid var(--altos-border);
+  border-radius: var(--altos-radius-control);
+  box-shadow: var(--altos-shadow-pop);
+}
+.altos-ui .altos-sres__list[hidden],
+.altos-ui .altos-sres__empty[hidden] { display: none; }
+.altos-ui .altos-sres__opt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--altos-radius-small);
+  cursor: pointer;
+}
+.altos-ui .altos-sres__opt:hover,
+.altos-ui .altos-sres__opt[aria-selected="true"] { background: var(--altos-sub); }
+.altos-ui .altos-sres__opt[aria-selected="true"] { box-shadow: inset 2px 0 0 var(--altos-ink); }
+.altos-ui .altos-sres__t {
+  color: var(--altos-ink);
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.altos-ui .altos-sres__c {
+  color: var(--altos-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.altos-ui .altos-sres__empty {
+  margin: 6px 2px 0;
+  color: var(--altos-muted);
+  font-size: 12px;
+}
+@media (forced-colors: active) {
+  .altos-ui .altos-sres__opt[aria-selected="true"] { outline: 2px solid Highlight; }
+}

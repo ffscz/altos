@@ -1,0 +1,181 @@
+/* ALTOS view: Rules / Frontend (design screens/03-frontend). Values 1:1 from the design, colours from the tokens of
+   altos-ui.css (light and dark). Cards set their own inner spacing, so the generic card padding is reset here. */
+
+.altos-ui .altos-fe-head > div { max-width: 720px; }
+.altos-ui .altos-fe-head p { margin-top: 6px; font-size: 14px; color: var(--altos-muted); }
+
+.altos-ui .altos-card.altos-fe-card { box-shadow: none; border: 1px solid var(--altos-border); border-radius: 14px; overflow: hidden; }
+.altos-ui .altos-card.altos-fe-card > * { padding: 0; }
+.altos-ui .altos-fe-card .altos-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; }
+.altos-ui .altos-fe-sub { display: block; margin: 0; font-size: 13px; color: var(--altos-muted); text-wrap: pretty; }
+
+/* -- Frontend optimizer -------------------------------------------------------------------------- */
+.altos-ui .altos-fe-card > .altos-fe-opt__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; }
+.altos-ui .altos-fe-opt__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 320px; }
+.altos-ui .altos-fe-opt .altos-title { font-size: 16px; }
+.altos-ui .altos-fe-status { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-fe-warnline { font-size: 13px; color: var(--altos-amber-ink); text-wrap: pretty; }
+.altos-ui .altos-fe-warnline a { color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Large switch 48 x 28, knob 22 px (design), on top of the shared .altos-switch */
+.altos-ui .altos-fe-opt__head .altos-switch.altos-fe-master { flex: none; position: relative; width: 48px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: var(--altos-track-off); background-image: none; box-shadow: none; cursor: pointer; }
+.altos-ui .altos-fe-opt__head .altos-switch.altos-fe-master::before { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; margin: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); translate: 0; }
+.altos-ui .altos-fe-opt__head .altos-switch.altos-fe-master:checked { background: var(--altos-green); background-image: none; }
+.altos-ui .altos-fe-opt__head .altos-switch.altos-fe-master:checked::before { width: 22px; height: 22px; background: #FFFFFF; translate: 20px; }
+.altos-ui[dir="rtl"] .altos-fe-opt__head .altos-switch.altos-fe-master:checked::before { translate: -20px; }
+.altos-ui .altos-fe-opt__head .altos-switch.altos-fe-master:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+
+/* Always loads everything */
+.altos-ui .altos-fe-card > .altos-fe-always { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 14px 22px; border-top: 1px solid var(--altos-divider); background: var(--altos-sub4); }
+.altos-ui .altos-fe-always__label { margin-right: 4px; font-size: 13px; font-weight: 600; color: var(--altos-ink); }
+.altos-ui .altos-fe-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--altos-border); border-radius: 999px; background: var(--altos-surface); color: var(--altos-ink2); font-size: 13px; white-space: nowrap; max-width: 100%; }
+@container altos-main (max-width: 520px) {
+  .altos-ui .altos-fe-chip { height: auto; min-height: 28px; padding-block: 4px; white-space: normal; }
+}
+.altos-ui .altos-fe-chip svg { flex: none; width: 12px; height: 12px; }
+
+/* Options (the switches the design does not show) */
+.altos-ui .altos-fe-card > .altos-fe-options { border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-fe-options > summary { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 12px 22px; list-style: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--altos-ink2); }
+.altos-ui .altos-fe-options > summary::-webkit-details-marker { display: none; }
+.altos-ui .altos-fe-options > summary svg { flex: none; color: var(--altos-ink3); transition: rotate 150ms ease-out; }
+.altos-ui .altos-fe-options[open] > summary svg { rotate: 180deg; }
+.altos-ui .altos-fe-options > summary:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: -2px; }
+.altos-ui .altos-fe-options__body { padding: 0 22px 8px; }
+.altos-ui .altos-fe-options__body > .altos-set { padding-inline: 0; }
+
+/* -- Rules by page type ---------------------------------------------------------------------------- */
+.altos-ui .altos-fe-card > .altos-fe-rules__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--altos-divider); }
+.altos-ui .altos-fe-rules__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 320px; }
+.altos-ui .altos-fe-rules__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.altos-ui .altos-fe-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--altos-ink3); }
+.altos-ui .altos-fe-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.altos-ui .altos-fe-legend .altos-fe-dot { width: 8px; height: 8px; }
+.altos-ui .altos-fe-search { flex: 0 1 220px; min-height: 32px; height: 32px; font-size: 13px; border-color: var(--altos-input); }
+.altos-ui .altos-fe-search > input { font-size: 13px; }
+.altos-ui .altos-fe-search svg { width: 16px; height: 16px; }
+
+/* Dot of a rule: filled green (Enable), filled amber (Defer), empty ring (Block) */
+.altos-ui .altos-fe-dot { flex: none; display: inline-block; box-sizing: border-box; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--altos-ink3); background: transparent; }
+.altos-ui .altos-fe-dot[data-tone="enabled"] { background: var(--altos-green); border: 0; }
+.altos-ui .altos-fe-dot[data-tone="defer"] { background: var(--altos-amber); border: 0; }
+
+/* page type groups: the matrix shows Default and one group, so it fits without horizontal scrolling */
+.altos-ui .altos-fe-card > .altos-fe-groups { display: flex; flex-wrap: wrap; gap: 2px; margin: 14px 22px 4px; padding: 3px; border-radius: 9px; background: var(--altos-sub); inline-size: fit-content; max-inline-size: calc(100% - 44px); }
+.altos-ui .altos-fe-group { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--altos-muted); font-size: 13px; white-space: nowrap; cursor: pointer; }
+.altos-ui .altos-fe-group:hover { color: var(--altos-ink); }
+.altos-ui .altos-fe-group[aria-pressed="true"] { background: var(--altos-raised); color: var(--altos-ink); font-weight: 600; box-shadow: var(--altos-shadow-raised); }
+.altos-ui .altos-fe-group__n { color: var(--altos-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.altos-ui .altos-fe-matrix:not([data-fe-shown="all"]) [data-fe-group]:not([data-fe-on]) { display: none; }
+.altos-ui .altos-fe-card > .altos-fe-scroll { position: relative; overflow-x: auto; }
+.altos-ui .altos-fe-scroll:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: -2px; }
+.altos-ui .altos-fe-matrix { --fe-cols: 10; width: 100%; min-width: calc(200px + var(--fe-cols) * 84px); }
+.altos-ui .altos-fe-row { display: grid; grid-template-columns: minmax(200px, 1.6fr) repeat(var(--fe-cols), minmax(84px, 1fr)); align-items: center; }
+.altos-ui .altos-fe-row[hidden] { display: none; }
+.altos-ui .altos-fe-row + .altos-fe-row,
+.altos-ui [role="rowgroup"] + [role="rowgroup"] > .altos-fe-row:first-child { border-top: 1px solid var(--altos-divider); }
+.altos-ui .altos-fe-row--head { font-size: 12px; color: var(--altos-muted); text-align: center; }
+.altos-ui .altos-fe-row > .altos-fe-plugin { position: sticky; inset-inline-start: 0; z-index: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 12px 12px 12px 22px; background: var(--altos-surface); text-align: start; }
+.altos-ui .altos-fe-row--head > .altos-fe-plugin { font-weight: 500; }
+.altos-ui .altos-fe-plugin__name { font-size: 14px; font-weight: 600; color: var(--altos-ink); overflow-wrap: anywhere; }
+.altos-ui .altos-fe-plugin__note { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-fe-plugin__note[data-tone="warn"] { color: var(--altos-amber-ink); }
+
+/* Header: name and count wrap to whole words (never cut with an ellipsis), the permalink icon sits in the corner, out of the flow */
+.altos-ui .altos-fe-colhead { position: relative; align-self: stretch; display: flex; align-items: center; justify-content: center; padding: 12px 4px; font-weight: 500; }
+.altos-ui .altos-fe-cellbox { align-self: stretch; display: flex; align-items: center; justify-content: center; padding: 8px 4px; text-align: center; }
+.altos-ui :is(.altos-fe-colhead, .altos-fe-cellbox)[data-fe-tone="default"] { background: var(--altos-sub3); }
+.altos-ui :is(.altos-fe-colhead, .altos-fe-cellbox)[data-fe-tone="protected"] { background: var(--altos-sub4); }
+.altos-ui .altos-fe-col { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; max-width: 100%; }
+.altos-ui .altos-fe-col__top { display: flex; max-width: 100%; }
+.altos-ui .altos-fe-col__sub { max-width: 100%; line-height: 1.25; text-align: center; text-wrap: balance; }
+.altos-ui .altos-fe-col__name { min-width: 0; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--altos-ink); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance; }
+.altos-ui button.altos-fe-col__name { cursor: pointer; text-decoration: underline dotted transparent; text-underline-offset: 3px; transition: text-decoration-color 150ms; }
+.altos-ui button.altos-fe-col__name:hover,
+.altos-ui button.altos-fe-col__name[aria-expanded="true"] { text-decoration-color: var(--altos-ink3); }
+.altos-ui button.altos-fe-col__name:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+.altos-ui .altos-fe-late { position: absolute; top: 2px; inset-inline-end: 3px; display: inline-flex; color: var(--altos-blue-ink); cursor: help; }
+.altos-ui .altos-fe-late svg { width: 10px; height: 10px; }
+
+/* One cell: 76 x 30 button. Colour = what visitors get, dashed = follows the Default column. */
+.altos-ui .altos-fe-cell { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 76px; height: 30px; margin: 0; padding: 0 4px; border: 1px solid var(--altos-line-strong); border-radius: 7px; background: var(--altos-skip-tint); color: var(--altos-ink2); font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: none; }
+.altos-ui .altos-fe-cell__text { overflow: hidden; text-overflow: ellipsis; }
+.altos-ui [data-effect="loads"] > .altos-fe-cell { border-color: var(--altos-green-line); background: var(--altos-green-tint); color: var(--altos-green-ink); }
+.altos-ui [data-effect="loads"] > .altos-fe-cell .altos-fe-dot { border-color: var(--altos-green); background: var(--altos-green); }
+.altos-ui [data-effect="defer"] > .altos-fe-cell { border-color: var(--altos-amber-line); background: var(--altos-amber-tint); color: var(--altos-amber-ink); }
+.altos-ui [data-effect="defer"] > .altos-fe-cell .altos-fe-dot { border-color: var(--altos-amber); background: var(--altos-amber); }
+.altos-ui [data-state="default"] > .altos-fe-cell { border-style: dashed; background: var(--altos-surface); }
+.altos-ui .altos-fe-cell:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 1px; }
+.altos-ui .altos-fe-cell[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--altos-ring); }
+.altos-ui .altos-fe-lock { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: 76px; height: 30px; border-radius: 7px; font-size: 12px; color: var(--altos-muted2); }
+.altos-ui .altos-fe-lock svg { flex: none; }
+
+/* A row with unsaved changes gets a warm tint (the sticky plugin cell too) */
+.altos-ui .altos-fe-row[data-dirty],
+.altos-ui .altos-fe-row[data-dirty] > .altos-fe-plugin,
+.altos-ui .altos-fe-row[data-dirty] > [data-fe-tone] { background: var(--altos-amber-row); }
+
+.altos-ui .altos-fe-card > .altos-fe-none { padding: 16px 22px; font-size: 13px; color: var(--altos-muted); }
+.altos-ui .altos-fe-card > .altos-fe-foot { padding: 12px 22px; border-top: 1px solid var(--altos-divider); font-size: 13px; color: var(--altos-muted); text-wrap: pretty; }
+.altos-ui .altos-fe-showall { margin: 0 0 0 4px; padding: 0; border: 0; background: none; color: var(--altos-ink); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.altos-ui .altos-fe-showall:hover { color: var(--altos-navy); }
+.altos-ui .altos-fe-foot__late { display: block; margin-top: 4px; }
+.altos-ui .altos-fe-foot__late a { color: var(--altos-ink); }
+
+/* Menu of a cell or a column (one floating menu, placed by view-frontend.js) */
+.altos-ui .altos-fe-menu { position: fixed; z-index: 100000; min-width: 168px; padding: 6px; display: grid; gap: 2px; background: var(--altos-surface); border: 1px solid var(--altos-border); border-radius: 12px; box-shadow: var(--altos-shadow-pop); }
+.altos-ui .altos-fe-menu[hidden] { display: none; }
+.altos-ui .altos-fe-menu > button { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--altos-ink); font-family: inherit; font-size: 13px; font-weight: 500; text-align: start; cursor: pointer; }
+.altos-ui .altos-fe-menu > button .altos-fe-dot { width: 8px; height: 8px; }
+.altos-ui .altos-fe-menu > button[data-fe-value="default"] .altos-fe-dot { border-style: dashed; }
+.altos-ui .altos-fe-menu > button:is(:hover, :focus-visible):not([aria-disabled="true"]) { background: var(--altos-sub); outline: none; }
+.altos-ui .altos-fe-menu > button:focus-visible { box-shadow: inset 0 0 0 2px var(--altos-ink); }
+.altos-ui .altos-fe-menu > button[aria-checked="true"] { font-weight: 600; }
+.altos-ui .altos-fe-menu > button[aria-checked="true"]::after { content: ""; margin-inline-start: auto; width: 12px; height: 7px; border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; translate: 0 -2px; }
+.altos-ui .altos-fe-menu > button[aria-disabled="true"] { color: var(--altos-dis); cursor: not-allowed; }
+
+/* -- Test a URL and Different on mobile? ------------------------------------------------------------ */
+.altos-ui .altos-fe-bottom { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+.altos-ui .altos-fe-testcard { flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; }
+.altos-ui .altos-fe-mobile { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; }
+.altos-ui .altos-fe-cardhead { display: flex; flex-direction: column; gap: 4px; }
+
+.altos-ui .altos-fe-test { display: flex; flex-wrap: wrap; gap: 8px; }
+.altos-ui .altos-fe-url { flex: 1 1 320px; display: flex; align-items: center; height: 40px; padding: 0 12px; border: 1px solid var(--altos-input); border-radius: 10px; background: var(--altos-surface); }
+.altos-ui .altos-fe-url:focus-within { border-color: var(--altos-ink); box-shadow: 0 0 0 3px var(--altos-ring); }
+.altos-ui .altos-fe-url > input { flex: 1; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; box-shadow: none; background: transparent; font-family: var(--altos-font-mono); font-size: 13px; color: var(--altos-ink); }
+.altos-ui .altos-fe-check { height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--altos-navy); color: var(--altos-on-navy); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.altos-ui .altos-fe-check:disabled { opacity: .6; cursor: progress; }
+.altos-ui .altos-fe-check:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+
+.altos-ui .altos-fe-tiles { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+.altos-ui .altos-fe-tiles > div { padding: 12px 14px; border-radius: 10px; background: var(--altos-sub3); }
+.altos-ui .altos-fe-tiles > div[hidden] { display: none; }
+.altos-ui .altos-fe-tiles dt { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-fe-tiles dd { margin: 2px 0 0; font-weight: 600; color: var(--altos-ink); overflow-wrap: anywhere; }
+.altos-ui .altos-fe-tiles > div[data-tone="ok"] { background: var(--altos-green-tint); }
+.altos-ui .altos-fe-tiles > div[data-tone="ok"] dt { color: var(--altos-green-ink2); }
+.altos-ui .altos-fe-tiles > div[data-tone="ok"] dd { color: var(--altos-green-ink); }
+
+.altos-ui .altos-fe-result { display: flex; flex-direction: column; gap: 8px; }
+.altos-ui .altos-fe-result[hidden] { display: none; }
+.altos-ui .altos-fe-result p { margin: 0; font-size: 13px; color: var(--altos-ink3); text-wrap: pretty; }
+.altos-ui .altos-fe-result .altos-fe-note { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .altos-fe-result .altos-fe-note[data-tone="warn"] { font-size: 13px; color: var(--altos-amber-ink); }
+
+.altos-ui .altos-fe-open { display: flex; flex-wrap: wrap; gap: 8px; }
+.altos-ui .altos-fe-openbtn { display: inline-flex; align-items: center; height: var(--altos-h-link); padding: 0 12px; border: 1px solid var(--altos-input); border-radius: 9px; background: var(--altos-surface); color: var(--altos-ink); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.altos-ui .altos-fe-openbtn[aria-busy="true"] { cursor: progress; opacity: .7; }
+.altos-ui .altos-fe-openbtn:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+
+.altos-ui .altos-fe-condlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--altos-ink); }
+.altos-ui .altos-fe-condlist > li { display: flex; gap: 8px; align-items: center; margin: 0; }
+.altos-ui .altos-fe-condlist__dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--altos-navy); }
+.altos-ui .altos-fe-manage { margin-top: auto; height: var(--altos-h-link-lg); display: flex; align-items: center; justify-content: center; border: 1px solid var(--altos-input); border-radius: 10px; background: var(--altos-surface); color: var(--altos-ink); font-size: 14px; font-weight: 500; text-decoration: none; }
+.altos-ui .altos-fe-manage:is(:hover, :focus) { color: var(--altos-ink); }
+.altos-ui .altos-fe-manage:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .altos-ui .altos-fe-cell { transition: background-color 150ms, border-color 150ms, color 150ms; }
+  .altos-ui .altos-fe-opt__head .altos-switch.altos-fe-master::before { transition: translate 150ms ease-out; }
+}

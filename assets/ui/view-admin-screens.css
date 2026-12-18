@@ -1,0 +1,226 @@
+/* ALTOS view: Rules / Admin screens. Values 1:1 from screens/02-admin-screens (light and dark via the tokens).
+   Only tokens of altos-ui.css, no new colours. */
+
+/* Page head: text left, legend right on the same row */
+.altos-ui .as-head { align-items: flex-end; justify-content: space-between; gap: 16px; }
+.altos-ui .as-head > :first-child { flex: 0 1 680px; display: flex; flex-direction: column; gap: 6px; }
+.altos-ui .as-head > :first-child > p { margin: 0; }
+.altos-ui .as-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--altos-ink3); }
+.altos-ui .as-legend li { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.altos-ui .as-legend strong { color: var(--altos-ink); font-weight: 600; }
+.altos-ui .as-sw { width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: var(--altos-green); }
+.altos-ui .as-sw[data-state="defer"] { background: var(--altos-amber); }
+.altos-ui .as-sw[data-state="disabled"] { background: none; border: 1.5px solid var(--altos-ink3); }
+.altos-ui .as-sw[data-state="default"] { width: 14px; height: 10px; border-radius: 3px; background: none; border: 1.5px dashed var(--altos-muted2); }
+
+/* Two columns like the design (flex 270px and 560px), one column when they do not fit */
+.altos-ui .as-layout { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.altos-ui .as-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+/* Cards of this view */
+.altos-ui .as-card { min-width: 0; background: var(--altos-surface); border: 1px solid var(--altos-border); border-radius: 14px; }
+.altos-ui .as-card > .altos-sr:first-child + * { margin-top: 0; }
+
+/* Search fields (screen filter and plugin search) */
+.altos-ui .as-field { display: flex; align-items: center; gap: 8px; box-sizing: border-box; height: 38px; padding: 0 12px; border: 1px solid var(--altos-input); border-radius: 9px; background: var(--altos-surface); color: var(--altos-muted2); }
+.altos-ui .as-field > svg { flex: none; }
+.altos-ui .as-field > input { flex: 1; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; box-shadow: none; background: transparent; font: inherit; font-size: 13px; color: var(--altos-ink); }
+.altos-ui .as-field:focus-within { border-color: var(--altos-ink); box-shadow: 0 0 0 3px var(--altos-ring); }
+
+/* Screen tree */
+.altos-ui .as-tree { flex: 1 1 270px; max-width: 100%; box-sizing: border-box; background: var(--altos-surface); border: 1px solid var(--altos-border); border-radius: 14px; overflow: hidden; }
+.altos-ui .as-tree__search { padding: 14px; }
+.altos-ui .as-tree__nav { display: flex; flex-direction: column; }
+.altos-ui .as-tree__item { display: flex; align-items: center; text-decoration: none; color: var(--altos-ink); }
+.altos-ui .as-tree__item:is(:hover, :focus, :active) { color: var(--altos-ink); }
+.altos-ui .as-tree__item--top { gap: 10px; padding: 10px 16px; border-top: 1px solid var(--altos-divider); border-bottom: 1px solid var(--altos-divider); background: var(--altos-sub4); }
+.altos-ui .as-tree__item--top > svg { flex: none; color: var(--altos-ink3); }
+.altos-ui .as-tree__item--top > .as-tree__name { flex: 1; font-weight: 600; }
+.altos-ui .as-tree__item--top[aria-current="page"] { background: var(--altos-sub); box-shadow: inset 0 0 0 1px var(--altos-line2); }
+.altos-ui .as-tree__group { padding: 6px 0 8px; border-bottom: 1px solid var(--altos-divider); }
+.altos-ui .as-tree__ghead { display: flex; align-items: center; padding: 8px 16px 4px; color: var(--altos-ink3); }
+.altos-ui .as-tree__chev { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin: 0 8px 0 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.altos-ui .as-tree__chev > svg { transition: rotate 150ms ease-out; }
+.altos-ui .as-tree__chev[aria-expanded="false"] > svg { rotate: -90deg; }
+.altos-ui .as-tree__item--group { flex: 1; min-width: 0; gap: 8px; color: var(--altos-ink3); }
+.altos-ui .as-tree__item--group:is(:hover, :focus, :active) { color: var(--altos-ink); }
+.altos-ui .as-tree__item--group > .as-tree__name { flex: 1; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
+.altos-ui .as-tree__item--group[aria-current="page"] { color: var(--altos-ink); text-decoration: underline; text-underline-offset: 3px; }
+.altos-ui .as-tree__items[hidden] { display: none; }
+.altos-ui .as-tree__item--screen { gap: 10px; margin: 1px 8px; padding: 7px 10px 7px 30px; border-radius: 8px; }
+.altos-ui .as-tree__item--screen[aria-current="page"] { background: var(--altos-sub); box-shadow: inset 0 0 0 1px var(--altos-line2); }
+.altos-ui .as-tree__name { min-width: 0; }
+.altos-ui .as-tree__item--screen > .as-tree__name { flex: 1; display: flex; flex-direction: column; }
+.altos-ui .as-tree__label { font-weight: 500; }
+.altos-ui .as-tree__item--screen[aria-current="page"] .as-tree__label { font-weight: 600; }
+.altos-ui .as-tree__path { display: block; margin: 0; padding: 0; background: none; font-family: var(--altos-font-mono); font-size: 11px; color: var(--altos-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.altos-ui .as-tree__meta { flex: none; font-size: 12px; color: var(--altos-muted); white-space: nowrap; font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.altos-ui .as-dot { flex: none; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--altos-navy); }
+.altos-ui .as-tree__foot { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px 14px; font-size: 12px; color: var(--altos-muted); }
+.altos-ui .as-tree__empty { margin: 0; padding: 10px 16px; font-size: 13px; color: var(--altos-muted); }
+@media (hover: hover) {
+  .altos-ui .as-tree__item--screen:not([aria-current="page"]):hover { background: var(--altos-sub2); }
+}
+.altos-ui :is(.as-tree__item, .as-tree__chev):focus-visible { outline: 2px solid var(--altos-ink); outline-offset: -2px; }
+
+/* Selected target: name, slug chip, actions on one row, four tiles */
+.altos-ui .as-target { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px; }
+.altos-ui .as-target__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.altos-ui .as-target__title { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.altos-ui .as-target__name { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.altos-ui .as-target__name > h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.45; }
+.altos-ui .as-chip { margin: 0; padding: 3px 8px; border-radius: 6px; background: var(--altos-sub); color: var(--altos-ink2); font-family: var(--altos-font-mono); font-size: 12px; }
+.altos-ui .as-target__sub { font-size: 13px; color: var(--altos-muted); }
+.altos-ui .as-target__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.altos-ui .as-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--altos-input); border-radius: 9px; background: var(--altos-surface); font-family: inherit; font-size: 13px; font-weight: 500; color: var(--altos-ink); cursor: pointer; white-space: nowrap; }
+.altos-ui .as-btn[data-altos-preview] { height: var(--altos-h-link); }
+.altos-ui .as-btn:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+@media (hover: hover) {
+  .altos-ui .as-btn:hover { background: var(--altos-sub2); }
+}
+/* Design: minmax(170px). The folded WordPress menu (36 px) and the scrollbar of the app take room the design does not
+   have, so 160px keeps four tiles in a row at 1440 like the design; narrower widths wrap 3 + 1, 2 + 2, 1 as there. */
+.altos-ui .as-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 12px; }
+.altos-ui .as-kpi { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--altos-sub3); }
+.altos-ui .as-kpi:not(:first-child) { gap: 6px; }
+.altos-ui .as-kpi__label { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .as-kpi strong { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.altos-ui .as-kpi__rest { color: var(--altos-muted); }
+
+/* Blue info bar with the link to the parent rules */
+.altos-ui .as-info { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--altos-blue-tint); color: var(--altos-blue-ink); font-size: 13px; }
+.altos-ui .as-info > svg { flex: none; margin-top: 1px; }
+.altos-ui .as-info strong { font-weight: 600; }
+.altos-ui .as-info a { color: var(--altos-blue-ink); text-decoration: underline; }
+
+/* Rule table: filters and search on one row */
+.altos-ui .as-rules { overflow: hidden; }
+.altos-ui .as-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--altos-divider); }
+.altos-ui .as-filter { display: flex; flex-wrap: wrap; gap: 4px; }
+.altos-ui .as-filter > button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid transparent; background: var(--altos-surface); font-family: inherit; font-size: 13px; font-weight: 500; color: var(--altos-ink); cursor: pointer; white-space: nowrap; }
+.altos-ui .as-filter > button[aria-pressed="true"] { border-color: var(--altos-input); background: var(--altos-sub); font-weight: 600; }
+.altos-ui .as-filter > button:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 1px; }
+.altos-ui .as-filter .as-n { color: var(--altos-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.altos-ui .as-search { width: 240px; max-width: 100%; height: 36px; }
+
+/* Columns: select | Plugin | Cost here | Rule | Source | reset. Enable / Defer / Block is 226 px wide; the rule column
+   keeps a gap to the Source pill. A card narrower than 860 px puts Rule and Source on a second line (below). */
+.altos-ui .as-scroll { overflow-x: auto; position: relative; }
+.altos-ui .as-table { width: 100%; min-width: 814px; }
+.altos-ui .as-tr { display: grid; grid-template-columns: 36px minmax(180px, 1fr) 96px 262px 196px 44px; align-items: start; }
+.altos-ui .as-tr > * { box-sizing: border-box; min-width: 0; }
+.altos-ui .as-tr--head { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .as-tr--head > * { padding: 10px 12px; font-weight: 500; }
+.altos-ui .as-tr--head > .as-c-sel { padding: 10px 0 10px 18px; }
+.altos-ui .as-tr--head > :last-child { padding: 10px 18px 10px 0; }
+.altos-ui .as-row { border-top: 1px solid var(--altos-divider); background: var(--altos-surface); }
+.altos-ui .as-row[hidden] { display: none; }
+.altos-ui .as-row[data-dirty] { background: var(--altos-amber-row); }
+.altos-ui .as-tr input[type="checkbox"] { margin: 0; }
+.altos-ui .as-row > .as-c-sel { padding: 14px 0 14px 18px; }
+.altos-ui .as-row > .as-c-sel > input { margin-top: 3px; }
+.altos-ui .as-row > .as-c-plugin { display: flex; flex-direction: column; gap: 3px; padding: 12px; }
+.altos-ui .as-row > .as-c-cost { display: flex; flex-direction: column; gap: 6px; padding: 14px 12px 12px; }
+.altos-ui .as-row > .as-c-rule { padding: 10px 12px; }
+.altos-ui .as-row > .as-c-src { padding: 14px 12px; }
+.altos-ui .as-row > .as-c-reset { padding: 10px 18px 10px 0; }
+.altos-ui .as-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.altos-ui .as-name__t { font-weight: 600; }
+.altos-ui .as-slug { margin: 0; padding: 0; background: none; font-family: var(--altos-font-mono); font-size: 11px; color: var(--altos-muted); }
+.altos-ui .as-note { font-size: 12px; color: var(--altos-muted); }
+.altos-ui .as-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: var(--altos-ink3); }
+.altos-ui .as-line[hidden] { display: none; }
+.altos-ui .as-line > svg { flex: none; }
+.altos-ui .as-line a { color: inherit; }
+/* Lock note of a rule the network locked (F9): the icon stays beside the wrapping text */
+.altos-ui .as-line--lock { flex-wrap: nowrap; align-items: flex-start; }
+.altos-ui .as-line--lock > svg { margin-top: 2px; }
+.altos-ui .as-line--lock > span { min-width: 0; }
+.altos-ui .as-cost { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.altos-ui .as-cost > strong { font-weight: 600; }
+.altos-ui .as-cost > span { color: var(--altos-muted); }
+.altos-ui .as-bar { display: block; width: 80px; height: 4px; border-radius: 2px; background: var(--altos-sub); }
+.altos-ui .as-bar > span { display: block; height: 100%; width: calc(var(--altos-v, 0) * 1%); border-radius: 2px; background: var(--altos-ink3); }
+
+/* Rule segment of the design: dot, label, own state filled, inherited state dashed */
+.altos-ui .as-table .altos-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--altos-border); border-radius: 9px; background: var(--altos-sub4); box-shadow: none; }
+.altos-ui .as-table .altos-seg > button { display: inline-grid; grid-template-columns: 7px auto; grid-template-rows: auto 0; align-content: center; align-items: center; column-gap: 6px; height: 30px; padding: 0 10px; border: 1px solid transparent; border-radius: 7px; background: transparent; box-shadow: none; outline: none; opacity: 1; font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--altos-muted); cursor: pointer; white-space: nowrap; }
+.altos-ui .as-table .altos-seg > button::before { content: ""; grid-row: 1; grid-column: 1; width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; background: var(--altos-dis2); border: 1.5px solid var(--altos-dis2); }
+.altos-ui .as-table .altos-seg > button::after { grid-row: 2; grid-column: 2; font-weight: 600; }
+.altos-ui .as-table .altos-seg > button:is([data-altos-value="disabled"], [data-as-value="disabled"])::before { background: transparent; border-color: var(--altos-faint); }
+.altos-ui .as-table .altos-seg > button:disabled { color: var(--altos-dis); cursor: not-allowed; opacity: 1; }
+.altos-ui .as-table .altos-seg > button:disabled::before { background: transparent; border-color: var(--altos-dis3); }
+.altos-ui .as-table .altos-seg > button[aria-pressed="true"] { font-weight: 600; box-shadow: none; }
+.altos-ui .as-table .altos-seg > button:is([data-altos-value="enabled"], [data-as-value="enabled"])[aria-pressed="true"] { border-color: var(--altos-green-line); background: var(--altos-green-tint); color: var(--altos-green-ink); }
+.altos-ui .as-table .altos-seg > button:is([data-altos-value="enabled"], [data-as-value="enabled"])[aria-pressed="true"]::before { background: var(--altos-green); border-color: var(--altos-green); }
+.altos-ui .as-table .altos-seg > button:is([data-altos-value="defer"], [data-as-value="defer"])[aria-pressed="true"] { border-color: var(--altos-amber-line); background: var(--altos-amber-tint); color: var(--altos-amber-ink); }
+.altos-ui .as-table .altos-seg > button:is([data-altos-value="defer"], [data-as-value="defer"])[aria-pressed="true"]::before { background: var(--altos-amber); border-color: var(--altos-amber); }
+.altos-ui .as-table .altos-seg > button:is([data-altos-value="disabled"], [data-as-value="disabled"])[aria-pressed="true"] { border-color: var(--altos-line-strong); background: var(--altos-skip-tint); color: var(--altos-ink2); }
+.altos-ui .as-table .altos-seg > button:is([data-altos-value="disabled"], [data-as-value="disabled"])[aria-pressed="true"]::before { background: transparent; border-color: var(--altos-ink3); }
+/* Default: the inherited state gets a dashed outline */
+.altos-ui .as-table .altos-seg[data-altos-default][data-altos-inherited="enabled"] > [data-altos-value="enabled"] { border: 1px dashed var(--altos-green-line); outline: none; background: var(--altos-surface); color: var(--altos-green-ink); font-weight: 600; }
+.altos-ui .as-table .altos-seg[data-altos-default][data-altos-inherited="enabled"] > [data-altos-value="enabled"]::before { background: var(--altos-green); border-color: var(--altos-green); }
+.altos-ui .as-table .altos-seg[data-altos-default][data-altos-inherited="defer"] > [data-altos-value="defer"] { border: 1px dashed var(--altos-amber-line); outline: none; background: var(--altos-surface); color: var(--altos-amber-ink); font-weight: 600; }
+.altos-ui .as-table .altos-seg[data-altos-default][data-altos-inherited="defer"] > [data-altos-value="defer"]::before { background: var(--altos-amber); border-color: var(--altos-amber); }
+.altos-ui .as-table .altos-seg[data-altos-default][data-altos-inherited="disabled"] > [data-altos-value="disabled"] { border: 1px dashed var(--altos-line-strong); outline: none; background: var(--altos-surface); color: var(--altos-ink2); font-weight: 600; }
+.altos-ui .as-table .altos-seg[data-altos-default][data-altos-inherited="disabled"] > [data-altos-value="disabled"]::before { background: transparent; border-color: var(--altos-ink3); }
+.altos-ui .as-table .altos-seg > button:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: -2px; }
+
+/* Source pills */
+.altos-ui .as-src { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 0; padding: 3px 9px; white-space: nowrap; border: 0; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 500; line-height: 1.45; background: var(--altos-sub); color: var(--altos-ink3); }
+.altos-ui .as-src > svg { flex: none; }
+.altos-ui .as-src[data-as-kind="override"] { background: var(--altos-navy-tint); color: var(--altos-navy); }
+.altos-ui .as-src[data-as-kind="suggested"] { background: var(--altos-coral-tint); color: var(--altos-coral-ink); }
+.altos-ui button.as-src[data-as-kind="suggested"] { cursor: pointer; }
+.altos-ui button.as-src:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+.altos-ui .as-src:is([data-as-kind="unsaved"], [data-as-kind="cascade"]) { background: var(--altos-amber-tint); color: var(--altos-amber-ink); }
+.altos-ui .as-src[data-as-kind="condition"] { background: var(--altos-blue-tint); color: var(--altos-blue-ink); }
+/* A rule the network locked (F9): navy like the lock of the Network Admin page */
+.altos-ui .as-src[data-as-kind="network"] { background: var(--altos-navy); color: var(--altos-on-navy); }
+
+/* Reset button */
+.altos-ui .as-reset { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--altos-border); border-radius: 8px; background: var(--altos-surface); color: var(--altos-ink3); cursor: pointer; }
+.altos-ui .as-reset[hidden] { display: none; }
+.altos-ui .as-reset:focus-visible { outline: 2px solid var(--altos-ink); outline-offset: 2px; }
+
+/* Footer: count and Show all */
+.altos-ui .as-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--altos-divider); font-size: 13px; color: var(--altos-muted); }
+.altos-ui .as-showall { margin: 0; padding: 0; border: 0; background: none; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--altos-ink); text-decoration: underline; cursor: pointer; }
+.altos-ui .as-showall[hidden] { display: none; }
+.altos-ui .as-rules .altos-empty { margin: 0; padding: 16px 18px; border-top: 1px solid var(--altos-divider); }
+
+/* Copy rules to... (N6) */
+.altos-ui .as-copy { width: min(520px, calc(100vw - 32px)); }
+.altos-ui .as-copy fieldset { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
+.altos-ui .as-copy legend { margin-bottom: 6px; padding: 0; }
+.altos-ui .as-copy__search { max-width: none; }
+.altos-ui .as-copy__list { display: flex; flex-direction: column; gap: 2px; max-height: min(320px, 40vh); overflow: auto; overscroll-behavior: contain; padding: 6px 8px; border: 1px solid var(--altos-border); border-radius: var(--altos-radius-control); }
+.altos-ui .as-copy__opt { display: flex; align-items: center; gap: 8px; min-height: 32px; line-height: 1.4; }
+.altos-ui .as-copy__opt > input { flex: none; margin: 0; }
+.altos-ui .as-copy__item > span { min-width: 0; }
+.altos-ui .as-copy__item[data-as-copy-type="screen"] { padding-inline-start: 20px; }
+.altos-ui .as-copy #as-copy-error { margin-top: 12px; }
+
+/* A narrow rule card (open WordPress menu, smaller screens): Rule and Source move to a second line under the plugin,
+   so the whole row fits the card and nothing hides behind a sideways scroll. */
+.altos-ui .as-rules { container: as-rules / inline-size; }
+@container as-rules (max-width: 860px) {
+  .altos-ui .as-table { min-width: 0; }
+  .altos-ui .as-tr { grid-template-columns: 36px 262px minmax(0, 1fr) 96px 44px; grid-template-areas: "sel plugin plugin cost reset" ". rule src src src"; }
+  .altos-ui .as-tr > .as-c-sel, .altos-ui .as-tr--head > :nth-child(1) { grid-area: sel; }
+  .altos-ui .as-tr > .as-c-plugin, .altos-ui .as-tr--head > :nth-child(2) { grid-area: plugin; }
+  .altos-ui .as-tr > .as-c-cost, .altos-ui .as-tr--head > :nth-child(3) { grid-area: cost; }
+  .altos-ui .as-tr > .as-c-rule { grid-area: rule; padding-top: 0; }
+  .altos-ui .as-tr > .as-c-src { grid-area: src; padding-top: 4px; }
+  .altos-ui .as-tr > .as-c-reset, .altos-ui .as-tr--head > :nth-child(6) { grid-area: reset; }
+  .altos-ui .as-tr--head > :is(:nth-child(4), :nth-child(5)) { display: none; }
+}
+@container as-rules (max-width: 480px) {
+  .altos-ui .as-tr { grid-template-columns: 36px minmax(0, 1fr) 72px 44px; grid-template-areas: "sel plugin cost reset" ". rule rule rule" ". src src src"; }
+  .altos-ui .as-tr > .as-c-src { padding-top: 0; }
+}
+
+/* Top item of the screen tree: the count moves under the name when the tree is narrow, never over it */
+.altos-ui .as-tree__item--top { flex-wrap: wrap; row-gap: 2px; }
+.altos-ui .as-tree__item--top > .as-tree__name { flex: 1 0 auto; }
+.altos-ui .as-tree__item--top > .as-tree__meta { white-space: normal; }
