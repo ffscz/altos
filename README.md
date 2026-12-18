@@ -20,7 +20,7 @@ Choose which plugins load on each WordPress admin screen and each frontend page 
 
 ## Video
 
-![ALTOS demo video, 54 seconds, without sound](media/altos-demo.webp)
+https://github.com/user-attachments/assets/383eaf93-2f8e-4128-ba4c-a20b5cbabfb1
 
 The 54-second demo blocks plugins on one admin screen by hand, then lets an AI assistant prepare a change that is applied only after approval. [Download the video in Full HD with sound](https://github.com/ffscz/altos/raw/main/media/altos-demo.mp4) (MP4, 7.6 MB).
 
