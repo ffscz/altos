@@ -4,7 +4,7 @@ Tags: performance, admin, optimization, speed, defer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ ALTOS works at the WordPress core level through a small must-use loader file. Th
 
 * **Enable, Block, Default and Defer** – Enable always loads a plugin, Block never loads it, Default inherits the rule from the level above (Global, group, screen). Defer loads a plugin after the others, where it is safe to do so.
 * **Admin screens** – A rule table for each admin screen, group and Global, with the measured cost of every plugin, the source of the rule, Copy rules to another screen, and Preview with unsaved rules.
-* **Frontend** – A matrix of plugins by page type (homepage, posts, pages, archives, search, WooCommerce pages and more), a Default column, and Test a URL, which shows the page type and the rules that apply without loading the page. Cart, checkout and account pages always load everything.
+* **Frontend** – A matrix of plugins by page type (homepage, posts, pages, archives, search, WooCommerce pages and more), a Default column, and Test a URL, which shows the page type and the rules that apply without loading the page. With the WooCommerce protection (on by default), cart, checkout and account pages load everything.
 * **Request types** – Separate rules for AJAX, REST API, WP-Cron and WP-CLI with Load all, Whitelist and Blacklist modes and exceptions by AJAX action or REST namespace.
 * **Conditions** – Do not load a plugin only on mobile or desktop, only for visitors, for logged-in users, for a role or for one administrator. Each condition can be paused and shows how often it matched.
 * **Assets** – Dequeue, defer or async single CSS and JavaScript files per page type, based on an audit of what each page loads. Core and WooCommerce assets that pages need are protected.
@@ -134,6 +134,8 @@ Simple is for sites where you want the result without the details: a short menu,
 
 When you turn it on, the loader samples real performance data from administrator requests: load time, database queries and memory per plugin and per admin screen (one request in 20; with Automatic mode on, every request until a screen has 20 samples). After a day or two ALTOS suggests rules with a confidence level and an estimated saving. High confidence needs at least 20 sampled requests, Medium at least 5. Plugins that add post types, custom fields or page-builder add-ons never get more than Low confidence. **Suggestions are never applied automatically.** You review each one, apply it, or dismiss it so it does not return.
 
+The samples show what a plugin costs on a screen, not whether you need it there. On admin screens ALTOS therefore mostly suggests Defer and shows the cost. It suggests Block only where the samples show that a plugin loads on some screens and not on others, and you decide.
+
 = How is the frontend measured? =
 
 Turn on **Performance sampling** on the Frontend page. ALTOS then measures about one in 20 page views of visitors who are not signed in and shows the loading time of each plugin and of the whole page per page type on Performance, Frontend. The work plugins do in their hooks is measured only on your own requests as an administrator, so measuring never changes what a visitor gets. Pages served from a page cache never reach WordPress, so they are not measured. Switching the option on or off starts the frontend numbers again. While it is off, only your own views of the site as an administrator are measured.
@@ -148,6 +150,8 @@ ALTOS has several safeguards:
 * ALTOS is protected and cannot be blocked, on a new install also ZiziCache. You can protect more plugins.
 * Every change is recorded in the change log and can be undone. Safe mode and a one-time emergency link load every plugin if something breaks.
 
+Rules decide what loads to save time. They are not access control: many requests load every plugin on purpose, so do not use a Block to keep a feature away from somebody. A plugin that guards the site (a firewall, a login limiter, two-factor sign-in, an activity log) must load on every request: add it to **Protected plugins** on the Dependencies page.
+
 Recommendation: turn on Automatic mode on a staging site first, review the suggestions, then use Export for production.
 
 = Does this work with page builders? =
@@ -158,17 +162,19 @@ Frontend editor and preview requests of Elementor, Bricks, Divi, Beaver Builder 
 
 With the WooCommerce protection (on by default) every plugin loads on cart, checkout and account pages, so your rules cannot remove a payment, shipping or invoice plugin from them, and WooCommerce with its extensions always loads on shop and product pages. Admin screens are recognised per area (products, orders, settings, and so on), so you can keep WooCommerce active on its own screens while skipping it elsewhere.
 
-AJAX and REST API requests follow their own rules on the Request types page. The checkout block places the order through the REST API, so do not block payment or shipping plugins there.
+The cart and checkout blocks calculate the cart and place the order through the REST API. The protection covers these requests too: they load every plugin, whatever the REST API rules say. Other AJAX and REST API requests follow their own rules on the Request types page. Do not block a payment plugin there, because the payment service can report payments to an address of the plugin in the REST API.
 
 = Does it affect the frontend? =
 
-Frontend rules are opt-in. While the frontend optimizer is off, the frontend is not affected. When you turn it on, you choose per page type which plugins load. An Enable on a page type wins over a Default Block. Use **Test a URL** on the Frontend page to see the page type of an address and the rules that apply to it, or open **Preview as Visitor** in the frontend panel.
+Frontend rules are opt-in. While the frontend optimizer is off, visitors get every plugin. Asset rules (Dequeue, Defer, Async) are separate and apply as soon as you save them. When you turn the optimizer on, you choose per page type which plugins load. An Enable on a page type wins over a Default Block. Use **Test a URL** on the Frontend page to see the page type of an address and the rules that apply to it, or open **Preview as Visitor** in the frontend panel.
+
+ALTOS reads the page type from the address before WordPress loads the page. When the address does not say it clearly, every plugin loads. Two cases to know: the rules of the 404 page apply only to addresses ALTOS knows to be missing at that moment, and with NagataPress, Weglot or TranslatePress a translated address that only the language plugin can read loads every plugin.
 
 = Can I turn off a plugin only on mobile, or only for a specific user? =
 
 Yes, with **Conditions** (Advanced mode). Each condition has three parts. **Then** is the action (Enable, Defer or Block), **Where** is the area (admin or frontend) and its scope, and **When** is the clause: device (mobile or desktop), visitors, logged-in users, a WordPress role, or one specific administrator. Clauses in one condition are combined with And, and several conditions for the same plugin are alternatives. A live sentence shows what the condition does, and a condition can be paused without deleting it.
 
-Conditions are evaluated when plugins are loaded, so the plugin code really does not run. The Plugins screen and the ALTOS pages always load everything, WooCommerce stays protected on shop pages, and safe mode switches the conditions off. The device comes from `wp_is_mobile()` and the user from the login cookie without signature verification. Treat conditions as a performance optimisation, not as access control. Conditions with users do not apply to visitors who are not logged in.
+Conditions are evaluated when plugins are loaded, so the plugin code really does not run. The Plugins screen and the ALTOS pages always load everything, WooCommerce stays protected on shop pages, and safe mode switches the conditions off. The device comes from `wp_is_mobile()` and the user from the login cookie without signature verification. Treat conditions, like every rule of ALTOS, as a performance optimisation, not as access control. Conditions with users do not apply to visitors who are not logged in.
 
 Developers can implement other conditions (time of day, IP ranges, ...) with the `sapm_admin_filtered_plugins` and `sapm_frontend_filtered_plugins` filters from an mu-plugin; `SAPM_Core::get_logged_in_user_hint()` returns the user login available at that early stage.
 
@@ -214,6 +220,18 @@ English (source) plus Czech (cs_CZ), Slovak (sk_SK), Polish (pl_PL), German (de_
 10. Simple mode: Overview with three switches and safe suggestions in plain words.
 
 == Changelog ==
+
+= 2.0.4 – 2026-12-22 =
+* **FIXED** WooCommerce checkout block: orders, the cart and other requests of the checkout load every plugin, also with a Blacklist or Whitelist for the REST API, so payment and shipping plugins see the order. Product lists of the blocks keep the REST API rules.
+* **FIXED** Permalinks: pages of a plugin that is blocked somewhere (portfolio, events and similar) no longer start to answer 404. After the update ALTOS lets WordPress build the addresses once again, which repairs pages that already do.
+* **FIXED** Frontend page types: product brands and the filters of a shop on the home page count as shop pages, products and other content with short addresses are recognised, and downloads, checkout links and pages only a plugin knows load every plugin. Translated or second cart, checkout and account pages, also from Elementor or Bricks, keep every plugin.
+* **FIXED** Assets: Dequeue also removes files a plugin adds late, but never a file that another one needs. Defer and Async change only the script itself.
+* **FIXED** Admin: saving settings of other plugins, imports, Add plugins and Permalinks load every plugin. A deferred plugin counts as active after it loads and gets its translations.
+* **FIXED** Updates: checks run with every plugin loaded, so a blocked plugin keeps its update offer. Update Optimizer: WP-Cron also checks with Longer cache and Page-specific, and blocking the translations address is gone, because it emptied the language list in Settings.
+* **FIXED** Suggestions: a plugin is judged only by samples taken while your rules let it load. Some suggestions disappear until there are new samples.
+* **FIXED** Export, import and Undo: the file also has the asset rules, Speed up the admin, the admin features and settings that were never changed. The preview lists exceptions and conditions, and Reset all rules can be undone on sites with many rules.
+* **FIXED** Multisite: exceptions, conditions, the frontend panel and Test a URL include network-activated plugins.
+* **FIXED** Interface: the frontend panel no longer switches on the Block rules of the Default column with the first Block on a page type that loads everything, search opens the right settings, and dates use the time zone of the site.
 
 = 2.0.3 – 2026-12-21 =
 * **CHANGED** WooCommerce: with the WooCommerce protection on (default), cart, checkout and account pages now load every plugin, as the documentation says. Before, only WooCommerce and plugins recognised as its extensions were kept there, so a Block could hide a payment, shipping or other plugin the checkout needs. Your rules for these pages stay stored and apply when you turn the protection off.
@@ -398,6 +416,9 @@ English (source) plus Czech (cs_CZ), Slovak (sk_SK), Polish (pl_PL), German (de_
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.0.4 =
+Fixes for the WooCommerce checkout block, permalinks, assets, updates through WP-Cron, suggestions, import and multisite.
 
 = 2.0.3 =
 Security and reliability fixes. With the WooCommerce protection on, cart, checkout and account pages now load every plugin.

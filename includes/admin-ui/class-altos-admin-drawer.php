@@ -100,7 +100,8 @@ final class ALTOS_Admin_Drawer {
     }
 
     /**
-     * Root element of the panel (hidden, empty) with the loader config in a data attribute.
+     * Root element of the panel (hidden, empty) and the loader config. The config holds the address of the panel
+     * script, so it goes to the loader as a script: an attribute could come from HTML another plugin prints.
      */
     public static function render(): void {
         if (!self::should_render()) {
@@ -109,21 +110,16 @@ final class ALTOS_Admin_Drawer {
         // The page classes load only with the panel data (AJAX), not on every wp-admin screen.
         $theme = class_exists('ALTOS_Admin_App') ? ALTOS_Admin_App::theme() : 'auto';
         printf(
-            '<div id="%1$s" class="altos-ui altos-drawer" data-altos-theme="%2$s" data-altos-drawer="%3$s" hidden></div>' . "\n",
+            '<div id="%1$s" class="altos-ui altos-drawer" data-altos-theme="%2$s" hidden></div>' . "\n",
             esc_attr(self::ROOT_ID),
-            esc_attr($theme),
-            self::json_attr(self::config()) // phpcs:ignore WordPress.Security.EscapeOutput -- escaped by json_attr()
+            esc_attr($theme)
         );
-    }
-
-    /**
-     * @param mixed $data
-     */
-    private static function json_attr($data): string {
-        if (class_exists('ALTOS_Admin_App')) {
-            return ALTOS_Admin_App::json_attr($data);
-        }
-        return esc_attr((string) wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT));
+        // Footer scripts are printed after admin_footer.
+        wp_add_inline_script(
+            'altos-admin-drawer-loader',
+            'window.altosDrawerConfig = ' . wp_json_encode(self::config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';',
+            'before'
+        );
     }
 
     /**

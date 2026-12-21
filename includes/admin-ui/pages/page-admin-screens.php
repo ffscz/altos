@@ -160,6 +160,12 @@ final class ALTOS_Page_Admin_Screens extends ALTOS_UI_Page {
                 'own' => self::own_state($rules, $screen, $plugin),
                 'inherited' => $this->inherited($screen, $plugin, $rules)['state'],
             ];
+            // Admin fixes off: Defer acts as Block (SAPM_Core::defer_plugin()), the switch shows it as off.
+            if (!self::core()->defer_loads() && self::core()->can_defer($plugin)) {
+                $states[$plugin] = array_map(static function ($state) {
+                    return $state === 'defer' ? 'disabled' : $state;
+                }, $states[$plugin]);
+            }
         }
         $ops = ALTOS_Simple_Mode::toggle_ops($screen, $want, $states);
         $option = self::option();

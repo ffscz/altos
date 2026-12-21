@@ -6,14 +6,10 @@
  */
 (function () {
     'use strict';
-    var root = document.getElementById('altos-admin-drawer');
-    if (!root || !window.Promise) {
-        return;
-    }
-    var cfg;
-    try {
-        cfg = JSON.parse(root.getAttribute('data-altos-drawer') || '{}');
-    } catch (e) {
+    var roots = document.querySelectorAll('#altos-admin-drawer');
+    var root = roots[roots.length - 1]; // ALTOS prints its element last, in the admin footer
+    var cfg = window.altosDrawerConfig;
+    if (!root || !cfg || !window.Promise) {
         return;
     }
     var TRIGGERS = 'a[href$="#altos-admin-drawer"], [data-altos-drawer-open]';

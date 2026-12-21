@@ -262,11 +262,7 @@ final class ALTOS_UI_Store {
             self::forget_cached($option, $network);
             return self::apply_locked($option, $changes, $version, $sanitize, $args);
         } finally {
-            if ($network) {
-                delete_site_option($lock);
-            } else {
-                delete_option($lock);
-            }
+            self::release_lock($lock, $network);
         }
     }
 
@@ -300,11 +296,7 @@ final class ALTOS_UI_Store {
             return $callback();
         } finally {
             foreach ($held as $lock) {
-                if ($network) {
-                    delete_site_option($lock);
-                } else {
-                    delete_option($lock);
-                }
+                self::release_lock($lock, $network);
             }
         }
     }
@@ -349,7 +341,35 @@ final class ALTOS_UI_Store {
         return 'altos_ui_lock_' . substr($option, 0, 150);
     }
 
+    /** @var array<string,string> Locks this request holds: name => value (start time and a random part). */
+    private static $locks = [];
+
     private static function acquire_lock(string $lock, bool $network = false): bool {
+        $value = time() . '-' . bin2hex(random_bytes(8)); // not ".": "1797808566.5e10..." reads as a huge number
+        if (!self::take_lock($lock, $value, $network)) {
+            return false;
+        }
+        self::$locks[$lock] = $value;
+        return true;
+    }
+
+    /** Another request takes a lock over after LOCK_TTL seconds: then it is not ours to delete any more. */
+    private static function release_lock(string $lock, bool $network): void {
+        $value = self::$locks[$lock] ?? '';
+        unset(self::$locks[$lock]);
+        if ($network) {
+            self::forget_cached($lock, true);
+            if (get_site_option($lock) === $value) {
+                delete_site_option($lock);
+            }
+            return;
+        }
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- see take_lock().
+        $wpdb->query($wpdb->prepare("DELETE FROM `{$wpdb->options}` WHERE option_name = %s AND option_value = %s", $lock, $value));
+    }
+
+    private static function take_lock(string $lock, string $value, bool $network): bool {
         if ($network) {
             // sitemeta has no unique key on the option name and add_site_option() checks before it inserts: a short
             // MySQL lock makes that check and insert one step, so two saves at the same moment cannot both win.
@@ -364,7 +384,7 @@ final class ALTOS_UI_Store {
             }
             try {
                 self::forget_cached($lock, true);
-                if (add_site_option($lock, time())) {
+                if (add_site_option($lock, $value)) {
                     return true;
                 }
                 $since = (int) get_site_option($lock, 0);
@@ -372,7 +392,7 @@ final class ALTOS_UI_Store {
                     return false;
                 }
                 delete_site_option($lock);
-                return (bool) add_site_option($lock, time());
+                return (bool) add_site_option($lock, $value);
             } finally {
                 if ($mutex !== '') {
                     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- a named lock, no table.
@@ -383,7 +403,7 @@ final class ALTOS_UI_Store {
         // Not add_option(): it overwrites a row that appeared since its lookup, so two saves could both win.
         global $wpdb;
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- the lock must be one step in the database.
-        if ($wpdb->query($wpdb->prepare("INSERT IGNORE INTO `{$wpdb->options}` (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $lock, (string) time()))) {
+        if ($wpdb->query($wpdb->prepare("INSERT IGNORE INTO `{$wpdb->options}` (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $lock, $value))) {
             return true;
         }
         $since = (string) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM `{$wpdb->options}` WHERE option_name = %s", $lock));
@@ -391,7 +411,7 @@ final class ALTOS_UI_Store {
             return false;
         }
         // Lock left by a request that died: only one save takes it over.
-        return (bool) $wpdb->query($wpdb->prepare("UPDATE `{$wpdb->options}` SET option_value = %s WHERE option_name = %s AND option_value = %s", (string) time(), $lock, $since));
+        return (bool) $wpdb->query($wpdb->prepare("UPDATE `{$wpdb->options}` SET option_value = %s WHERE option_name = %s AND option_value = %s", $value, $lock, $since));
         // phpcs:enable
     }
 

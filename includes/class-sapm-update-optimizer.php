@@ -31,8 +31,11 @@ class SAPM_Update_Optimizer {
     /** @var string Option holding the timestamp of the last *real* update check we let through (any endpoint) */
     private const LAST_CHECK_OPTION = 'sapm_last_update_check';
 
-    /** @var string Option holding the last successful check per endpoint category (core, plugins, themes, translations) */
+    /** @var string Option holding the last successful check per endpoint category (core, plugins, themes) */
     private const LAST_CHECKS_OPTION = 'sapm_last_update_checks';
+
+    /** @var array<string,string> WP-Cron events of the core update checks => endpoint category */
+    private const CORE_CHECKS = ['wp_update_plugins' => 'plugins', 'wp_update_themes' => 'themes', 'wp_version_check' => 'core'];
 
     /** @var string[] admin-ajax actions that install, update or delete code and must refresh update data */
     private const UPGRADE_AJAX_ACTIONS = [
@@ -51,7 +54,6 @@ class SAPM_Update_Optimizer {
             'api.wordpress.org/core/version-check',
             'api.wordpress.org/plugins/update-check',
             'api.wordpress.org/themes/update-check',
-            'api.wordpress.org/translations',
         ],
         'plugin_updater_whitelist' => [
             // Critical plugins that should always check for updates (security)
@@ -64,6 +66,7 @@ class SAPM_Update_Optimizer {
         ],
         'show_stale_indicator' => true,
         'force_check_on_plugins_page' => true,
+        '_migrated' => self::CONFIG_MIGRATION, // the first save stores a config that needs no migration
     ];
 
     /** @var string[] Default updater blacklist before 2.0 (contained api.zizicache.com) */
@@ -74,7 +77,7 @@ class SAPM_Update_Optimizer {
     ];
 
     /** @var int Version of the one-time config migrations, stored as config key "_migrated" */
-    private const CONFIG_MIGRATION = 2;
+    private const CONFIG_MIGRATION = 3;
 
     /**
      * @var array<string,string|null> Known updater hosts before 2.0 that no plugin uses (removed) or that matched
@@ -157,6 +160,12 @@ class SAPM_Update_Optimizer {
 
         // After an install, update or delete the next check must run again soon.
         add_action('upgrader_process_complete', [$this, 'reset_plugins_page_cooldown'], 1);
+
+        if ($strategy !== 'cron_only' && wp_doing_cron()) {
+            foreach (array_keys(self::CORE_CHECKS) as $hook) {
+                add_action($hook, [$this, 'expire_skipped_check'], 1);
+            }
+        }
 
         // Stale data is refreshed on update pages for every strategy (not only cron_only).
         if (is_admin() && !wp_doing_ajax() && !$this->is_background_request()) {
@@ -241,7 +250,7 @@ class SAPM_Update_Optimizer {
     }
 
     /**
-     * Endpoint category of an update URL: core, plugins, themes, translations or ''.
+     * Endpoint category of an update URL: core, plugins, themes or ''.
      * Each category has its own timestamp, so a successful core check never throttles
      * the plugins check that core runs right after it in the same request.
      */
@@ -250,7 +259,6 @@ class SAPM_Update_Optimizer {
             '/core/version-check' => 'core',
             '/plugins/update-check' => 'plugins',
             '/themes/update-check' => 'themes',
-            '/translations' => 'translations',
         ];
         foreach ($map as $needle => $category) {
             if (stripos($url, $needle) !== false) {
@@ -305,6 +313,18 @@ class SAPM_Update_Optimizer {
         }
         $transient->last_checked = 0;
         set_site_transient($name, $transient);
+    }
+
+    /**
+     * WP-Cron event of a core update check: core skips it when last_checked is under two hours old, and that is
+     * also the time of a check the optimizer skipped on an admin page moments before. Without this, a site where
+     * only such page views start WP-Cron would never check.
+     */
+    public function expire_skipped_check(): void {
+        $category = self::CORE_CHECKS[current_filter()] ?? '';
+        if ($category !== '' && time() - $this->get_last_check_time($category) >= 2 * HOUR_IN_SECONDS) {
+            $this->expire_update_transient('update_' . $category);
+        }
     }
 
     /**
@@ -644,8 +664,9 @@ class SAPM_Update_Optimizer {
     private function ensure_update_cron(): void {
         $interval = $this->config['cron_interval'] ?? 'twicedaily';
         $hook = 'sapm_cron_update_check';
-        
-        if (!wp_next_scheduled($hook)) {
+
+        if (wp_get_schedule($hook) !== $interval) {
+            $this->unschedule_cron();
             wp_schedule_event(time() + 300, $interval, $hook); // Start in 5 minutes
         }
         
@@ -808,6 +829,8 @@ class SAPM_Update_Optimizer {
      *    list is still the untouched pre-2.0 default. A list the admin edited is kept.
      * 2: known updater hosts of the pre-2.0 list that no plugin uses are removed from both lists
      *    (they never matched a request), too broad ones are replaced (RETIRED_UPDATER_HOSTS).
+     * 3: the list of languages (api.wordpress.org/translations) is no update check. Blocked, it left the language
+     *    choice in Settings and in user profiles without the languages that are not installed.
      */
     public static function migrate_saved_config(array $saved): array {
         $done = (int) ($saved['_migrated'] ?? 0);
@@ -828,6 +851,9 @@ class SAPM_Update_Optimizer {
                     $saved[$key] = self::replace_retired_hosts($saved[$key]);
                 }
             }
+        }
+        if ($done < 3 && isset($saved['blocked_endpoints']) && is_array($saved['blocked_endpoints'])) {
+            $saved['blocked_endpoints'] = array_values(array_diff($saved['blocked_endpoints'], ['api.wordpress.org/translations']));
         }
         $saved['_migrated'] = self::CONFIG_MIGRATION;
         return $saved;
@@ -860,36 +886,16 @@ class SAPM_Update_Optimizer {
     }
 
     /**
-     * Save configuration
+     * The stored config changed (a save, an import, an undo or WP-CLI, hooked in altos.php): read it again and
+     * let the background check follow it.
      */
-    public function save_config(array $config): bool {
-        $old_strategy = $this->config['strategy'] ?? 'cron_only';
-        $old_interval = $this->config['cron_interval'] ?? 'twicedaily';
-        $old_config = $this->config;
-        
-        $this->config = array_merge($this->config, $config);
-        
-        // Handle cron rescheduling if strategy or interval changed
-        $new_strategy = $this->config['strategy'] ?? 'cron_only';
-        $new_interval = $this->config['cron_interval'] ?? 'twicedaily';
-        
-        if (!$this->is_enabled() || $new_strategy !== 'cron_only') {
-            // Disabled or another strategy: no background check event may stay behind.
-            $this->unschedule_cron();
-        } elseif ($old_strategy !== $new_strategy || $old_interval !== $new_interval || empty($old_config['enabled'])) {
-            $this->unschedule_cron();
+    public function apply_saved_config(): void {
+        $this->load_config();
+        if ($this->is_enabled() && $this->config['strategy'] === 'cron_only') {
             $this->ensure_update_cron();
+        } else {
+            $this->unschedule_cron();
         }
-        
-        // update_option returns false if value unchanged - that's not an error
-        // We use serialize comparison to check if actually different
-        $current_saved = get_option('sapm_update_optimizer_config', []);
-        if (wp_json_encode($current_saved) === wp_json_encode($this->config)) {
-            // Config unchanged - return true (not an error)
-            return true;
-        }
-        
-        return update_option('sapm_update_optimizer_config', $this->config, false);
     }
 
     /**
@@ -911,20 +917,6 @@ class SAPM_Update_Optimizer {
      */
     public function is_enabled(): bool {
         return !empty($this->config['enabled']);
-    }
-
-    /**
-     * Enable optimizer
-     */
-    public function enable(): bool {
-        return $this->save_config(['enabled' => true]);
-    }
-
-    /**
-     * Disable optimizer
-     */
-    public function disable(): bool {
-        return $this->save_config(['enabled' => false]);
     }
 
     /**

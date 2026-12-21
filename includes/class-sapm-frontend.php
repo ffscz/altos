@@ -283,7 +283,7 @@ class SAPM_Frontend {
             return;
         }
 
-        // Asset optimization hooks (CSS/JS dequeue)
+        // Asset optimization hooks (CSS/JS dequeue); optimize_assets() adds the later passes.
         add_action('wp_enqueue_scripts', [$this, 'optimize_assets'], 999);
 
         // Script attributes (defer/async)
@@ -342,7 +342,7 @@ class SAPM_Frontend {
                 'group' => 'woocommerce',
                 'priority' => 96,
                 'detector' => function (): bool {
-                    return function_exists('is_shop') && (is_shop() || is_product_category() || is_product_tag() || $this->is_wc_page('shop'));
+                    return function_exists('is_shop') && (is_shop() || is_product_taxonomy() || $this->is_wc_page('shop'));
                 },
             ],
             'wc_endpoint' => [
@@ -797,6 +797,7 @@ class SAPM_Frontend {
             ['wc_shop', (string) ($permalinks['tag_base'] ?? ''), 'product-tag'],
             ['wc_product', (string) ($permalinks['product_base'] ?? ''), 'product'],
         ];
+        $path = rawurldecode($path);
 
         foreach ($candidates as [$context, $base, $default]) {
             // A product base may contain placeholders (e.g. "shop/%product_cat%");
@@ -809,12 +810,17 @@ class SAPM_Frontend {
             if ($base === '') {
                 $base = $default;
             }
-            if (strpos($path . '/', '/' . $base . '/') !== false) {
+            if (strpos($path . '/', '/' . rawurldecode($base) . '/') !== false) {
                 return $context;
             }
         }
 
-        return null;
+        // "brand" is a common word: only at the start of the address (folder of the site, language) and with a slug.
+        $brand = trim((string) get_option('woocommerce_brand_permalink', ''), '/') ?: 'brand';
+        $folder = trim((string) wp_parse_url((string) get_option('home', ''), PHP_URL_PATH), '/');
+        $start = '#^' . ($folder === '' ? '' : '/' . preg_quote($folder, '#')) . '(?:/[a-z]{2}(?:[-_][a-z]{2,4})?)?/';
+
+        return preg_match($start . preg_quote(rawurldecode($brand), '#') . '/[^/]#i', $path) ? 'wc_shop' : null;
     }
 
     /**
@@ -876,7 +882,7 @@ class SAPM_Frontend {
         if (isset($vars['name'])) {
             return 'single_post';
         }
-        if (isset($vars['product_cat']) || isset($vars['product_tag'])) {
+        if (preg_grep('/^(?:product_(?:cat|tag|brand)|pa_.+)$/', array_keys($vars))) {
             return 'wc_shop';
         }
         if (isset($vars['cat']) || isset($vars['category_name'])) {
@@ -989,35 +995,6 @@ class SAPM_Frontend {
     }
 
     /**
-     * Save overrides for a specific post or term.
-     *
-     * @param string $type 'post' or 'term'
-     * @param int    $id   Post ID or term ID
-     * @param array  $overrides Override data
-     * @return bool
-     */
-    private function save_overrides_for(string $type, int $id, array $overrides): bool {
-        // Clean up empty override data
-        $has_data = !empty($overrides['disabled_plugins']) || !empty($overrides['enabled_plugins']);
-
-        if ($type === 'post') {
-            if ($has_data) {
-                return (bool) update_post_meta($id, self::OVERRIDE_META_KEY, $overrides);
-            } else {
-                return (bool) delete_post_meta($id, self::OVERRIDE_META_KEY);
-            }
-        } elseif ($type === 'term') {
-            if ($has_data) {
-                return (bool) update_term_meta($id, self::OVERRIDE_META_KEY, $overrides);
-            } else {
-                return (bool) delete_term_meta($id, self::OVERRIDE_META_KEY);
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * Apply per-object overrides to the context-resolved disabled/enabled lists.
      * Override logic: per-object rules take precedence over context rules.
      *
@@ -1085,8 +1062,8 @@ class SAPM_Frontend {
 
         $settings = $this->get_settings();
 
-        // Check if frontend filtering is enabled globally
-        if (empty($settings['enabled'])) {
+        // Check if frontend filtering is enabled globally (a preview shows its rules anyway)
+        if (!$this->preview && empty($settings['enabled'])) {
             return $plugins;
         }
 
@@ -1330,10 +1307,36 @@ class SAPM_Frontend {
         }
 
         $context = $this->detect_context();
-        $merged = self::merge_asset_rules((array) ($this->asset_rules['_global'] ?? []), (array) ($this->asset_rules[$context] ?? []));
+        $this->dequeue_assets($context);
+        // Again for what plugins, shortcodes and blocks enqueue later: before the head prints styles and scripts,
+        // after the audit in the footer, and before the footer prints.
+        foreach (['wp_print_styles' => 999, 'wp_print_scripts' => 999, 'wp_footer' => 19, 'wp_print_footer_scripts' => 9] as $hook => $priority) {
+            add_action($hook, [$this, 'optimize_late_assets'], $priority, 0);
+        }
 
-        // Dequeue scripts and styles. Never touched: protected assets (SAPM_Asset_Guard::reason()) and assets that
-        // an asset staying in the queue still needs (deregistering them would drop that asset as well).
+        /**
+         * Action after assets are optimized.
+         * 
+         * @param string $context Current frontend context
+         * @param array $dequeued_assets Assets that were dequeued
+         */
+        do_action('sapm_frontend_assets_optimized', $context, $this->dequeued_assets);
+    }
+
+    /** Dequeue rules for assets enqueued after wp_enqueue_scripts. */
+    public function optimize_late_assets(): void {
+        if (!$this->skip_reversible_layers()) {
+            $this->dequeue_assets($this->detect_context());
+        }
+    }
+
+    /**
+     * Dequeue scripts and styles of the rules. Never touched: protected assets (SAPM_Asset_Guard::reason()) and
+     * assets that an asset staying in the queue still needs. They stay registered: a script enqueued later that
+     * depends on one of them brings it back, otherwise WordPress would silently leave out both.
+     */
+    private function dequeue_assets(string $context): void {
+        $merged = self::merge_asset_rules((array) ($this->asset_rules['_global'] ?? []), (array) ($this->asset_rules[$context] ?? []));
         $lists = [
             'scripts' => $merged['dequeue_scripts'],
             'styles' => $merged['dequeue_styles'],
@@ -1348,22 +1351,13 @@ class SAPM_Frontend {
                 $this->dequeued_info[$kind][$handle] = $this->asset_info($kind, $handle);
                 if ($kind === 'scripts') {
                     wp_dequeue_script($handle);
-                    wp_deregister_script($handle);
                 } else {
                     wp_dequeue_style($handle);
-                    wp_deregister_style($handle);
                 }
-                $this->dequeued_assets[$kind][] = $handle;
             }
+            $this->dequeued_info[$kind] = array_diff_key($this->dequeued_info[$kind], $plan['kept']);
+            $this->dequeued_assets[$kind] = array_map('strval', array_keys($this->dequeued_info[$kind]));
         }
-
-        /**
-         * Action after assets are optimized.
-         * 
-         * @param string $context Current frontend context
-         * @param array $dequeued_assets Assets that were dequeued
-         */
-        do_action('sapm_frontend_assets_optimized', $context, $this->dequeued_assets);
     }
 
     /**
@@ -1397,7 +1391,7 @@ class SAPM_Frontend {
     }
 
     /**
-     * Which handles of a dequeue list really go on this request (SAPM_Asset_Guard::plan_dequeue()).
+     * Which enqueued handles of a dequeue list really go on this request (SAPM_Asset_Guard::plan_dequeue()).
      *
      * @param string   $type    script or style.
      * @param string[] $handles Handles the rules dequeue.
@@ -1421,9 +1415,11 @@ class SAPM_Frontend {
                 $present[] = $handle;
             }
         }
-        return SAPM_Asset_Guard::plan_dequeue($graph, $queue, $present, static function (string $handle) use ($deps, $type, $context): string {
+        $plan = SAPM_Asset_Guard::plan_dequeue($graph, $queue, $present, static function (string $handle) use ($deps, $type, $context): string {
             return SAPM_Asset_Guard::reason($type, $handle, SAPM_Asset_Guard::src_of($deps, $handle), $context);
         });
+        $plan['remove'] = array_values(array_intersect($plan['remove'], $queue));
+        return $plan;
     }
 
     /**
@@ -1479,22 +1475,28 @@ class SAPM_Frontend {
         // as they are (SAPM_Asset_Guard::plan_attributes()).
         $plan = $this->script_attribute_plan($context, (array) $defer_scripts, (array) $async_scripts);
 
-        if (isset($plan['defer'][$handle])) {
-            // Don't defer already deferred or inline scripts
-            if (strpos($tag, 'defer') === false && strpos($tag, 'async') === false) {
-                $tag = str_replace(' src=', ' defer src=', $tag);
-            }
-        } elseif (isset($plan['async'][$handle])) {
-            if (strpos($tag, 'async') === false && strpos($tag, 'defer') === false) {
-                $tag = str_replace(' src=', ' async src=', $tag);
-            }
-        }
-
-        return $tag;
+        $attribute = isset($plan['defer'][$handle]) ? 'defer' : (isset($plan['async'][$handle]) ? 'async' : '');
+        return $attribute === '' ? $tag : self::with_script_attribute($tag, $handle, $attribute);
     }
 
     /**
-     * Defer and async plan of this request, made again when the queue grows (footer scripts).
+     * Add defer or async to the script element of a handle. The tag also holds the inline code printed before the
+     * script, which stays as it is. A script with a loading strategy of its own keeps it.
+     */
+    private static function with_script_attribute(string $tag, string $handle, string $attribute): string {
+        $element = '#<script\b(?=[^>]*\ssrc=)(?=[^>]*\sid=(["\'])' . preg_quote(esc_attr($handle), '#') . '-js\1)[^>]*>#i';
+        if (!preg_match($element, $tag, $match) && (substr_count(strtolower($tag), '<script') !== 1 || !preg_match('#<script\b(?=[^>]*\ssrc=)[^>]*>#i', $tag, $match))) {
+            return $tag;
+        }
+        if (preg_match('#\s(?:defer|async|data-wp-strategy)\b#i', $match[0])) {
+            return $tag;
+        }
+        $with = (string) preg_replace('#\ssrc=#', ' ' . $attribute . '$0', $match[0], 1);
+        return substr_replace($tag, $with, (int) strpos($tag, $match[0]), strlen($match[0]));
+    }
+
+    /**
+     * Defer and async plan of this request, made again when the queue changes (footer scripts).
      *
      * @return array{defer:array<string,bool>,async:array<string,bool>}
      */
@@ -1504,7 +1506,9 @@ class SAPM_Frontend {
             return ['defer' => [], 'async' => []];
         }
         $queue = SAPM_Asset_Guard::queue_of($wp_scripts);
-        $key = count($queue) . ':' . (isset($wp_scripts->registered) && is_array($wp_scripts->registered) ? count($wp_scripts->registered) : 0) . ':' . $context;
+        $after = SAPM_Asset_Guard::after_of($wp_scripts); // inline code can be added to a script after the head was printed
+        $registered = isset($wp_scripts->registered) && is_array($wp_scripts->registered) ? count($wp_scripts->registered) : 0;
+        $key = md5(implode(',', $queue) . '|' . implode(',', array_keys($after))) . ':' . $registered . ':' . $context;
         if (is_array($this->script_attr_plan) && $this->script_attr_plan['key'] === $key) {
             return $this->script_attr_plan['plan'];
         }
@@ -1513,7 +1517,7 @@ class SAPM_Frontend {
             $queue,
             array_map('strval', $defer),
             array_map('strval', $async),
-            SAPM_Asset_Guard::after_of($wp_scripts),
+            $after,
             static function (string $handle) use ($wp_scripts, $context): string {
                 return SAPM_Asset_Guard::reason('script', $handle, SAPM_Asset_Guard::src_of($wp_scripts, $handle), $context);
             }
@@ -1924,10 +1928,11 @@ class SAPM_Frontend {
     }
 
     /**
-     * WooCommerce AJAX, API and add-to-cart requests (see is_editor_or_preview_request()).
+     * WooCommerce AJAX, API, add-to-cart, download, checkout link, app authorization, discovery and order review
+     * requests (see is_editor_or_preview_request()): most are answered on the address of the home page.
      */
     public static function is_wc_api_request(array $query, ?string $uri = null): bool {
-        foreach (['wc-ajax', 'wc-api', 'add-to-cart'] as $key) {
+        foreach (['wc-ajax', 'wc-api', 'add-to-cart', 'download_file', 'checkout-link', 'wc-auth-route', 'wc-transient-file-name', 'wc_ucp_discovery', 'review-order'] as $key) {
             if (isset($query[$key]) && $query[$key] !== '') {
                 return true;
             }
@@ -1935,7 +1940,7 @@ class SAPM_Frontend {
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only matched, never printed.
         $uri = $uri ?? (isset($_SERVER['REQUEST_URI']) && is_string($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '');
         $path = (string) parse_url($uri, PHP_URL_PATH); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- runs before WordPress functions are loaded.
-        return (bool) preg_match('#/wc-api(/|$)#i', $path);
+        return (bool) preg_match('#/(?:wc-api|wc-auth|checkout-link|wc/file/transient|\.well-known/ucp|review-order/[0-9]+)(?:/|$)#i', $path);
     }
 
     private static function has_logged_in_cookie(array $cookies): bool {
@@ -1990,7 +1995,7 @@ class SAPM_Frontend {
             }
         });
         // A page cache keeps serving HTML built with the old plugins and assets: purge it after a rule change.
-        foreach (['sapm_frontend_rules', 'sapm_frontend_asset_rules', 'sapm_frontend_settings'] as $option) {
+        foreach (['sapm_frontend_rules', 'sapm_frontend_asset_rules', 'sapm_frontend_settings', 'sapm_conditional_rules', 'sapm_protected_plugins', 'sapm_logic_fixes'] as $option) {
             add_action('update_option_' . $option, [__CLASS__, 'queue_page_cache_purge'], 10, 0);
             add_action('add_option_' . $option, [__CLASS__, 'queue_page_cache_purge'], 10, 0);
         }
@@ -2405,7 +2410,7 @@ class SAPM_Frontend {
      * (rules of the detected context plus conditional rules, no extra queries).
      */
     public function get_visitor_skipped_preview(): array {
-        $rules = $this->admin_bypass ? $this->simulate_disabled_plugins($this->loader_context()) : $this->disabled_plugins;
+        $rules = $this->admin_bypass ? $this->simulate_disabled_plugins() : $this->disabled_plugins;
         $skipped = [];
         foreach ($rules as $plugin => $reason) {
             if (strpos((string) $reason, 'condition:') !== 0) {
@@ -2416,26 +2421,25 @@ class SAPM_Frontend {
         return array_values(array_unique(array_merge($skipped, $this->visitor_conditional_list())));
     }
 
-    /**
-     * Page type the plugin loader uses for this address (before WordPress knows a late page type such as 404),
-     * the rules visitors really get; the panel shows the same.
-     */
-    private function loader_context(): string {
-        if (!class_exists('SAPM_URL_Map')) {
-            return $this->detect_context();
-        }
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- clean_uri() normalizes, only matched.
-        $early = $this->resolve_uri(SAPM_URL_Map::clean_uri(wp_unslash($_SERVER['REQUEST_URI'] ?? '/')));
-        return is_string($early['context'] ?? null) && $early['context'] !== '' ? $early['context'] : 'other';
-    }
-
     /** Plugins a conditional Block hides from a signed-out visitor on this page. */
     public function visitor_conditional_list(): array {
         if (!method_exists($this->core, 'get_visitor_conditionally_disabled')) {
             return [];
         }
-        $active = array_map('strval', $this->core->get_active_plugins_raw());
-        return array_map('strval', array_keys($this->core->get_visitor_conditionally_disabled($active)));
+        return array_map('strval', array_keys($this->core->get_visitor_conditionally_disabled($this->active_plugin_files())));
+    }
+
+    /**
+     * Active plugin files before any ALTOS filtering, on multisite with the network-activated ones: the frontend
+     * rules apply to them too.
+     *
+     * @return string[]
+     */
+    public function active_plugin_files(): array {
+        return array_values(array_unique(array_map('strval', array_merge(
+            $this->core->get_active_plugins_raw(),
+            array_keys($this->core->get_sitewide_plugins_raw())
+        ))));
     }
 
     // ========================================
@@ -2456,184 +2460,11 @@ class SAPM_Frontend {
             wp_send_json_error(['message' => __('Insufficient permissions', 'altos')], 403);
         }
 
-        // Batch of changes from the frontend panel ("changes" = JSON list of {plugin, rule_action}).
-        if (isset($_POST['changes']) && self::load_panel()) {
-            ALTOS_Frontend_Panel::save_batch($this);
-            return;
-        }
-
-        $context = sanitize_key( wp_unslash( $_POST['context'] ?? '' ) );
-        // Sanitize THEN normalise path, so any malicious bytes are stripped first.
-        $plugin = wp_normalize_path( sanitize_text_field( wp_unslash( $_POST['plugin'] ?? '' ) ) );
-        $action = sanitize_key( wp_unslash( $_POST['rule_action'] ?? '' ) ); // block, allow, default
-        $scope  = sanitize_key( wp_unslash( $_POST['scope'] ?? 'context' ) ); // context, global, override
-
-        if ($context === '' || $plugin === '' || strpos($plugin, '..') !== false) {
+        // JSON list of {plugin, rule_action}.
+        if (!isset($_POST['changes']) || !self::load_panel()) {
             wp_send_json_error(['message' => __('Invalid data', 'altos')], 400);
         }
-
-        $allowed_actions = ['block', 'allow', 'default'];
-        if (!in_array($action, $allowed_actions, true)) {
-            wp_send_json_error(['message' => __('Invalid action', 'altos')], 400);
-        }
-
-        // A protected plugin always loads, a Block for it is refused.
-        if ($action === 'block' && method_exists('SAPM_Database', 'protected_block_error') && ($protected = SAPM_Database::protected_block_error([$plugin]))) {
-            wp_send_json_error(['message' => $protected->get_error_message()], 400);
-        }
-
-        // Handle per-object override scope
-        if ($scope === 'override') {
-            $override_type = sanitize_key( wp_unslash( $_POST['override_type'] ?? '' ) );
-            $override_id   = absint( wp_unslash( $_POST['override_id'] ?? 0 ) );
-
-            if (!in_array($override_type, ['post', 'term'], true) || $override_id <= 0) {
-                wp_send_json_error(['message' => __('Invalid override target', 'altos')], 400);
-            }
-
-            $overrides = $this->get_overrides_for($override_type, $override_id);
-            if (!is_array($overrides)) {
-                $overrides = ['disabled_plugins' => [], 'enabled_plugins' => []];
-            }
-            if (!isset($overrides['disabled_plugins'])) {
-                $overrides['disabled_plugins'] = [];
-            }
-            if (!isset($overrides['enabled_plugins'])) {
-                $overrides['enabled_plugins'] = [];
-            }
-
-            if ($action === 'block') {
-                if (!in_array($plugin, $overrides['disabled_plugins'], true)) {
-                    $overrides['disabled_plugins'][] = $plugin;
-                }
-                $overrides['enabled_plugins'] = array_values(
-                    array_diff($overrides['enabled_plugins'], [$plugin])
-                );
-            } elseif ($action === 'allow') {
-                if (!in_array($plugin, $overrides['enabled_plugins'], true)) {
-                    $overrides['enabled_plugins'][] = $plugin;
-                }
-                $overrides['disabled_plugins'] = array_values(
-                    array_diff($overrides['disabled_plugins'], [$plugin])
-                );
-            } elseif ($action === 'default') {
-                $overrides['disabled_plugins'] = array_values(
-                    array_diff($overrides['disabled_plugins'], [$plugin])
-                );
-                $overrides['enabled_plugins'] = array_values(
-                    array_diff($overrides['enabled_plugins'], [$plugin])
-                );
-            }
-
-            $this->save_overrides_for($override_type, $override_id, $overrides);
-
-            // Refresh cached overrides for simulation
-            $this->override_type = $override_type;
-            $this->override_id = $override_id;
-            $this->current_overrides = $overrides;
-
-            // Re-simulate
-            $sim = $this->simulate_disabled_plugins();
-            $rules = get_option(self::RULES_OPTION_KEY, $this->get_default_rules());
-            $context_rules_new = $rules[$context] ?? [];
-            $global_rules_new  = $rules['_global'] ?? [];
-            $new_mode = $this->normalize_filter_mode($context_rules_new['_mode'] ?? $global_rules_new['_mode'] ?? 'passthrough');
-
-            wp_send_json_success([
-                'context'         => $context,
-                'scope'           => 'override',
-                'overrideType'    => $override_type,
-                'overrideId'      => $override_id,
-                'mode'            => $new_mode,
-                'disabledPlugins' => array_keys($sim),
-                'contextRules'    => $rules[$context] ?? [],
-                'globalRules'     => $rules['_global'] ?? [],
-                'overrides'       => $overrides,
-                'allPlugins'      => $this->get_all_plugins_state($context),
-            ]);
-        }
-
-        // Handle context or global scope (original behavior)
-        $use_global = ($scope === 'global') || !empty($_POST['apply_global']);
-        $rule_key   = $use_global ? '_global' : $context;
-
-        $rules = get_option(self::RULES_OPTION_KEY, $this->get_default_rules());
-        if (!is_array($rules)) {
-            $rules = $this->get_default_rules();
-        }
-
-        // Ensure context entry exists
-        if (!isset($rules[$rule_key]) || !is_array($rules[$rule_key])) {
-            $rules[$rule_key] = ['_mode' => 'blacklist'];
-        }
-
-        // Get current mode
-        $mode = $this->normalize_filter_mode($rules[$rule_key]['_mode'] ?? $rules['_global']['_mode'] ?? 'passthrough');
-
-        // If mode is passthrough and we're being asked to block, auto-switch to blacklist
-        if ($mode === 'passthrough' && $action === 'block') {
-            $rules[$rule_key]['_mode'] = 'blacklist';
-            $mode = 'blacklist';
-        }
-
-        // Apply action based on mode
-        if ($action === 'block') {
-            if (!isset($rules[$rule_key]['disabled_plugins'])) {
-                $rules[$rule_key]['disabled_plugins'] = [];
-            }
-            if (!in_array($plugin, $rules[$rule_key]['disabled_plugins'], true)) {
-                $rules[$rule_key]['disabled_plugins'][] = $plugin;
-            }
-            if (isset($rules[$rule_key]['enabled_plugins'])) {
-                $rules[$rule_key]['enabled_plugins'] = array_values(
-                    array_diff($rules[$rule_key]['enabled_plugins'], [$plugin])
-                );
-            }
-        } elseif ($action === 'allow') {
-            if (!isset($rules[$rule_key]['enabled_plugins'])) {
-                $rules[$rule_key]['enabled_plugins'] = [];
-            }
-            if (!in_array($plugin, $rules[$rule_key]['enabled_plugins'], true)) {
-                $rules[$rule_key]['enabled_plugins'][] = $plugin;
-            }
-            if (isset($rules[$rule_key]['disabled_plugins'])) {
-                $rules[$rule_key]['disabled_plugins'] = array_values(
-                    array_diff($rules[$rule_key]['disabled_plugins'], [$plugin])
-                );
-            }
-        } elseif ($action === 'default') {
-            if (isset($rules[$rule_key]['disabled_plugins'])) {
-                $rules[$rule_key]['disabled_plugins'] = array_values(
-                    array_diff($rules[$rule_key]['disabled_plugins'], [$plugin])
-                );
-            }
-            if (isset($rules[$rule_key]['enabled_plugins'])) {
-                $rules[$rule_key]['enabled_plugins'] = array_values(
-                    array_diff($rules[$rule_key]['enabled_plugins'], [$plugin])
-                );
-            }
-        }
-
-        // Save
-        $this->save_rules($rules);
-
-        // Re-simulate to return updated data
-        $this->rules = $rules;
-        $sim = $this->simulate_disabled_plugins();
-        $context_rules_new = $rules[$context] ?? [];
-        $global_rules_new  = $rules['_global'] ?? [];
-        $new_mode = $this->normalize_filter_mode($context_rules_new['_mode'] ?? $global_rules_new['_mode'] ?? 'passthrough');
-
-        wp_send_json_success([
-            'context'         => $context,
-            'scope'           => $scope,
-            'ruleKey'         => $rule_key,
-            'mode'            => $new_mode,
-            'disabledPlugins' => array_keys($sim),
-            'contextRules'    => $rules[$context] ?? [],
-            'globalRules'     => $rules['_global'] ?? [],
-            'allPlugins'      => $this->get_all_plugins_state($context),
-        ]);
+        ALTOS_Frontend_Panel::save_batch($this);
     }
 
     /**
@@ -2648,24 +2479,17 @@ class SAPM_Frontend {
 
         $override_type = sanitize_key( wp_unslash( $_POST['override_type'] ?? '' ) );
         $override_id   = absint( wp_unslash( $_POST['override_id'] ?? 0 ) );
-        $context       = sanitize_key( wp_unslash( $_POST['context'] ?? '' ) );
 
         if (!in_array($override_type, ['post', 'term'], true) || $override_id <= 0) {
             wp_send_json_error(['message' => __('Invalid override target', 'altos')], 400);
         }
 
-        // Delete override meta
-        $this->save_overrides_for($override_type, $override_id, []);
-
-        // Refresh cached state
-        $this->override_type = $override_type;
-        $this->override_id = $override_id;
-        $this->current_overrides = [];
-
-        wp_send_json_success([
-            'context'    => $context,
-            'allPlugins' => $context !== '' ? $this->get_all_plugins_state($context) : [],
-        ]);
+        if ($override_type === 'post') {
+            delete_post_meta($override_id, self::OVERRIDE_META_KEY);
+        } else {
+            delete_term_meta($override_id, self::OVERRIDE_META_KEY);
+        }
+        wp_send_json_success();
     }
 
     // ========================================
@@ -2673,110 +2497,19 @@ class SAPM_Frontend {
     // ========================================
 
     /**
-     * Get all active plugins with their current rule state for a given context.
-     * Returns array suitable for frontend rule management UI.
-     * Includes per-object override state information.
-     *
-     * @param string $context Current frontend context
-     * @return array Array of {file, name, state, source, effective, protected, overrideState}
-     */
-    private function get_all_plugins_state(string $context): array {
-        if (!function_exists('get_plugins')) {
-            require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        }
-        $all_plugins = get_plugins();
-        $active_plugins = get_option('active_plugins', []);
-
-        $context_rules = $this->rules[$context] ?? [];
-        $global_rules  = $this->rules['_global'] ?? [];
-        $mode          = $this->normalize_filter_mode($context_rules['_mode'] ?? $global_rules['_mode'] ?? 'passthrough');
-
-        $context_disabled = $context_rules['disabled_plugins'] ?? [];
-        $context_enabled  = $context_rules['enabled_plugins'] ?? [];
-        $global_disabled  = $global_rules['disabled_plugins'] ?? [];
-        $global_enabled   = $global_rules['enabled_plugins'] ?? [];
-
-        // Per-object overrides
-        $overrides = $this->get_current_overrides();
-        $override_disabled = $overrides['disabled_plugins'] ?? [];
-        $override_enabled  = $overrides['enabled_plugins'] ?? [];
-
-        $result = [];
-        foreach ($active_plugins as $file) {
-            $name = isset($all_plugins[$file]) ? ($all_plugins[$file]['Name'] ?? $file) : $file;
-            $is_protected = $this->is_protected_plugin($file, $context);
-
-            // Determine context-level state (without overrides)
-            $state  = 'default';
-            $source = 'none';
-
-            if (in_array($file, $context_disabled, true)) {
-                $state  = 'blocked';
-                $source = 'context';
-            } elseif (in_array($file, $context_enabled, true)) {
-                $state  = 'allowed';
-                $source = 'context';
-            } elseif (in_array($file, $global_disabled, true)) {
-                $state  = 'blocked';
-                $source = 'global';
-            } elseif (in_array($file, $global_enabled, true)) {
-                $state  = 'allowed';
-                $source = 'global';
-            }
-
-            // Determine per-object override state
-            $override_state = 'default'; // no override
-            if (in_array($file, $override_disabled, true)) {
-                $override_state = 'blocked';
-            } elseif (in_array($file, $override_enabled, true)) {
-                $override_state = 'allowed';
-            }
-
-            // Compute effective state (override takes precedence)
-            if ($override_state !== 'default') {
-                $effective = $override_state;
-            } elseif ($state === 'default') {
-                $effective = ($mode === 'whitelist') ? 'blocked' : 'allowed';
-            } else {
-                $effective = $state;
-            }
-
-            $result[] = [
-                'file'           => $file,
-                'name'           => $name,
-                'state'          => $state,
-                'source'         => $source,
-                'effective'      => $effective,
-                'protected'      => $is_protected,
-                'overrideState'  => $override_state,
-            ];
-        }
-
-        // Sort: blocked first, then allowed, then default; within each group alphabetically
-        usort($result, function ($a, $b) {
-            $order = ['blocked' => 0, 'default' => 1, 'allowed' => 2];
-            $diff = ($order[$a['effective']] ?? 1) - ($order[$b['effective']] ?? 1);
-            if ($diff !== 0) return $diff;
-            return strcasecmp($a['name'], $b['name']);
-        });
-
-        return $result;
-    }
-
-    /**
-     * Simulate which plugins WOULD be disabled for non-admin visitors.
-     * Used in admin preview mode to show real optimization data.
-     * Includes per-object override logic.
+     * Plugins the rules skip for visitors of this address: the page type and the per-page rules the plugin loader
+     * uses (before WordPress knows a late page type such as 404), as the panel shows them.
      *
      * @return array Map of plugin => reason
      */
-    private function simulate_disabled_plugins(?string $context = null): array {
+    private function simulate_disabled_plugins(): array {
         $settings = $this->get_settings();
         if (empty($settings['enabled'])) {
             return [];
         }
 
-        $context = $context ?? $this->detect_context();
+        $early = $this->resolve_uri($this->request_uri());
+        $context = is_string($early['context']) && $early['context'] !== '' ? $early['context'] : 'other';
         $context_rules = $this->rules[$context] ?? [];
         $global_rules = $this->rules['_global'] ?? [];
         $mode = $this->normalize_filter_mode($context_rules['_mode'] ?? $global_rules['_mode'] ?? 'passthrough');
@@ -2789,12 +2522,12 @@ class SAPM_Frontend {
         $context_wins = self::context_rule_wins();
         $lists = self::resolve_rule_lists($global_rules, $context_rules, $context_wins);
 
-        // Apply per-object overrides
-        $resolved = $this->apply_overrides($lists['disabled'], $lists['enabled'], $mode);
+        $overrides = $early['object'] ? $this->get_overrides_for((string) $early['object']['type'], (int) $early['object']['id']) : null;
+        $resolved = $overrides ? self::merge_overrides($lists['disabled'], $lists['enabled'], $overrides) : $lists;
         $effective_disabled = $resolved['disabled'];
         $effective_enabled = $resolved['enabled'];
 
-        $plugins = get_option('active_plugins', []);
+        $plugins = $this->active_plugin_files();
         $simulated = [];
 
         if ($mode === 'blacklist') {
@@ -2838,6 +2571,9 @@ class SAPM_Frontend {
      * Load the frontend panel class (admin-ui), only when an administrator needs it.
      */
     private static function load_panel(): bool {
+        if (!defined('SAPM_PLUGIN_URL')) {
+            return false; // the loader runs, but altos.php does not (recovery mode, a plugin that hides ALTOS)
+        }
         if (!class_exists('ALTOS_Frontend_Panel', false)) {
             $file = __DIR__ . '/admin-ui/class-altos-frontend-panel.php';
             if (!is_readable($file)) {

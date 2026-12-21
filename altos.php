@@ -3,7 +3,7 @@
  * Plugin Name: ALTOS
  * Plugin URI: https://wordpress.org/plugins/altos/
  * Description: Per-screen control of which active plugins load in the WordPress admin (enable / disable / defer) to speed up admin pages.
- * Version: 2.0.3
+ * Version: 2.0.4
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: FFS.cz
@@ -23,7 +23,7 @@ define('SAPM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SAPM_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 if (!defined('SAPM_VERSION')) {
-    define('SAPM_VERSION', '2.0.3');
+    define('SAPM_VERSION', '2.0.4');
 }
 if (!defined('SAPM_OPTION_KEY')) {
     define('SAPM_OPTION_KEY', 'sapm_plugin_rules');
@@ -56,25 +56,37 @@ foreach ([
     }
 }
 unset($sapm_class, $sapm_file);
-// Classes a frontend, REST or cron request rarely needs load on first use (rule sanitizers, the update optimizer).
+// Classes a frontend, REST or cron request rarely needs load on first use.
 spl_autoload_register(static function (string $class): void {
-    $files = ['SAPM_Admin' => 'class-sapm-admin.php', 'SAPM_Update_Optimizer' => 'class-sapm-update-optimizer.php'];
+    $files = [
+        'SAPM_Admin' => 'class-sapm-admin.php',
+        'SAPM_Update_Optimizer' => 'class-sapm-update-optimizer.php',
+        'ALTOS_Presence' => 'class-altos-presence.php',
+    ];
     if (isset($files[$class])) {
         require_once SAPM_PLUGIN_DIR . 'includes/' . $files[$class];
     }
 });
+// Before the update optimizer: a change of its options while it loads belongs to the change log.
+require_once SAPM_PLUGIN_DIR . 'includes/class-altos-change-log.php';
+ALTOS_Change_Log::init();
+add_action('activated_plugin', ['ALTOS_Presence', 'activated'], 10, 2);
 // The update optimizer hooks itself in when its file loads, in admin, cron and WP-CLI requests.
 if ((is_admin() || wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) && !class_exists('SAPM_Update_Optimizer', false)) {
     require_once SAPM_PLUGIN_DIR . 'includes/class-sapm-update-optimizer.php';
 }
+foreach (['add_option_', 'update_option_', 'delete_option_'] as $altos_hook) {
+    add_action($altos_hook . 'sapm_update_optimizer_config', static function (): void {
+        SAPM_Update_Optimizer::get_instance()->apply_saved_config();
+    });
+}
+unset($altos_hook);
 require_once SAPM_PLUGIN_DIR . 'includes/class-sapm-migrations.php';
-require_once SAPM_PLUGIN_DIR . 'includes/class-altos-change-log.php';
 require_once SAPM_PLUGIN_DIR . 'includes/class-altos-multisite.php';
 if (!class_exists('SAPM_Perf_Store', false)) {
     require_once SAPM_PLUGIN_DIR . 'includes/class-sapm-perf-store.php';
 }
 SAPM_Migrations::init();
-ALTOS_Change_Log::init();
 SAPM_Perf_Store::register_hooks();
 ALTOS_Multisite::register_hooks();
 SAPM_Frontend::register_admin_login_hooks();

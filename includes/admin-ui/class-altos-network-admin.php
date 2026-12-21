@@ -241,7 +241,7 @@ final class ALTOS_Network_Admin {
         $facts[] = sprintf(_n('%d site', '%d sites', $sites, 'altos'), $sites);
         return [
             'tone' => $state === 'ok' ? 'ok' : 'warn',
-            'title' => $state === 'ok' ? __('Filtering active', 'altos') : __('Filtering not active', 'altos'),
+            'title' => !empty($loader['running']) ? __('Filtering active', 'altos') : __('Filtering not active', 'altos'),
             'facts' => $facts,
         ];
     }

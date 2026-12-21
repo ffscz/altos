@@ -61,6 +61,10 @@ class SAPM_Migrations {
                 'options' => ['sapm_frontend_settings'],
                 'run'     => [__CLASS__, 'step_2_0_2'],
             ],
+            '2.0.4' => [
+                'options' => [],
+                'run'     => [__CLASS__, 'step_2_0_4'],
+            ],
         ];
     }
 
@@ -80,6 +84,24 @@ class SAPM_Migrations {
         }
         if (class_exists('SAPM_Perf_Store', false)) {
             SAPM_Perf_Store::clear_type('frontend'); // no tables yet: nothing to clear, not a failure
+        }
+        return true;
+    }
+
+    /**
+     * Up to 2.0.3 a request with skipped plugins could store the addresses of the site without theirs, and their
+     * pages answer 404 until the next flush. The next admin page flushes once, with every plugin loaded
+     * (SAPM_Core::finish_rewrite_flush()).
+     */
+    public static function step_2_0_4(): bool {
+        if ((string) get_option('permalink_structure', '') === '') {
+            return true;
+        }
+        foreach (['sapm_plugin_rules', 'sapm_request_type_rules', 'sapm_frontend_rules'] as $option) {
+            if (get_option($option)) {
+                update_option('altos_pending_rewrite_flush', '1', true);
+                break;
+            }
         }
         return true;
     }

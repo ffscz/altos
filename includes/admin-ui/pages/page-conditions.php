@@ -296,7 +296,7 @@ class ALTOS_Page_Conditions extends ALTOS_UI_Page {
     private static function short_date(int $time): string {
         /* translators: short date without the year, PHP date format (https://www.php.net/manual/datetime.format.php) */
         $format = _x('j M', 'short date format', 'altos');
-        return function_exists('date_i18n') ? (string) date_i18n($format, $time) : gmdate($format, $time);
+        return function_exists('wp_date') ? (string) wp_date($format, $time) : gmdate($format, $time);
     }
 
     /**
@@ -524,13 +524,14 @@ class ALTOS_Page_Conditions extends ALTOS_UI_Page {
     }
 
     /**
-     * Active plugins as stored (without the ALTOS filter of active_plugins).
+     * Active plugins as stored (without the ALTOS filter of active_plugins), with the network-activated ones.
      *
      * @return string[]
      */
     protected function active_plugins(): array {
         if (class_exists('SAPM_Core', false)) {
-            return SAPM_Core::init()->get_active_plugins_raw();
+            $core = SAPM_Core::init();
+            return array_values(array_unique(array_merge($core->get_active_plugins_raw(), array_map('strval', array_keys($core->get_sitewide_plugins_raw())))));
         }
         $active = get_option('active_plugins', []);
         return is_array($active) ? array_values($active) : [];

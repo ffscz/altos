@@ -20,7 +20,8 @@ faster without breaking it, with the person in control of every change.
 4. Safety guards always win: ALTOS itself and protected plugins always load, plugins that enabled plugins
    need are kept (cascade), menus of blocked plugins stay reachable, page builders in edit or preview mode,
    the customizer, login, updates, uploads and submitted forms (POST) load everything, WooCommerce cart, checkout and account pages
-   load everything too and shop and product pages keep WooCommerce (WooCommerce protection, on by default).
+   and the REST requests of the cart and checkout blocks (`wc/store`, except product lists) load everything too, and shop and
+   product pages keep WooCommerce (WooCommerce protection, on by default).
 
 States in the stored rules: `enabled` = Enable (always load), `disabled` = Block (never load), `defer` =
 Defer (load after the others, only where it is safe), no entry = Default (inherit). Plugins that other
@@ -57,7 +58,9 @@ Actions of `altos/preview-change` and the format of `changes`:
   removes the entry of a page type. Read the entry first with `altos/get-rules frontend`.
 - `frontend_settings`: `{"enabled"|"admin_bypass"|"wc_protection"|"sampling_enabled"|"asset_audit": bool}`.
 - `assets`: `{"<context>": entry or null}`.
-- `request_types`: list of `{"path": [type, key], "value": ...}`, type `ajax|rest|cron|cli`.
+- `request_types`: list of `{"path": [type, key], "value": ...}`, type `ajax|rest|cron|cli`. Exceptions that load one plugin
+  for one AJAX action or REST namespace are in the keys `known_actions` and `known_namespaces`. Read them first with
+  `altos/get-rules request_types` and send the whole changed list.
 - `conditions`: list of `{"path": [index], "value": rule}` or `{"path": [index], "delete": true}`.
 - `protected`: `{"add": plugin_file}` or `{"remove": plugin_file}`.
 - `update_optimizer`: changed keys of `altos/get-rules update_optimizer`.
@@ -103,11 +106,14 @@ import. Tell the person where to do it (ALTOS > Tools).
 - Never apply without a preview and an explicit yes of the person to that preview. A yes to one change is
   not a yes to the next one.
 - One set of changes at a time, then verify, then the next set.
+- Rules save time, they are not access control. A plugin that guards the site (firewall, login limiter, two-factor
+  sign-in, activity log) must load on every request: propose adding it to the protected plugins (`protected`).
 - Never block or defer ALTOS, protected plugins, security, backup, cache or multilingual plugins on screens
   where they work, page builders on their editors, or WooCommerce and its add-ons on shop, cart, checkout
   and account pages. When unsure, keep Default and ask.
 - Frontend: check the page type with `altos/test-url` before changing its rules. Remember that blocking a
-  plugin on a page type removes its shortcodes, blocks and forms there.
+  plugin on a page type removes its shortcodes, blocks and forms there. The rules of `error_404` apply only to addresses
+  ALTOS knows to be missing before WordPress loads the page.
 - Never block the plugin you are connected through (the MCP Adapter or another AI connector) on REST
   requests, and keep the REST namespaces `mcp` and `wp-abilities` working: you would cut your own access.
 - Request types: a whitelist loads only the listed plugins (plus ALTOS and their parents). Never make a

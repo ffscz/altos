@@ -104,6 +104,10 @@
         }
         var words = q.split(/\s+/);
         var hits = [];
+        var kind = function (hit) {
+            var rank = order[hit.entry.item.k];
+            return rank === undefined ? 9 : rank;
+        };
         items.forEach(function (entry, i) {
             var s = score(entry, q, words);
             if (s >= 0) {
@@ -111,7 +115,7 @@
             }
         });
         hits.sort(function (a, b) {
-            return a.s - b.s || (order[a.entry.item.k] || 9) - (order[b.entry.item.k] || 9) || a.i - b.i;
+            return a.s - b.s || kind(a) - kind(b) || a.i - b.i;
         });
         return hits.slice(0, MAX).map(function (h) { return h.entry.item; });
     }

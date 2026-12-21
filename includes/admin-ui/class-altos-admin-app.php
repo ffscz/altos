@@ -384,12 +384,13 @@ final class ALTOS_Admin_App {
      * @return array{tone:string,title:string,facts:array<int,string>,link:array{label:string,url:string}}
      */
     public static function status(): array {
-        $loader = 'unknown';
+        $status = [];
         $pages = self::pages();
         $tools = $pages['tools'] ?? null;
         if ($tools !== null && method_exists($tools, 'loader_status')) {
-            $loader = (string) ($tools->loader_status()['state'] ?? 'unknown');
+            $status = $tools->loader_status();
         }
+        $loader = (string) ($status['state'] ?? 'unknown');
         $safe = class_exists('ALTOS_Signed_Access_UI') && method_exists('ALTOS_Signed_Access_UI', 'safe_mode_active') && ALTOS_Signed_Access_UI::safe_mode_active();
         $active = (array) get_option('active_plugins', []);
         if (function_exists('is_multisite') && is_multisite()) {
@@ -421,9 +422,14 @@ final class ALTOS_Admin_App {
                 'link' => ['label' => __('Stop safe mode', 'altos'), 'url' => $op('stop')],
             ];
         }
+        $title = !empty($status['running']) ? __('Filtering active', 'altos') : __('Filtering not active', 'altos');
+        $admin_on = !class_exists('SAPM_Core') || SAPM_Core::admin_filtering_enabled();
+        if (!empty($status['running']) && !$admin_on) {
+            $title = __('Admin filtering off', 'altos');
+        }
         return [
-            'tone' => $loader === 'ok' ? 'ok' : 'warn',
-            'title' => $loader === 'ok' ? __('Filtering active', 'altos') : __('Filtering not active', 'altos'),
+            'tone' => $loader === 'ok' && $admin_on ? 'ok' : 'warn',
+            'title' => $title,
             'facts' => $facts,
             'link' => ['label' => __('Start safe mode', 'altos'), 'url' => $op('start')],
         ];

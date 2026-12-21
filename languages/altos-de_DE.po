@@ -2,10 +2,10 @@
 # This file is distributed under the same license as the ALTOS plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: ALTOS 2.0.3\n"
+"Project-Id-Version: ALTOS 2.0.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/altos\n"
-"POT-Creation-Date: 2026-12-21 21:57+0000\n"
-"PO-Revision-Date: 2026-12-21 21:57+0000\n"
+"POT-Creation-Date: 2026-12-21 23:43+0000\n"
+"PO-Revision-Date: 2026-12-21 23:43+0000\n"
 "Last-Translator: SAPM <support@ffs.cz>\n"
 "Language-Team: Deutsch\n"
 "Language: de_DE\n"
@@ -18,8 +18,8 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: altos.php:3
-#: includes/admin-ui/pages/page-assets.php:308
-#: includes/admin-ui/pages/page-assets.php:441
+#: includes/admin-ui/pages/page-assets.php:307
+#: includes/admin-ui/pages/page-assets.php:440
 #: includes/admin-ui/templates/views/network-sites.php:84
 #: includes/admin-ui/templates/views/network-sites.php:110
 msgid "ALTOS"
@@ -46,26 +46,26 @@ msgid "https://ffs.cz"
 msgstr "https://ffs.cz"
 
 #. translators: %s: path to the wp-content/mu-plugins directory
-#: altos.php:254
+#: altos.php:266
 #, php-format
 msgid "To filter plugins on a per-screen basis at WordPress startup, this plugin needs to install a small loader file into %s. The file (about 1 KB) is automatically removed when you deactivate the plugin. Without it, the plugin runs in limited mode."
 msgstr "Damit dieses Plugin Plugins bereits beim Start von WordPress pro Bildschirm filtern kann, muss es eine kleine Loader-Datei in %s installieren. Die Datei (ca. 1 KB) wird beim Deaktivieren des Plugins automatisch entfernt. Ohne sie läuft das Plugin im eingeschränkten Modus."
 
-#: altos.php:261
+#: altos.php:273
 msgid "The loader file could not be written. Please make sure wp-content/mu-plugins/ is writable and try again."
 msgstr "Die Loader-Datei konnte nicht geschrieben werden. Bitte stelle sicher, dass wp-content/mu-plugins/ beschreibbar ist, und versuche es erneut."
 
-#: altos.php:266
+#: altos.php:278
 msgid "Install loader file"
 msgstr "Loader-Datei installieren"
 
-#: altos.php:269
+#: altos.php:281
 msgid "Run in limited mode"
 msgstr "Im eingeschränkten Modus ausführen"
 
 #: includes/admin-ui/class-altos-admin-app.php:150
 #: includes/admin-ui/class-altos-admin-app.php:224
-#: includes/admin-ui/class-altos-change-summary.php:529
+#: includes/admin-ui/class-altos-change-summary.php:530
 #: includes/admin-ui/class-altos-simple-mode.php:58
 #: includes/admin-ui/pages/page-overview.php:60
 #: includes/admin-ui/templates/views/overview.php:36
@@ -82,13 +82,13 @@ msgstr "Regeln"
 
 #: includes/admin-ui/class-altos-admin-app.php:160
 #: includes/admin-ui/class-altos-admin-app.php:227
-#: includes/admin-ui/class-altos-change-summary.php:515
 #: includes/admin-ui/class-altos-change-summary.php:516
-#: includes/admin-ui/class-altos-change-summary.php:535
+#: includes/admin-ui/class-altos-change-summary.php:517
+#: includes/admin-ui/class-altos-change-summary.php:536
 #: includes/admin-ui/class-altos-simple-mode.php:59
 #: includes/admin-ui/pages/page-admin-screens.php:54
 #: includes/admin-ui/pages/page-admin-screens.php:58
-#: includes/admin-ui/pages/page-conditions.php:643
+#: includes/admin-ui/pages/page-conditions.php:644
 #: includes/admin-ui/templates/views/admin-screens-simple.php:26
 #: includes/admin-ui/templates/views/admin-screens.php:41
 #: includes/admin-ui/templates/views/admin-screens.php:63
@@ -98,10 +98,10 @@ msgstr "Admin-Bildschirme"
 
 #: includes/admin-ui/class-altos-admin-app.php:161
 #: includes/admin-ui/class-altos-admin-app.php:228
-#: includes/admin-ui/class-altos-change-summary.php:519
 #: includes/admin-ui/class-altos-change-summary.php:520
-#: includes/admin-ui/class-altos-change-summary.php:536
+#: includes/admin-ui/class-altos-change-summary.php:521
 #: includes/admin-ui/class-altos-change-summary.php:537
+#: includes/admin-ui/class-altos-change-summary.php:538
 #: includes/admin-ui/class-altos-simple-mode.php:60
 #: includes/admin-ui/pages/page-frontend.php:73
 #: includes/admin-ui/pages/page-frontend.php:77
@@ -115,37 +115,37 @@ msgstr "Frontend"
 
 #: includes/admin-ui/class-altos-admin-app.php:162
 #: includes/admin-ui/class-altos-admin-app.php:229
-#: includes/admin-ui/class-altos-change-summary.php:522
-#: includes/admin-ui/class-altos-change-summary.php:538
+#: includes/admin-ui/class-altos-change-summary.php:523
+#: includes/admin-ui/class-altos-change-summary.php:539
 #: includes/admin-ui/pages/page-request-types.php:55
 #: includes/admin-ui/pages/page-request-types.php:59
 #: includes/admin-ui/templates/views/overview.php:398
 #: includes/admin-ui/templates/views/request-types.php:29
 #: includes/admin-ui/templates/views/rules.php:14
-#: includes/class-altos-transfer.php:75
+#: includes/class-altos-transfer.php:78
 msgid "Request types"
 msgstr "Anfragetypen"
 
 #: includes/admin-ui/class-altos-admin-app.php:163
 #: includes/admin-ui/class-altos-admin-app.php:230
-#: includes/admin-ui/class-altos-change-summary.php:523
-#: includes/admin-ui/class-altos-change-summary.php:539
-#: includes/admin-ui/class-altos-safety-check.php:528
-#: includes/admin-ui/class-altos-safety-check.php:530
+#: includes/admin-ui/class-altos-change-summary.php:524
+#: includes/admin-ui/class-altos-change-summary.php:540
+#: includes/admin-ui/class-altos-safety-check.php:544
+#: includes/admin-ui/class-altos-safety-check.php:546
 #: includes/admin-ui/pages/page-conditions.php:37
 #: includes/admin-ui/pages/page-conditions.php:41
-#: includes/admin-ui/pages/page-overview.php:1029
+#: includes/admin-ui/pages/page-overview.php:1030
 #: includes/admin-ui/templates/views/conditions.php:18
 #: includes/admin-ui/templates/views/conditions.php:27
 #: includes/admin-ui/templates/views/overview.php:403
 #: includes/admin-ui/templates/views/rules.php:15
-#: includes/class-altos-transfer.php:76
+#: includes/class-altos-transfer.php:79
 msgid "Conditions"
 msgstr "Bedingungen"
 
 #: includes/admin-ui/class-altos-admin-app.php:167
 #: includes/admin-ui/class-altos-admin-app.php:234
-#: includes/admin-ui/class-altos-change-summary.php:524
+#: includes/admin-ui/class-altos-change-summary.php:525
 #: includes/admin-ui/class-altos-simple-mode.php:61
 #: includes/admin-ui/pages/page-suggestions.php:59
 #: includes/admin-ui/templates/views/suggestions.php:41
@@ -168,25 +168,25 @@ msgstr "Leistung"
 
 #: includes/admin-ui/class-altos-admin-app.php:179
 #: includes/admin-ui/class-altos-admin-app.php:242
-#: includes/admin-ui/class-altos-change-summary.php:527
+#: includes/admin-ui/class-altos-change-summary.php:528
 #: includes/admin-ui/pages/page-tools.php:62
 #: includes/admin-ui/pages/page-tools.php:66
 #: includes/admin-ui/templates/views/tools-maintenance.php:35
-#: includes/class-sapm-core.php:1850
-#: includes/class-sapm-database.php:1726
+#: includes/class-sapm-core.php:1977
+#: includes/class-sapm-database.php:1771
 msgid "Tools"
 msgstr "Werkzeuge"
 
 #: includes/admin-ui/class-altos-admin-app.php:181
 #: includes/admin-ui/class-altos-admin-app.php:190
 #: includes/admin-ui/class-altos-admin-app.php:240
-#: includes/admin-ui/pages/page-overview.php:1058
+#: includes/admin-ui/pages/page-overview.php:1059
 msgid "System"
 msgstr "System"
 
 #: includes/admin-ui/class-altos-admin-app.php:183
 #: includes/admin-ui/class-altos-admin-app.php:238
-#: includes/admin-ui/class-altos-change-summary.php:525
+#: includes/admin-ui/class-altos-change-summary.php:526
 #: includes/admin-ui/pages/page-dependencies.php:78
 #: includes/admin-ui/templates/views/assets.php:121
 #: includes/admin-ui/templates/views/tools.php:12
@@ -195,22 +195,22 @@ msgstr "Abhängigkeiten"
 
 #: includes/admin-ui/class-altos-admin-app.php:184
 #: includes/admin-ui/class-altos-admin-app.php:241
-#: includes/admin-ui/class-altos-change-summary.php:413
-#: includes/admin-ui/class-altos-change-summary.php:526
-#: includes/admin-ui/class-altos-change-summary.php:540
+#: includes/admin-ui/class-altos-change-summary.php:414
+#: includes/admin-ui/class-altos-change-summary.php:527
+#: includes/admin-ui/class-altos-change-summary.php:541
 #: includes/admin-ui/pages/page-update-optimizer.php:52
 #: includes/admin-ui/pages/page-update-optimizer.php:56
 #: includes/admin-ui/templates/views/tools.php:13
 #: includes/admin-ui/templates/views/update-optimizer.php:99
 #: includes/admin-ui/templates/views/update-optimizer.php:109
-#: includes/class-altos-transfer.php:1166
+#: includes/class-altos-transfer.php:1303
 msgid "Update Optimizer"
 msgstr "Update-Optimierer"
 
 #: includes/admin-ui/class-altos-admin-app.php:188
 #: includes/admin-ui/class-altos-admin-app.php:243
-#: includes/admin-ui/class-altos-change-summary.php:528
-#: includes/admin-ui/pages/page-admin-screens.php:221
+#: includes/admin-ui/class-altos-change-summary.php:529
+#: includes/admin-ui/pages/page-admin-screens.php:227
 #: includes/admin-ui/pages/page-settings.php:28
 #: includes/admin-ui/templates/views/frontend.php:174
 #: includes/admin-ui/templates/views/frontend.php:425
@@ -219,7 +219,7 @@ msgid "Settings"
 msgstr "Einstellungen"
 
 #: includes/admin-ui/class-altos-admin-app.php:231
-#: includes/admin-ui/class-altos-change-summary.php:521
+#: includes/admin-ui/class-altos-change-summary.php:522
 #: includes/admin-ui/pages/page-assets.php:44
 #: includes/admin-ui/pages/page-assets.php:48
 #: includes/admin-ui/templates/views/assets.php:13
@@ -231,80 +231,84 @@ msgstr "Assets"
 msgid "Safety"
 msgstr "Sicherheit"
 
-#: includes/admin-ui/class-altos-admin-app.php:401
+#: includes/admin-ui/class-altos-admin-app.php:402
 #: includes/admin-ui/class-altos-network-admin.php:233
 msgid "MU loader installed"
 msgstr "MU loader installiert"
 
-#: includes/admin-ui/class-altos-admin-app.php:402
+#: includes/admin-ui/class-altos-admin-app.php:403
 #: includes/admin-ui/class-altos-network-admin.php:234
 msgid "MU loader not installed"
 msgstr "MU loader nicht installiert"
 
-#: includes/admin-ui/class-altos-admin-app.php:403
+#: includes/admin-ui/class-altos-admin-app.php:404
 #: includes/admin-ui/class-altos-network-admin.php:235
 msgid "MU loader outdated"
 msgstr "MU loader veraltet"
 
-#: includes/admin-ui/class-altos-admin-app.php:404
+#: includes/admin-ui/class-altos-admin-app.php:405
 #: includes/admin-ui/class-altos-network-admin.php:236
 msgid "MU loader not running"
 msgstr "MU loader läuft nicht"
 
-#: includes/admin-ui/class-altos-admin-app.php:406
+#: includes/admin-ui/class-altos-admin-app.php:407
 #: includes/admin-ui/class-altos-network-admin.php:239
 msgid "MU loader unknown"
 msgstr "MU loader unbekannt"
 
 #. translators: %d: number of active plugins
-#: includes/admin-ui/class-altos-admin-app.php:408
+#: includes/admin-ui/class-altos-admin-app.php:409
 #, php-format
 msgid "%d active plugin"
 msgid_plural "%d active plugins"
 msgstr[0] "%d aktives Plugin"
 msgstr[1] "%d aktive Plugins"
 
-#: includes/admin-ui/class-altos-admin-app.php:410
+#: includes/admin-ui/class-altos-admin-app.php:411
 msgid "rules cached"
 msgstr "Regeln im Cache"
 
-#: includes/admin-ui/class-altos-admin-app.php:419
+#: includes/admin-ui/class-altos-admin-app.php:420
 msgid "Safe mode on"
 msgstr "Abgesicherter Modus an"
 
-#: includes/admin-ui/class-altos-admin-app.php:421
+#: includes/admin-ui/class-altos-admin-app.php:422
 msgid "Stop safe mode"
 msgstr "Abgesicherten Modus beenden"
 
-#: includes/admin-ui/class-altos-admin-app.php:426
+#: includes/admin-ui/class-altos-admin-app.php:425
 #: includes/admin-ui/class-altos-network-admin.php:244
 msgid "Filtering active"
 msgstr "Filterung aktiv"
 
-#: includes/admin-ui/class-altos-admin-app.php:426
+#: includes/admin-ui/class-altos-admin-app.php:425
 #: includes/admin-ui/class-altos-network-admin.php:244
 msgid "Filtering not active"
 msgstr "Filterung nicht aktiv"
 
 #: includes/admin-ui/class-altos-admin-app.php:428
+msgid "Admin filtering off"
+msgstr "Backend-Filterung aus"
+
+#: includes/admin-ui/class-altos-admin-app.php:434
 #: includes/admin-ui/class-altos-signed-access-ui.php:414
 #: includes/admin-ui/templates/views/overview-simple.php:203
 msgid "Start safe mode"
 msgstr "Abgesicherten Modus starten"
 
-#: includes/admin-ui/class-altos-admin-app.php:455
+#: includes/admin-ui/class-altos-admin-app.php:461
 msgid "Help"
 msgstr "Hilfe"
 
-#: includes/admin-ui/class-altos-admin-app.php:463
+#: includes/admin-ui/class-altos-admin-app.php:469
 msgid "Help and FAQ"
 msgstr "Hilfe und FAQ"
 
-#: includes/admin-ui/class-altos-admin-app.php:488
+#: includes/admin-ui/class-altos-admin-app.php:494
 msgid "Export and import"
 msgstr "Export und Import"
 
-#: includes/admin-ui/class-altos-admin-app.php:491
+#: includes/admin-ui/class-altos-admin-app.php:497
 #: includes/admin-ui/pages/page-change-log.php:51
 #: includes/admin-ui/pages/page-change-log.php:55
 #: includes/admin-ui/templates/views/change-log.php:28
@@ -312,93 +316,93 @@ msgstr "Export und Import"
 msgid "Change log"
 msgstr "Änderungsprotokoll"
 
-#: includes/admin-ui/class-altos-admin-app.php:654
+#: includes/admin-ui/class-altos-admin-app.php:660
 #: includes/admin-ui/class-altos-network-admin.php:207
 msgid "Unsaved"
 msgstr "Nicht gespeichert"
 
-#: includes/admin-ui/class-altos-admin-app.php:655
+#: includes/admin-ui/class-altos-admin-app.php:661
 #: includes/admin-ui/class-altos-network-admin.php:208
 msgid "1 unsaved change"
 msgstr "1 nicht gespeicherte Änderung"
 
 #. translators: %d: number of unsaved changes
-#: includes/admin-ui/class-altos-admin-app.php:657
+#: includes/admin-ui/class-altos-admin-app.php:663
 #: includes/admin-ui/class-altos-network-admin.php:210
 #, php-format
 msgid "%d unsaved changes"
 msgstr "%d nicht gespeicherte Änderungen"
 
-#: includes/admin-ui/class-altos-admin-app.php:658
+#: includes/admin-ui/class-altos-admin-app.php:664
 #: includes/admin-ui/class-altos-network-admin.php:211
 msgid "Changes saved."
 msgstr "Änderungen gespeichert."
 
-#: includes/admin-ui/class-altos-admin-app.php:659
-#: includes/admin-ui/class-altos-admin-drawer.php:507
+#: includes/admin-ui/class-altos-admin-app.php:665
+#: includes/admin-ui/class-altos-admin-drawer.php:503
 #: includes/admin-ui/class-altos-frontend-panel.php:208
 #: includes/admin-ui/class-altos-network-admin.php:212
 msgid "Saving..."
 msgstr "Wird gespeichert…"
 
 #. translators: %s: error message
-#: includes/admin-ui/class-altos-admin-app.php:661
-#: includes/admin-ui/class-altos-admin-drawer.php:512
+#: includes/admin-ui/class-altos-admin-app.php:667
+#: includes/admin-ui/class-altos-admin-drawer.php:508
 #: includes/admin-ui/class-altos-network-admin.php:214
 #, php-format
 msgid "Saving failed: %s"
 msgstr "Speichern fehlgeschlagen: %s"
 
 #. translators: %s: error message
-#: includes/admin-ui/class-altos-admin-app.php:663
+#: includes/admin-ui/class-altos-admin-app.php:669
 #: includes/admin-ui/class-altos-network-admin.php:216
 #, php-format
 msgid "Error: %s"
 msgstr "Fehler: %s"
 
-#: includes/admin-ui/class-altos-admin-app.php:664
+#: includes/admin-ui/class-altos-admin-app.php:670
 #: includes/admin-ui/class-altos-network-admin.php:217
 msgid "OK"
 msgstr "OK"
 
-#: includes/admin-ui/class-altos-admin-app.php:665
+#: includes/admin-ui/class-altos-admin-app.php:671
 #: includes/admin-ui/class-altos-network-admin.php:218
-#: includes/admin-ui/pages/page-tools.php:743
+#: includes/admin-ui/pages/page-tools.php:744
 #: includes/admin-ui/templates/views/admin-screens.php:535
 #: includes/admin-ui/templates/views/conditions.php:150
 #: includes/admin-ui/templates/views/request-types.php:164
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: includes/admin-ui/class-altos-admin-app.php:666
+#: includes/admin-ui/class-altos-admin-app.php:672
 #: includes/admin-ui/class-altos-network-admin.php:219
 #: includes/admin-ui/templates/network.php:67
 #: includes/admin-ui/templates/shell.php:129
 msgid "Switch to light theme"
 msgstr "Zum hellen Farbschema wechseln"
 
-#: includes/admin-ui/class-altos-admin-app.php:667
+#: includes/admin-ui/class-altos-admin-app.php:673
 #: includes/admin-ui/class-altos-network-admin.php:220
 #: includes/admin-ui/templates/network.php:67
 #: includes/admin-ui/templates/shell.php:129
 msgid "Switch to dark theme"
 msgstr "Zum dunklen Farbschema wechseln"
 
-#: includes/admin-ui/class-altos-admin-app.php:725
-#: includes/admin-ui/class-altos-admin-app.php:738
+#: includes/admin-ui/class-altos-admin-app.php:731
+#: includes/admin-ui/class-altos-admin-app.php:744
 #: includes/admin-ui/class-altos-network-admin.php:352
 msgid "Sorry, you are not allowed to access this page."
 msgstr "Sie haben leider keine Berechtigung, auf diese Seite zuzugreifen."
 
-#: includes/admin-ui/class-altos-admin-app.php:764
-#: includes/admin-ui/class-altos-admin-drawer.php:205
+#: includes/admin-ui/class-altos-admin-app.php:770
+#: includes/admin-ui/class-altos-admin-drawer.php:201
 #: includes/admin-ui/class-altos-network-admin.php:101
 #: includes/admin-ui/class-altos-signed-access-ui.php:176
 msgid "The page has expired. Reload it and try again."
 msgstr "Die Seite ist abgelaufen. Laden Sie sie neu und versuchen Sie es erneut."
 
-#: includes/admin-ui/class-altos-admin-app.php:767
-#: includes/admin-ui/class-altos-admin-drawer.php:208
+#: includes/admin-ui/class-altos-admin-app.php:773
+#: includes/admin-ui/class-altos-admin-drawer.php:204
 #: includes/admin-ui/class-altos-frontend-panel.php:379
 #: includes/admin-ui/class-altos-signed-access-ui.php:113
 #: includes/admin-ui/class-altos-signed-access-ui.php:179
@@ -406,16 +410,16 @@ msgstr "Die Seite ist abgelaufen. Laden Sie sie neu und versuchen Sie es erneut.
 msgid "You are not allowed to do this."
 msgstr "Sie dürfen das nicht tun."
 
-#: includes/admin-ui/class-altos-admin-app.php:821
+#: includes/admin-ui/class-altos-admin-app.php:827
 msgid "Unknown theme."
 msgstr "Unbekanntes Farbschema."
 
-#: includes/admin-ui/class-altos-admin-app.php:832
-#: includes/admin-ui/pages/page-suggestions.php:1379
+#: includes/admin-ui/class-altos-admin-app.php:838
+#: includes/admin-ui/pages/page-suggestions.php:1404
 msgid "Unknown mode."
 msgstr "Unbekannter Modus."
 
-#: includes/admin-ui/class-altos-admin-app.php:843
+#: includes/admin-ui/class-altos-admin-app.php:849
 msgid "Saving from this screen is not available yet."
 msgstr "Speichern ist auf diesem Bildschirm noch nicht verfügbar."
 
@@ -423,7 +427,7 @@ msgstr "Speichern ist auf diesem Bildschirm noch nicht verfügbar."
 #. translators: %s: milliseconds
 #. translators: %s: average plugin load time in milliseconds
 #: includes/admin-ui/class-altos-admin-bar.php:160
-#: includes/admin-ui/class-altos-admin-drawer.php:458
+#: includes/admin-ui/class-altos-admin-drawer.php:454
 #: includes/admin-ui/class-altos-frontend-panel.php:162
 #: includes/admin-ui/pages/page-request-types.php:334
 #: includes/admin-ui/pages/page-suggestions.php:121
@@ -459,8 +463,8 @@ msgstr "Diese Seite"
 
 #. translators: %s: name of an admin screen rule, for example Tools
 #: includes/admin-ui/class-altos-admin-bar.php:199
-#: includes/admin-ui/class-altos-admin-drawer.php:164
-#: includes/admin-ui/class-altos-admin-drawer.php:265
+#: includes/admin-ui/class-altos-admin-drawer.php:160
+#: includes/admin-ui/class-altos-admin-drawer.php:261
 msgid "This screen"
 msgstr "Dieser Bildschirm"
 
@@ -503,14 +507,14 @@ msgid "opens panel"
 msgstr "öffnet das Panel"
 
 #: includes/admin-ui/class-altos-admin-bar.php:239
-#: includes/admin-ui/pages/page-overview.php:1030
-#: includes/class-altos-transfer.php:74
+#: includes/admin-ui/pages/page-overview.php:1031
+#: includes/class-altos-transfer.php:77
 msgid "Frontend rules"
 msgstr "Frontend-Regeln"
 
 #: includes/admin-ui/class-altos-admin-bar.php:239
 #: includes/admin-ui/pages/page-overview.php:1026
-#: includes/class-altos-transfer.php:73
+#: includes/class-altos-transfer.php:76
 msgid "Admin screen rules"
 msgstr "Regeln für Admin-Bildschirme"
 
@@ -562,68 +566,68 @@ msgstr "nur diese Ansicht"
 msgid "Not available yet. To load every plugin for your session, use Safe mode in ALTOS Tools."
 msgstr "Noch nicht verfügbar. Um alle Plugins für Ihre Sitzung zu laden, nutzen Sie den abgesicherten Modus unter ALTOS Werkzeuge."
 
-#: includes/admin-ui/class-altos-admin-drawer.php:165
+#: includes/admin-ui/class-altos-admin-drawer.php:161
 msgid "ALTOS quick panel"
 msgstr "ALTOS-Schnellpanel"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:166
+#: includes/admin-ui/class-altos-admin-drawer.php:162
 #: includes/admin-ui/class-altos-frontend-panel.php:125
 msgid "Close panel"
 msgstr "Panel schließen"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:167
+#: includes/admin-ui/class-altos-admin-drawer.php:163
 msgid "Loading plugins of this screen..."
 msgstr "Plugins dieses Bildschirms werden geladen..."
 
-#: includes/admin-ui/class-altos-admin-drawer.php:168
+#: includes/admin-ui/class-altos-admin-drawer.php:164
 msgid "The panel could not be loaded."
 msgstr "Das Panel konnte nicht geladen werden."
 
-#: includes/admin-ui/class-altos-admin-drawer.php:169
+#: includes/admin-ui/class-altos-admin-drawer.php:165
 #: includes/admin-ui/class-altos-frontend-panel.php:144
 msgid "Try again"
 msgstr "Erneut versuchen"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:170
-#: includes/admin-ui/class-altos-admin-drawer.php:505
+#: includes/admin-ui/class-altos-admin-drawer.php:166
+#: includes/admin-ui/class-altos-admin-drawer.php:501
 #: includes/admin-ui/class-altos-frontend-panel.php:206
 #: includes/admin-ui/class-altos-ui-components.php:434
 #: includes/admin-ui/templates/views/admin-screens-simple.php:134
 msgid "Discard"
 msgstr "Verwerfen"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:171
-#: includes/admin-ui/class-altos-admin-drawer.php:506
+#: includes/admin-ui/class-altos-admin-drawer.php:167
+#: includes/admin-ui/class-altos-admin-drawer.php:502
 #: includes/admin-ui/class-altos-frontend-panel.php:207
 msgid "Save & reload"
 msgstr "Speichern und neu laden"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:247
-#: includes/admin-ui/class-altos-admin-drawer.php:528
+#: includes/admin-ui/class-altos-admin-drawer.php:243
+#: includes/admin-ui/class-altos-admin-drawer.php:524
 #: includes/admin-ui/class-altos-signed-access-ui.php:280
 msgid "The rules of admin screens are not available."
 msgstr "Die Regeln der Admin-Bildschirme sind nicht verfügbar."
 
 #. translators: %s: name of an admin screen rule, for example Tools
-#: includes/admin-ui/class-altos-admin-drawer.php:265
+#: includes/admin-ui/class-altos-admin-drawer.php:261
 #, php-format
 msgid "Screens: %s"
 msgstr "Bildschirme: %s"
 
 #. translators: %s: name of a group of admin screens
 #. translators: %s: screen group
-#: includes/admin-ui/class-altos-admin-drawer.php:269
-#: includes/admin-ui/class-altos-change-summary.php:312
+#: includes/admin-ui/class-altos-admin-drawer.php:265
+#: includes/admin-ui/class-altos-change-summary.php:313
 #, php-format
 msgid "%s group"
 msgstr "Gruppe %s"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:272
-#: includes/admin-ui/class-altos-admin-drawer.php:487
-#: includes/admin-ui/class-altos-change-summary.php:306
-#: includes/admin-ui/pages/page-admin-screens.php:317
-#: includes/admin-ui/pages/page-admin-screens.php:460
-#: includes/admin-ui/pages/page-admin-screens.php:499
+#: includes/admin-ui/class-altos-admin-drawer.php:268
+#: includes/admin-ui/class-altos-admin-drawer.php:483
+#: includes/admin-ui/class-altos-change-summary.php:307
+#: includes/admin-ui/pages/page-admin-screens.php:323
+#: includes/admin-ui/pages/page-admin-screens.php:466
+#: includes/admin-ui/pages/page-admin-screens.php:505
 #: includes/admin-ui/templates/views/admin-screens.php:32
 #: includes/admin-ui/templates/views/admin-screens.php:248
 #: includes/admin-ui/templates/views/network-rules.php:90
@@ -633,31 +637,31 @@ msgstr "Gruppe %s"
 msgid "Global"
 msgstr "Global"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:347
+#: includes/admin-ui/class-altos-admin-drawer.php:343
 msgid "Unknown screen"
 msgstr "Unbekannter Bildschirm"
 
 #. translators: %d: number of conditions
-#: includes/admin-ui/class-altos-admin-drawer.php:406
+#: includes/admin-ui/class-altos-admin-drawer.php:402
 #, php-format
 msgid "%d condition"
 msgid_plural "%d conditions"
 msgstr[0] "%d Bedingung"
 msgstr[1] "%d Bedingungen"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:452
+#: includes/admin-ui/class-altos-admin-drawer.php:448
 msgid "This load"
 msgstr "Dieser Aufruf"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:453
+#: includes/admin-ui/class-altos-admin-drawer.php:449
 #: includes/admin-ui/class-altos-frontend-panel.php:136
-#: includes/admin-ui/pages/page-update-optimizer.php:245
-#: includes/class-sapm-core.php:1843
-#: includes/class-sapm-database.php:1723
+#: includes/admin-ui/pages/page-update-optimizer.php:241
+#: includes/class-sapm-core.php:1970
+#: includes/class-sapm-database.php:1768
 msgid "Plugins"
 msgstr "Plugins"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:454
+#: includes/admin-ui/class-altos-admin-drawer.php:450
 #: includes/admin-ui/templates/views/performance.php:320
 msgid "Queries"
 msgstr "Abfragen"
@@ -665,63 +669,63 @@ msgstr "Abfragen"
 #. translators: 1: plugins loaded, 2: all active plugins
 #. translators: 1: loaded plugins, 2: active plugins
 #. translators: 1: skipped plugins, 2: active plugins
-#: includes/admin-ui/class-altos-admin-drawer.php:456
+#: includes/admin-ui/class-altos-admin-drawer.php:452
 #: includes/admin-ui/class-altos-frontend-panel.php:138
 #: includes/admin-ui/pages/page-frontend.php:505
 #, php-format
 msgid "%1$s of %2$s"
 msgstr "%1$s von %2$s"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:459
+#: includes/admin-ui/class-altos-admin-drawer.php:455
 msgid "Change rules for"
 msgstr "Regeln ändern für"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:460
+#: includes/admin-ui/class-altos-admin-drawer.php:456
 msgid "Plugins on this screen"
 msgstr "Plugins auf diesem Bildschirm"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:461
+#: includes/admin-ui/class-altos-admin-drawer.php:457
 msgid "Loaded"
 msgstr "Geladen"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:462
+#: includes/admin-ui/class-altos-admin-drawer.php:458
 #: includes/admin-ui/templates/views/frontend.php:454
 msgid "Deferred"
 msgstr "Verzögert"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:463
+#: includes/admin-ui/class-altos-admin-drawer.php:459
 msgid "Blocked"
 msgstr "Blockiert"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:464
+#: includes/admin-ui/class-altos-admin-drawer.php:460
 msgid "No plugins in this list."
 msgstr "Keine Plugins in dieser Liste."
 
-#: includes/admin-ui/class-altos-admin-drawer.php:465
+#: includes/admin-ui/class-altos-admin-drawer.php:461
 #: includes/admin-ui/class-altos-frontend-panel.php:147
 #: includes/admin-ui/class-altos-ui-components.php:242
-#: includes/admin-ui/pages/page-admin-screens.php:828
+#: includes/admin-ui/pages/page-admin-screens.php:834
 #: includes/admin-ui/pages/page-change-log.php:343
 #: includes/admin-ui/pages/page-frontend.php:465
-#: includes/admin-ui/pages/page-suggestions.php:942
+#: includes/admin-ui/pages/page-suggestions.php:988
 #: includes/admin-ui/templates/views/admin-screens.php:45
 #: includes/admin-ui/templates/views/admin-screens.php:271
 #: includes/admin-ui/templates/views/admin-screens.php:312
 #: includes/admin-ui/templates/views/admin-screens.php:381
 #: includes/admin-ui/templates/views/conditions.php:61
 #: includes/admin-ui/templates/views/suggestions.php:25
-#: includes/class-altos-transfer.php:83
+#: includes/class-altos-transfer.php:87
 msgid "Enable"
 msgstr "Aktivieren"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:466
+#: includes/admin-ui/class-altos-admin-drawer.php:462
 #: includes/admin-ui/class-altos-ui-components.php:243
-#: includes/admin-ui/pages/page-admin-screens.php:828
-#: includes/admin-ui/pages/page-assets.php:298
+#: includes/admin-ui/pages/page-admin-screens.php:834
+#: includes/admin-ui/pages/page-assets.php:297
 #: includes/admin-ui/pages/page-change-log.php:343
 #: includes/admin-ui/pages/page-conditions.php:324
 #: includes/admin-ui/pages/page-frontend.php:466
-#: includes/admin-ui/pages/page-suggestions.php:942
+#: includes/admin-ui/pages/page-suggestions.php:988
 #: includes/admin-ui/templates/views/admin-screens.php:46
 #: includes/admin-ui/templates/views/admin-screens.php:272
 #: includes/admin-ui/templates/views/admin-screens.php:312
@@ -730,18 +734,20 @@ msgstr "Aktivieren"
 #: includes/admin-ui/templates/views/conditions.php:62
 #: includes/admin-ui/templates/views/suggestions.php:26
 #: includes/admin-ui/templates/views/suggestions.php:189
-#: includes/class-altos-transfer.php:85
+#: includes/class-altos-transfer.php:89
+#: includes/class-altos-transfer.php:1196
+#: includes/class-altos-transfer.php:1223
 msgid "Defer"
 msgstr "Verzögern"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:467
+#: includes/admin-ui/class-altos-admin-drawer.php:463
 #: includes/admin-ui/class-altos-frontend-panel.php:148
 #: includes/admin-ui/class-altos-ui-components.php:244
-#: includes/admin-ui/pages/page-admin-screens.php:828
+#: includes/admin-ui/pages/page-admin-screens.php:834
 #: includes/admin-ui/pages/page-change-log.php:343
 #: includes/admin-ui/pages/page-conditions.php:324
 #: includes/admin-ui/pages/page-frontend.php:467
-#: includes/admin-ui/pages/page-suggestions.php:942
+#: includes/admin-ui/pages/page-suggestions.php:988
 #: includes/admin-ui/templates/views/admin-screens.php:47
 #: includes/admin-ui/templates/views/admin-screens.php:273
 #: includes/admin-ui/templates/views/admin-screens.php:312
@@ -750,77 +756,78 @@ msgstr "Verzögern"
 #: includes/admin-ui/templates/views/conditions.php:63
 #: includes/admin-ui/templates/views/suggestions.php:27
 #: includes/admin-ui/templates/views/suggestions.php:189
-#: includes/class-altos-transfer.php:84
+#: includes/class-altos-transfer.php:88
 msgid "Block"
 msgstr "Blockieren"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:468
+#: includes/admin-ui/class-altos-admin-drawer.php:464
 #: includes/admin-ui/class-altos-frontend-panel.php:149
-#: includes/admin-ui/pages/page-assets.php:296
+#: includes/admin-ui/pages/page-assets.php:295
 #: includes/admin-ui/pages/page-change-log.php:341
 #: includes/admin-ui/pages/page-frontend.php:464
 #: includes/admin-ui/pages/page-frontend.php:768
 #: includes/admin-ui/templates/views/admin-screens.php:48
 #: includes/admin-ui/templates/views/frontend.php:50
-#: includes/class-altos-transfer.php:86
-#: includes/class-altos-transfer.php:1076
+#: includes/class-altos-transfer.php:90
+#: includes/class-altos-transfer.php:1159
+#: includes/class-altos-transfer.php:1202
 msgid "Default"
 msgstr "Standard"
 
 #. translators: %s: plugin name
 #. translators: %s: asset handle
-#: includes/admin-ui/class-altos-admin-drawer.php:470
+#: includes/admin-ui/class-altos-admin-drawer.php:466
 #: includes/admin-ui/class-altos-frontend-panel.php:146
 #: includes/admin-ui/class-altos-ui-components.php:256
-#: includes/admin-ui/pages/page-assets.php:324
+#: includes/admin-ui/pages/page-assets.php:323
 #: includes/admin-ui/templates/views/admin-screens.php:378
 #: includes/admin-ui/templates/views/admin-screens.php:388
 #, php-format
 msgid "Rule for %s"
 msgstr "Regel für %s"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:471
+#: includes/admin-ui/class-altos-admin-drawer.php:467
 #: includes/admin-ui/class-altos-ui-components.php:269
 msgid "Core dependency, cannot be deferred"
 msgstr "Kernabhängigkeit, kann nicht verzögert werden"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:472
+#: includes/admin-ui/class-altos-admin-drawer.php:468
 #: includes/admin-ui/class-altos-frontend-panel.php:154
 #: includes/admin-ui/class-altos-ui-components.php:233
-#: includes/admin-ui/pages/page-admin-screens.php:910
-#: includes/admin-ui/pages/page-assets.php:305
+#: includes/admin-ui/pages/page-admin-screens.php:916
+#: includes/admin-ui/pages/page-assets.php:304
 #: includes/admin-ui/templates/views/admin-screens.php:413
 msgid "Protected"
 msgstr "Geschützt"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:473
+#: includes/admin-ui/class-altos-admin-drawer.php:469
 msgid "always loads"
 msgstr "wird immer geladen"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:474
+#: includes/admin-ui/class-altos-admin-drawer.php:470
 msgid "rule on this screen"
 msgstr "Regel auf diesem Bildschirm"
 
 #. translators: %s: name of a group of admin screens
-#: includes/admin-ui/class-altos-admin-drawer.php:476
+#: includes/admin-ui/class-altos-admin-drawer.php:472
 #, php-format
 msgid "from %s group"
 msgstr "aus der Gruppe %s"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:477
+#: includes/admin-ui/class-altos-admin-drawer.php:473
 msgid "from Global"
 msgstr "aus Global"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:478
+#: includes/admin-ui/class-altos-admin-drawer.php:474
 msgid "from the network"
 msgstr "aus dem Netzwerk"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:479
+#: includes/admin-ui/class-altos-admin-drawer.php:475
 msgid "set by the network administrator"
 msgstr "vom Netzwerkadministrator festgelegt"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:480
-#: includes/admin-ui/pages/page-suggestions.php:698
+#: includes/admin-ui/class-altos-admin-drawer.php:476
+#: includes/admin-ui/pages/page-suggestions.php:709
 #: includes/admin-ui/templates/views/admin-screens-simple.php:118
 #: includes/admin-ui/templates/views/admin-screens.php:318
 #: includes/admin-ui/templates/views/admin-screens.php:392
@@ -829,22 +836,22 @@ msgid "Set by the network administrator"
 msgstr "Vom Netzwerkadministrator festgelegt"
 
 #. translators: %s: rule state (Enable, Defer, Block)
-#: includes/admin-ui/class-altos-admin-drawer.php:482
+#: includes/admin-ui/class-altos-admin-drawer.php:478
 #, php-format
 msgid "your %s does not apply"
 msgstr "Ihre Einstellung „%s“ gilt nicht"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:483
-#: includes/admin-ui/class-altos-change-summary.php:506
-#: includes/admin-ui/pages/page-admin-screens.php:462
-#: includes/admin-ui/pages/page-overview.php:1059
+#: includes/admin-ui/class-altos-admin-drawer.php:479
+#: includes/admin-ui/class-altos-change-summary.php:507
+#: includes/admin-ui/pages/page-admin-screens.php:468
+#: includes/admin-ui/pages/page-overview.php:1060
 #: includes/admin-ui/templates/network.php:30
 #: includes/admin-ui/templates/network.php:57
 #: includes/admin-ui/templates/views/network-sites.php:27
 msgid "Network"
 msgstr "Netzwerk"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:484
+#: includes/admin-ui/class-altos-admin-drawer.php:480
 #: includes/admin-ui/class-altos-frontend-panel.php:173
 #: includes/admin-ui/templates/views/admin-screens.php:399
 #: includes/admin-ui/templates/views/network-rules.php:165
@@ -853,180 +860,180 @@ msgstr "keine Regel"
 
 #. translators: %s: where the default comes from
 #. translators: %s: where the rule comes from (group name or Global)
-#: includes/admin-ui/class-altos-admin-drawer.php:486
+#: includes/admin-ui/class-altos-admin-drawer.php:482
 #: includes/admin-ui/class-altos-ui-components.php:262
-#: includes/admin-ui/pages/page-admin-screens.php:908
+#: includes/admin-ui/pages/page-admin-screens.php:914
 #: includes/admin-ui/templates/views/admin-screens.php:409
 #, php-format
 msgid "Inherited from %s"
 msgstr "Geerbt von %s"
 
 #. translators: %s: name of the parent plugin
-#: includes/admin-ui/class-altos-admin-drawer.php:489
+#: includes/admin-ui/class-altos-admin-drawer.php:485
 #, php-format
 msgid "blocked with %s"
 msgstr "blockiert mit %s"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:490
+#: includes/admin-ui/class-altos-admin-drawer.php:486
 msgid "condition"
 msgstr "Bedingung"
 
 #. translators: %s: conditions of a rule, like "role is Administrator"
-#: includes/admin-ui/class-altos-admin-drawer.php:492
+#: includes/admin-ui/class-altos-admin-drawer.php:488
 #, php-format
 msgid "condition: %s"
 msgstr "Bedingung: %s"
 
 #. translators: %s: previous rule (Enable, Defer, Block or Default)
 #. translators: %s: previous state
-#: includes/admin-ui/class-altos-admin-drawer.php:494
+#: includes/admin-ui/class-altos-admin-drawer.php:490
 #: includes/admin-ui/class-altos-frontend-panel.php:159
 #, php-format
 msgid "changed, was %s"
 msgstr "geändert, war %s"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:495
+#: includes/admin-ui/class-altos-admin-drawer.php:491
 msgid "Every plugin always loads on this screen, so rules for this screen are not available. Group and Global rules apply to other screens."
 msgstr "Auf diesem Bildschirm werden immer alle Plugins geladen, daher sind hier keine Regeln verfügbar. Gruppen- und globale Regeln gelten für andere Bildschirme."
 
-#: includes/admin-ui/class-altos-admin-drawer.php:496
+#: includes/admin-ui/class-altos-admin-drawer.php:492
 msgid "This screen has no rules of its own. Global rules apply here."
 msgstr "Dieser Bildschirm hat keine eigenen Regeln. Hier gelten die globalen Regeln."
 
-#: includes/admin-ui/class-altos-admin-drawer.php:497
-#: includes/admin-ui/pages/page-admin-screens.php:916
+#: includes/admin-ui/class-altos-admin-drawer.php:493
+#: includes/admin-ui/pages/page-admin-screens.php:922
 #: includes/admin-ui/templates/views/admin-screens.php:356
 msgid "Defer is ignored for this plugin, it loads normally."
 msgstr "Verzögern wird für dieses Plugin ignoriert, es wird normal geladen."
 
-#: includes/admin-ui/class-altos-admin-drawer.php:498
+#: includes/admin-ui/class-altos-admin-drawer.php:494
 msgid "No changes"
 msgstr "Keine Änderungen"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:499
+#: includes/admin-ui/class-altos-admin-drawer.php:495
 msgid "1 change on this screen, applies after reload"
 msgstr "1 Änderung auf diesem Bildschirm, gilt nach dem Neuladen"
 
 #. translators: %d: number of changes
-#: includes/admin-ui/class-altos-admin-drawer.php:501
+#: includes/admin-ui/class-altos-admin-drawer.php:497
 #, php-format
 msgid "%d changes on this screen, applies after reload"
 msgstr "%d Änderungen auf diesem Bildschirm, gelten nach dem Neuladen"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:502
+#: includes/admin-ui/class-altos-admin-drawer.php:498
 msgid "1 change, applies after reload"
 msgstr "1 Änderung, gilt nach dem Neuladen"
 
 #. translators: %d: number of changes
-#: includes/admin-ui/class-altos-admin-drawer.php:504
+#: includes/admin-ui/class-altos-admin-drawer.php:500
 #, php-format
 msgid "%d changes, applies after reload"
 msgstr "%d Änderungen, gelten nach dem Neuladen"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:508
+#: includes/admin-ui/class-altos-admin-drawer.php:504
 msgid "Open full settings →"
 msgstr "Alle Einstellungen öffnen →"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:509
+#: includes/admin-ui/class-altos-admin-drawer.php:505
 #: includes/admin-ui/class-altos-frontend-panel.php:212
 #: includes/admin-ui/class-altos-signed-access-ui.php:405
 #: includes/admin-ui/class-altos-ui-search.php:45
 msgid "Safe mode"
 msgstr "Abgesicherter Modus"
 
-#: includes/admin-ui/class-altos-admin-drawer.php:510
+#: includes/admin-ui/class-altos-admin-drawer.php:506
 msgid "Rules were changed somewhere else. The panel now shows the current rules with your changes on top; check them and save again."
 msgstr "Die Regeln wurden an anderer Stelle geändert. Das Panel zeigt jetzt die aktuellen Regeln mit Ihren Änderungen darüber. Prüfen Sie sie und speichern Sie erneut."
 
-#: includes/admin-ui/class-altos-admin-drawer.php:545
+#: includes/admin-ui/class-altos-admin-drawer.php:541
 #: includes/admin-ui/class-altos-frontend-panel.php:190
-#: includes/admin-ui/pages/page-admin-screens.php:923
-#: includes/admin-ui/pages/page-admin-screens.php:974
+#: includes/admin-ui/pages/page-admin-screens.php:929
+#: includes/admin-ui/pages/page-admin-screens.php:980
 msgid "Rules saved."
 msgstr "Regeln gespeichert."
 
 #. translators: %s: setting
-#: includes/admin-ui/class-altos-change-summary.php:67
+#: includes/admin-ui/class-altos-change-summary.php:68
 #, php-format
 msgid "%s reset to default"
 msgstr "%s auf Standard zurückgesetzt"
 
 #. translators: %s: setting
-#: includes/admin-ui/class-altos-change-summary.php:76
-#: includes/admin-ui/class-altos-change-summary.php:481
+#: includes/admin-ui/class-altos-change-summary.php:77
+#: includes/admin-ui/class-altos-change-summary.php:482
 #, php-format
 msgid "%s changed"
 msgstr "%s geändert"
 
 #. translators: %s: description of a change of the rules
-#: includes/admin-ui/class-altos-change-summary.php:90
+#: includes/admin-ui/class-altos-change-summary.php:91
 #, php-format
 msgid "Network: %s"
 msgstr "Netzwerk: %s"
 
-#: includes/admin-ui/class-altos-change-summary.php:103
+#: includes/admin-ui/class-altos-change-summary.php:104
 msgid "Automatic mode turned on"
 msgstr "Automatikmodus eingeschaltet"
 
-#: includes/admin-ui/class-altos-change-summary.php:103
+#: includes/admin-ui/class-altos-change-summary.php:104
 msgid "Automatic mode turned off"
 msgstr "Automatikmodus ausgeschaltet"
 
-#: includes/admin-ui/class-altos-change-summary.php:106
+#: includes/admin-ui/class-altos-change-summary.php:107
 #: includes/admin-ui/templates/views/frontend.php:166
 #: includes/admin-ui/templates/views/frontend.php:184
 #: includes/admin-ui/templates/views/overview.php:98
 msgid "Frontend optimizer"
 msgstr "Frontend-Optimierer"
 
-#: includes/admin-ui/class-altos-change-summary.php:107
+#: includes/admin-ui/class-altos-change-summary.php:108
 msgid "Admin bypass"
 msgstr "Admin-Bypass"
 
-#: includes/admin-ui/class-altos-change-summary.php:108
+#: includes/admin-ui/class-altos-change-summary.php:109
 #: includes/admin-ui/class-altos-frontend-panel.php:164
 #: includes/admin-ui/templates/views/frontend.php:224
 msgid "WooCommerce protection"
 msgstr "WooCommerce-Schutz"
 
-#: includes/admin-ui/class-altos-change-summary.php:109
+#: includes/admin-ui/class-altos-change-summary.php:110
 msgid "Frontend sampling"
 msgstr "Frontend-Sampling"
 
-#: includes/admin-ui/class-altos-change-summary.php:110
+#: includes/admin-ui/class-altos-change-summary.php:111
 #: includes/admin-ui/templates/views/assets.php:57
 #: includes/admin-ui/templates/views/frontend.php:249
 msgid "Asset audit"
 msgstr "Asset-Audit"
 
-#: includes/admin-ui/class-altos-change-summary.php:111
+#: includes/admin-ui/class-altos-change-summary.php:112
 msgid "URL patterns"
 msgstr "URL-Muster"
 
-#: includes/admin-ui/class-altos-change-summary.php:112
+#: includes/admin-ui/class-altos-change-summary.php:113
 msgid "Frontend settings changed"
 msgstr "Frontend-Einstellungen geändert"
 
-#: includes/admin-ui/class-altos-change-summary.php:117
+#: includes/admin-ui/class-altos-change-summary.php:118
 #: includes/admin-ui/class-altos-ui-search.php:38
 #: includes/admin-ui/templates/views/tools-maintenance.php:158
 #: includes/admin-ui/templates/views/tools-maintenance.php:160
 msgid "Admin bar menu"
 msgstr "Menü der Admin-Leiste"
 
-#: includes/admin-ui/class-altos-change-summary.php:118
-#: includes/admin-ui/class-altos-change-summary.php:517
+#: includes/admin-ui/class-altos-change-summary.php:119
+#: includes/admin-ui/class-altos-change-summary.php:518
 #: includes/admin-ui/class-altos-ui-search.php:37
 #: includes/admin-ui/templates/views/tools-maintenance.php:164
 #: includes/admin-ui/templates/views/tools-maintenance.php:166
 msgid "Quick panel"
 msgstr "Schnellpanel"
 
-#: includes/admin-ui/class-altos-change-summary.php:119
+#: includes/admin-ui/class-altos-change-summary.php:120
 msgid "Admin features changed"
 msgstr "Backend-Funktionen geändert"
 
-#: includes/admin-ui/class-altos-change-summary.php:122
+#: includes/admin-ui/class-altos-change-summary.php:123
 #: includes/admin-ui/class-altos-ui-search.php:34
 #: includes/admin-ui/templates/views/network-sites.php:87
 #: includes/admin-ui/templates/views/network-sites.php:119
@@ -1034,7 +1041,7 @@ msgstr "Backend-Funktionen geändert"
 msgid "Admin fixes"
 msgstr "Backend-Korrekturen"
 
-#: includes/admin-ui/class-altos-change-summary.php:123
+#: includes/admin-ui/class-altos-change-summary.php:124
 #: includes/admin-ui/class-altos-ui-search.php:35
 #: includes/admin-ui/templates/views/network-sites.php:88
 #: includes/admin-ui/templates/views/network-sites.php:120
@@ -1042,48 +1049,48 @@ msgstr "Backend-Korrekturen"
 msgid "Frontend fixes"
 msgstr "Frontend-Korrekturen"
 
-#: includes/admin-ui/class-altos-change-summary.php:124
+#: includes/admin-ui/class-altos-change-summary.php:125
 msgid "Logic fixes changed"
 msgstr "Logik-Korrekturen geändert"
 
-#: includes/admin-ui/class-altos-change-summary.php:131
+#: includes/admin-ui/class-altos-change-summary.php:132
 msgid "MU loader turned on"
 msgstr "MU loader eingeschaltet"
 
-#: includes/admin-ui/class-altos-change-summary.php:133
+#: includes/admin-ui/class-altos-change-summary.php:134
 msgid "MU loader turned off"
 msgstr "MU loader ausgeschaltet"
 
-#: includes/admin-ui/class-altos-change-summary.php:133
+#: includes/admin-ui/class-altos-change-summary.php:134
 msgid "MU loader reset"
 msgstr "MU loader zurückgesetzt"
 
 #. translators: 1: setting, 2: new value
-#: includes/admin-ui/class-altos-change-summary.php:140
+#: includes/admin-ui/class-altos-change-summary.php:141
 #, php-format
 msgid "%1$s set to %2$s"
 msgstr "%1$s auf %2$s gesetzt"
 
 #. translators: %d: number of rules
-#: includes/admin-ui/class-altos-change-summary.php:172
+#: includes/admin-ui/class-altos-change-summary.php:173
 #, php-format
 msgid "Applied %d suggested rule"
 msgid_plural "Applied %d suggested rules"
 msgstr[0] "%d vorgeschlagene Regel angewendet"
 msgstr[1] "%d vorgeschlagene Regeln angewendet"
 
-#: includes/admin-ui/class-altos-change-summary.php:175
+#: includes/admin-ui/class-altos-change-summary.php:176
 msgid "All admin screen rules removed"
 msgstr "Alle Regeln für Admin-Bildschirme entfernt"
 
 #. translators: %d: number of rules
-#: includes/admin-ui/class-altos-change-summary.php:178
-#: includes/admin-ui/pages/page-conditions.php:686
+#: includes/admin-ui/class-altos-change-summary.php:179
+#: includes/admin-ui/pages/page-conditions.php:687
 msgid "admin screens"
 msgstr "Admin-Bildschirme"
 
 #. translators: %d: number of rules
-#: includes/admin-ui/class-altos-change-summary.php:178
+#: includes/admin-ui/class-altos-change-summary.php:179
 #, php-format
 msgid "%d admin screen rule changed"
 msgid_plural "%d admin screen rules changed"
@@ -1091,36 +1098,36 @@ msgstr[0] "%d Regel für Admin-Bildschirme geändert"
 msgstr[1] "%d Regeln für Admin-Bildschirme geändert"
 
 #. translators: 1: plugin, 2: screen, group or Global
-#: includes/admin-ui/class-altos-change-summary.php:205
+#: includes/admin-ui/class-altos-change-summary.php:206
 #, php-format
 msgid "Network: %1$s locked on %2$s"
 msgstr "Netzwerk: %1$s auf %2$s gesperrt"
 
 #. translators: 1: plugin, 2: screen, group or Global
-#: includes/admin-ui/class-altos-change-summary.php:207
+#: includes/admin-ui/class-altos-change-summary.php:208
 #, php-format
 msgid "Network: %1$s unlocked on %2$s"
 msgstr "Netzwerk: %1$s auf %2$s entsperrt"
 
 #. translators: %d: number of locks
-#: includes/admin-ui/class-altos-change-summary.php:210
+#: includes/admin-ui/class-altos-change-summary.php:211
 #, php-format
 msgid "Network: %d rule lock changed"
 msgid_plural "Network: %d rule locks changed"
 msgstr[0] "Netzwerk: %d Regelsperre geändert"
 msgstr[1] "Netzwerk: %d Regelsperren geändert"
 
-#: includes/admin-ui/class-altos-change-summary.php:244
+#: includes/admin-ui/class-altos-change-summary.php:245
 msgid "All frontend rules removed"
 msgstr "Alle Frontend-Regeln entfernt"
 
 #. translators: %d: number of rules
-#: includes/admin-ui/class-altos-change-summary.php:247
+#: includes/admin-ui/class-altos-change-summary.php:248
 msgid "page types"
 msgstr "Seitentypen"
 
 #. translators: %d: number of rules
-#: includes/admin-ui/class-altos-change-summary.php:247
+#: includes/admin-ui/class-altos-change-summary.php:248
 #, php-format
 msgid "%d frontend rule changed"
 msgid_plural "%d frontend rules changed"
@@ -1128,7 +1135,7 @@ msgstr[0] "%d Frontend-Regel geändert"
 msgstr[1] "%d Frontend-Regeln geändert"
 
 #. translators: 1: number of rules, 2: screen, group or page type
-#: includes/admin-ui/class-altos-change-summary.php:268
+#: includes/admin-ui/class-altos-change-summary.php:269
 #, php-format
 msgid "%1$d rule changed on %2$s"
 msgid_plural "%1$d rules changed on %2$s"
@@ -1136,205 +1143,205 @@ msgstr[0] "%1$d Regel auf %2$s geändert"
 msgstr[1] "%1$d Regeln auf %2$s geändert"
 
 #. translators: 1: plugin, 2: number, 3: "admin screens" or "page types"
-#: includes/admin-ui/class-altos-change-summary.php:272
+#: includes/admin-ui/class-altos-change-summary.php:273
 #, php-format
 msgid "%1$s changed on %2$d %3$s"
 msgstr "%1$s geändert: %2$d %3$s"
 
 #. translators: 1: plugin, 2: screen or page type
-#: includes/admin-ui/class-altos-change-summary.php:281
+#: includes/admin-ui/class-altos-change-summary.php:282
 #, php-format
 msgid "%1$s back to default on %2$s"
 msgstr "%1$s auf %2$s wieder auf Standard"
 
 #. translators: 1: plugin, 2: screen or page type
-#: includes/admin-ui/class-altos-change-summary.php:285
+#: includes/admin-ui/class-altos-change-summary.php:286
 #, php-format
 msgid "%1$s turned off on %2$s"
 msgstr "%1$s auf %2$s ausgeschaltet"
 
 #. translators: 1: plugin, 2: screen or page type
-#: includes/admin-ui/class-altos-change-summary.php:287
+#: includes/admin-ui/class-altos-change-summary.php:288
 #, php-format
 msgid "%1$s loads on %2$s"
 msgstr "%1$s wird auf %2$s geladen"
 
 #. translators: 1: plugin, 2: screen, group or page type
-#: includes/admin-ui/class-altos-change-summary.php:292
+#: includes/admin-ui/class-altos-change-summary.php:293
 #, php-format
 msgid "%1$s enabled on %2$s"
 msgstr "%1$s auf %2$s aktiviert"
 
 #. translators: 1: plugin, 2: screen, group or page type
-#: includes/admin-ui/class-altos-change-summary.php:295
+#: includes/admin-ui/class-altos-change-summary.php:296
 #, php-format
 msgid "%1$s blocked on %2$s"
 msgstr "%1$s auf %2$s blockiert"
 
 #. translators: 1: plugin, 2: screen, group or page type
-#: includes/admin-ui/class-altos-change-summary.php:298
+#: includes/admin-ui/class-altos-change-summary.php:299
 #, php-format
 msgid "%1$s deferred on %2$s"
 msgstr "%1$s auf %2$s verzögert"
 
 #. translators: 1: plugin, 2: screen, group or page type
-#: includes/admin-ui/class-altos-change-summary.php:301
+#: includes/admin-ui/class-altos-change-summary.php:302
 #, php-format
 msgid "%1$s set to Default on %2$s"
 msgstr "%1$s auf %2$s auf Standard gesetzt"
 
-#: includes/admin-ui/class-altos-change-summary.php:318
+#: includes/admin-ui/class-altos-change-summary.php:319
 msgid "every page type"
 msgstr "jeder Seitentyp"
 
-#: includes/admin-ui/class-altos-change-summary.php:335
+#: includes/admin-ui/class-altos-change-summary.php:336
 msgid "Request type rules changed"
 msgstr "Regeln für Anfragetypen geändert"
 
-#: includes/admin-ui/class-altos-change-summary.php:343
+#: includes/admin-ui/class-altos-change-summary.php:344
 #: includes/admin-ui/pages/page-request-types.php:236
 #: includes/admin-ui/pages/page-suggestions.php:270
 #: includes/admin-ui/templates/views/request-types.php:22
-#: includes/class-altos-transfer.php:93
+#: includes/class-altos-transfer.php:97
 msgid "Load all"
 msgstr "Alle laden"
 
-#: includes/admin-ui/class-altos-change-summary.php:343
+#: includes/admin-ui/class-altos-change-summary.php:344
 #: includes/admin-ui/pages/page-suggestions.php:272
 #: includes/admin-ui/templates/views/request-types.php:23
-#: includes/class-altos-transfer.php:95
-#: includes/class-altos-transfer.php:1074
+#: includes/class-altos-transfer.php:99
+#: includes/class-altos-transfer.php:1157
 msgid "Whitelist"
 msgstr "Freigabeliste"
 
-#: includes/admin-ui/class-altos-change-summary.php:343
+#: includes/admin-ui/class-altos-change-summary.php:344
 #: includes/admin-ui/pages/page-suggestions.php:271
 #: includes/admin-ui/templates/views/request-types.php:24
-#: includes/class-altos-transfer.php:94
-#: includes/class-altos-transfer.php:1074
+#: includes/class-altos-transfer.php:98
+#: includes/class-altos-transfer.php:1157
 msgid "Blacklist"
 msgstr "Sperrliste"
 
 #. translators: 1: request type, 2: mode
-#: includes/admin-ui/class-altos-change-summary.php:345
+#: includes/admin-ui/class-altos-change-summary.php:346
 #, php-format
 msgid "%1$s switched to %2$s"
 msgstr "%1$s auf %2$s umgestellt"
 
-#: includes/admin-ui/class-altos-change-summary.php:347
+#: includes/admin-ui/class-altos-change-summary.php:348
 msgid "whitelist"
 msgstr "Freigabeliste"
 
-#: includes/admin-ui/class-altos-change-summary.php:347
+#: includes/admin-ui/class-altos-change-summary.php:348
 msgid "blacklist"
 msgstr "Sperrliste"
 
 #. translators: 1: plugin, 2: request type, 3: "whitelist" or "blacklist"
-#: includes/admin-ui/class-altos-change-summary.php:354
+#: includes/admin-ui/class-altos-change-summary.php:355
 #, php-format
 msgid "%1$s added to the %2$s %3$s"
 msgstr "%1$s hinzugefügt (%2$s, %3$s)"
 
 #. translators: 1: plugin, 2: request type, 3: "whitelist" or "blacklist"
-#: includes/admin-ui/class-altos-change-summary.php:358
+#: includes/admin-ui/class-altos-change-summary.php:359
 #, php-format
 msgid "%1$s removed from the %2$s %3$s"
 msgstr "%1$s entfernt (%2$s, %3$s)"
 
 #. translators: %s: request type
-#: includes/admin-ui/class-altos-change-summary.php:365
+#: includes/admin-ui/class-altos-change-summary.php:366
 #, php-format
 msgid "%s rules changed"
 msgstr "%s Regeln geändert"
 
 #. translators: %s: plugin
-#: includes/admin-ui/class-altos-change-summary.php:384
+#: includes/admin-ui/class-altos-change-summary.php:385
 #, php-format
 msgid "Condition added for %s"
 msgstr "Bedingung für %s hinzugefügt"
 
 #. translators: %s: plugin
-#: includes/admin-ui/class-altos-change-summary.php:388
+#: includes/admin-ui/class-altos-change-summary.php:389
 #, php-format
 msgid "Condition for %s removed"
 msgstr "Bedingung für %s entfernt"
 
 #. translators: %s: plugin
-#: includes/admin-ui/class-altos-change-summary.php:396
+#: includes/admin-ui/class-altos-change-summary.php:397
 #, php-format
 msgid "Condition for %s resumed"
 msgstr "Bedingung für %s fortgesetzt"
 
 #. translators: %s: plugin
-#: includes/admin-ui/class-altos-change-summary.php:398
+#: includes/admin-ui/class-altos-change-summary.php:399
 #, php-format
 msgid "Condition for %s paused"
 msgstr "Bedingung für %s pausiert"
 
 #. translators: %s: plugin
-#: includes/admin-ui/class-altos-change-summary.php:401
+#: includes/admin-ui/class-altos-change-summary.php:402
 #, php-format
 msgid "Condition for %s changed"
 msgstr "Bedingung für %s geändert"
 
-#: includes/admin-ui/class-altos-change-summary.php:404
+#: includes/admin-ui/class-altos-change-summary.php:405
 msgid "All conditions removed"
 msgstr "Alle Bedingungen entfernt"
 
 #. translators: %d: number of conditions
-#: includes/admin-ui/class-altos-change-summary.php:408
+#: includes/admin-ui/class-altos-change-summary.php:409
 #, php-format
 msgid "%d condition changed"
 msgid_plural "%d conditions changed"
 msgstr[0] "%d Bedingung geändert"
 msgstr[1] "%d Bedingungen geändert"
 
-#: includes/admin-ui/class-altos-change-summary.php:418
+#: includes/admin-ui/class-altos-change-summary.php:419
 #: includes/admin-ui/pages/page-update-optimizer.php:109
 #: includes/admin-ui/templates/views/update-optimizer.php:65
 msgid "Longer cache"
 msgstr "Längerer Cache"
 
-#: includes/admin-ui/class-altos-change-summary.php:418
+#: includes/admin-ui/class-altos-change-summary.php:419
 #: includes/admin-ui/pages/page-update-optimizer.php:110
 #: includes/admin-ui/templates/views/update-optimizer.php:74
 msgid "Page-specific"
 msgstr "Seitenspezifisch"
 
-#: includes/admin-ui/class-altos-change-summary.php:418
+#: includes/admin-ui/class-altos-change-summary.php:419
 #: includes/admin-ui/pages/page-update-optimizer.php:111
 #: includes/admin-ui/templates/views/update-optimizer.php:85
 msgid "Cron only"
 msgstr "Nur Cron"
 
 #. translators: %s: strategy
-#: includes/admin-ui/class-altos-change-summary.php:420
+#: includes/admin-ui/class-altos-change-summary.php:421
 #, php-format
 msgid "Update Optimizer strategy set to %s"
 msgstr "Strategie des Update-Optimierers auf %s gesetzt"
 
-#: includes/admin-ui/class-altos-change-summary.php:422
+#: includes/admin-ui/class-altos-change-summary.php:423
 msgid "Update Optimizer settings changed"
 msgstr "Einstellungen des Update-Optimierers geändert"
 
 #. translators: %s: plugin
-#: includes/admin-ui/class-altos-change-summary.php:432
+#: includes/admin-ui/class-altos-change-summary.php:433
 #, php-format
 msgid "%s protected"
 msgstr "%s geschützt"
 
 #. translators: %s: plugin
-#: includes/admin-ui/class-altos-change-summary.php:436
+#: includes/admin-ui/class-altos-change-summary.php:437
 #, php-format
 msgid "%s no longer protected"
 msgstr "%s nicht mehr geschützt"
 
-#: includes/admin-ui/class-altos-change-summary.php:438
+#: includes/admin-ui/class-altos-change-summary.php:439
 msgid "Protected plugins changed"
 msgstr "Geschützte Plugins geändert"
 
 #. translators: %d: number of suggestions
-#: includes/admin-ui/class-altos-change-summary.php:446
+#: includes/admin-ui/class-altos-change-summary.php:447
 #, php-format
 msgid "%d suggestion dismissed"
 msgid_plural "%d suggestions dismissed"
@@ -1342,51 +1349,51 @@ msgstr[0] "%d Vorschlag verworfen"
 msgstr[1] "%d Vorschläge verworfen"
 
 #. translators: %d: number of suggestions
-#: includes/admin-ui/class-altos-change-summary.php:450
+#: includes/admin-ui/class-altos-change-summary.php:451
 #, php-format
 msgid "%d suggestion restored"
 msgid_plural "%d suggestions restored"
 msgstr[0] "%d Vorschlag wiederhergestellt"
 msgstr[1] "%d Vorschläge wiederhergestellt"
 
-#: includes/admin-ui/class-altos-change-summary.php:452
+#: includes/admin-ui/class-altos-change-summary.php:453
 msgid "Dismissed suggestions changed"
 msgstr "Verworfene Vorschläge geändert"
 
 #. translators: %s: setting or feature
-#: includes/admin-ui/class-altos-change-summary.php:487
+#: includes/admin-ui/class-altos-change-summary.php:488
 #, php-format
 msgid "%s turned on"
 msgstr "%s eingeschaltet"
 
 #. translators: %s: setting or feature
-#: includes/admin-ui/class-altos-change-summary.php:489
+#: includes/admin-ui/class-altos-change-summary.php:490
 #, php-format
 msgid "%s turned off"
 msgstr "%s ausgeschaltet"
 
-#: includes/admin-ui/class-altos-change-summary.php:501
+#: includes/admin-ui/class-altos-change-summary.php:502
 #: includes/admin-ui/pages/page-overview.php:889
-#: includes/admin-ui/pages/page-overview.php:1053
+#: includes/admin-ui/pages/page-overview.php:1054
 #: includes/admin-ui/pages/page-performance.php:54
 #: includes/admin-ui/pages/page-request-types.php:187
 #: includes/admin-ui/pages/page-suggestions.php:263
 msgid "WP-CLI"
 msgstr "WP-CLI"
 
-#: includes/admin-ui/class-altos-change-summary.php:502
-#: includes/admin-ui/pages/page-overview.php:1054
+#: includes/admin-ui/class-altos-change-summary.php:503
+#: includes/admin-ui/pages/page-overview.php:1055
 #: includes/admin-ui/pages/page-tools.php:129
 msgid "Import"
 msgstr "Importieren"
 
-#: includes/admin-ui/class-altos-change-summary.php:503
+#: includes/admin-ui/class-altos-change-summary.php:504
 msgid "automatic"
 msgstr "automatisch"
 
-#: includes/admin-ui/class-altos-change-summary.php:504
+#: includes/admin-ui/class-altos-change-summary.php:505
 #: includes/admin-ui/pages/page-change-log.php:101
-#: includes/admin-ui/pages/page-overview.php:1056
+#: includes/admin-ui/pages/page-overview.php:1057
 #: includes/admin-ui/templates/views/change-log.php:151
 #: includes/admin-ui/templates/views/overview-simple.php:219
 #: includes/admin-ui/templates/views/overview.php:508
@@ -1395,34 +1402,34 @@ msgstr "automatisch"
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: includes/admin-ui/class-altos-change-summary.php:505
-#: includes/admin-ui/pages/page-overview.php:1057
+#: includes/admin-ui/class-altos-change-summary.php:506
+#: includes/admin-ui/pages/page-overview.php:1058
 msgid "Update"
 msgstr "Aktualisieren"
 
-#: includes/admin-ui/class-altos-change-summary.php:507
-#: includes/admin-ui/pages/page-overview.php:1060
+#: includes/admin-ui/class-altos-change-summary.php:508
+#: includes/admin-ui/pages/page-overview.php:1061
 msgid "AI assistant"
 msgstr "KI-Assistent"
 
-#: includes/admin-ui/class-altos-change-summary.php:518
+#: includes/admin-ui/class-altos-change-summary.php:519
 msgid "Frontend panel"
 msgstr "Frontend-Panel"
 
 #. translators: %s: time of day
-#: includes/admin-ui/class-altos-change-summary.php:561
+#: includes/admin-ui/class-altos-change-summary.php:562
 #, php-format
 msgid "Today, %s"
 msgstr "Heute, %s"
 
 #. translators: %s: time of day
-#: includes/admin-ui/class-altos-change-summary.php:565
+#: includes/admin-ui/class-altos-change-summary.php:566
 #, php-format
 msgid "Yesterday, %s"
 msgstr "Gestern, %s"
 
 #. translators: short date without the year, PHP date format (https://www.php.net/manual/datetime.format.php)
-#: includes/admin-ui/class-altos-change-summary.php:569
+#: includes/admin-ui/class-altos-change-summary.php:570
 #: includes/admin-ui/pages/page-conditions.php:298
 #: includes/admin-ui/pages/page-performance.php:639
 msgctxt "short date format"
@@ -1430,12 +1437,12 @@ msgid "j M"
 msgstr "j. M"
 
 #. translators: short date with the year, PHP date format (https://www.php.net/manual/datetime.format.php)
-#: includes/admin-ui/class-altos-change-summary.php:572
+#: includes/admin-ui/class-altos-change-summary.php:573
 msgctxt "short date format with year"
 msgid "j M Y"
 msgstr "j. M Y"
 
-#: includes/admin-ui/class-altos-change-summary.php:593
+#: includes/admin-ui/class-altos-change-summary.php:594
 msgid "a plugin"
 msgstr "ein Plugin"
 
@@ -1460,8 +1467,8 @@ msgid "Plugins load before WordPress knows this is a %1$s page, so visitors get 
 msgstr "Plugins werden geladen, bevor WordPress weiß, dass dies eine %1$s-Seite ist. Besucher erhalten hier daher die Regeln von %2$s."
 
 #: includes/admin-ui/class-altos-frontend-panel.php:130
-#: includes/admin-ui/pages/page-overview.php:1031
-#: includes/class-altos-transfer.php:1165
+#: includes/admin-ui/pages/page-overview.php:1032
+#: includes/class-altos-transfer.php:1302
 msgid "Frontend settings"
 msgstr "Frontend-Einstellungen"
 
@@ -1536,7 +1543,7 @@ msgid "runs the rules"
 msgstr "führt die Regeln aus"
 
 #: includes/admin-ui/class-altos-frontend-panel.php:165
-#: includes/admin-ui/pages/page-assets.php:310
+#: includes/admin-ui/pages/page-assets.php:309
 msgid "protected by code"
 msgstr "per Code geschützt"
 
@@ -1816,43 +1823,48 @@ msgid "The link has expired. Reload the page and try again."
 msgstr "Der Link ist abgelaufen. Laden Sie die Seite neu und versuchen Sie es erneut."
 
 #: includes/admin-ui/class-altos-frontend-panel.php:386
-#: includes/admin-ui/class-altos-frontend-panel.php:798
+#: includes/admin-ui/class-altos-frontend-panel.php:764
 msgid "Unknown page type."
 msgstr "Unbekannter Seitentyp."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:791
+#: includes/admin-ui/class-altos-frontend-panel.php:735
+#: includes/admin-ui/class-altos-ui-store.php:335
+msgid "The settings could not be saved. Try again."
+msgstr "Die Einstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut."
+
+#: includes/admin-ui/class-altos-frontend-panel.php:757
 #: includes/admin-ui/class-altos-network-admin.php:91
 #: includes/admin-ui/class-altos-signed-access-ui.php:352
-#: includes/admin-ui/class-altos-ui-store.php:481
-#: includes/admin-ui/class-altos-ui-store.php:509
-#: includes/admin-ui/class-altos-ui-store.php:519
-#: includes/admin-ui/class-altos-ui-store.php:523
-#: includes/admin-ui/class-altos-ui-store.php:536
-#: includes/admin-ui/class-altos-ui-store.php:540
+#: includes/admin-ui/class-altos-ui-store.php:501
+#: includes/admin-ui/class-altos-ui-store.php:529
+#: includes/admin-ui/class-altos-ui-store.php:539
+#: includes/admin-ui/class-altos-ui-store.php:543
+#: includes/admin-ui/class-altos-ui-store.php:556
+#: includes/admin-ui/class-altos-ui-store.php:560
 #: includes/admin-ui/pages/page-admin-screens.php:141
 #: includes/admin-ui/pages/page-admin-screens.php:150
-#: includes/admin-ui/pages/page-admin-screens.php:992
-#: includes/admin-ui/pages/page-admin-screens.php:1002
-#: includes/admin-ui/pages/page-admin-screens.php:1105
-#: includes/admin-ui/pages/page-assets.php:386
+#: includes/admin-ui/pages/page-admin-screens.php:998
+#: includes/admin-ui/pages/page-admin-screens.php:1008
+#: includes/admin-ui/pages/page-admin-screens.php:1111
+#: includes/admin-ui/pages/page-assets.php:385
 #: includes/admin-ui/pages/page-change-log.php:513
 #: includes/admin-ui/pages/page-dependencies.php:175
 #: includes/admin-ui/pages/page-frontend.php:732
 #: includes/admin-ui/pages/page-frontend.php:782
 #: includes/admin-ui/pages/page-frontend.php:845
 #: includes/admin-ui/pages/page-suggestions.php:200
-#: includes/admin-ui/pages/page-suggestions.php:1116
-#: includes/admin-ui/pages/page-suggestions.php:1221
-#: includes/admin-ui/pages/page-suggestions.php:1265
-#: includes/admin-ui/pages/page-suggestions.php:1269
-#: includes/admin-ui/pages/page-suggestions.php:1334
-#: includes/admin-ui/pages/page-suggestions.php:1340
+#: includes/admin-ui/pages/page-suggestions.php:1141
+#: includes/admin-ui/pages/page-suggestions.php:1246
+#: includes/admin-ui/pages/page-suggestions.php:1290
+#: includes/admin-ui/pages/page-suggestions.php:1294
+#: includes/admin-ui/pages/page-suggestions.php:1359
+#: includes/admin-ui/pages/page-suggestions.php:1365
 #: includes/admin-ui/pages/page-tools.php:225
 #: includes/admin-ui/pages/page-tools.php:312
 #: includes/admin-ui/pages/page-tools.php:331
 #: includes/admin-ui/pages/page-tools.php:464
-#: includes/admin-ui/pages/page-tools.php:570
-#: includes/admin-ui/pages/page-tools.php:606
+#: includes/admin-ui/pages/page-tools.php:571
+#: includes/admin-ui/pages/page-tools.php:607
 #: includes/class-altos-network.php:282
 #: includes/class-altos-network.php:290
 #: includes/class-altos-network.php:349
@@ -1862,23 +1874,27 @@ msgstr "Unbekannter Seitentyp."
 msgid "The request is not valid. Reload the page and try again."
 msgstr "Die Anfrage ist ungültig. Laden Sie die Seite neu und versuchen Sie es erneut."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:794
+#: includes/admin-ui/class-altos-frontend-panel.php:760
 msgid "Per-page rules cannot be changed in a batch."
 msgstr "Seitenspezifische Regeln können nicht gesammelt geändert werden."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:815
+#: includes/admin-ui/class-altos-frontend-panel.php:781
 msgid "Unknown plugin in the changes."
 msgstr "Unbekanntes Plugin in den Änderungen."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:818
+#: includes/admin-ui/class-altos-frontend-panel.php:784
 msgid "Unknown rule action."
 msgstr "Unbekannte Regelaktion."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:821
+#: includes/admin-ui/class-altos-frontend-panel.php:787
 msgid "ALTOS itself cannot be blocked."
 msgstr "ALTOS selbst kann nicht blockiert werden."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:860
+#: includes/admin-ui/class-altos-frontend-panel.php:827
+msgid "This page type loads every plugin now. With a Block here, the plugins blocked in Default would be skipped too. Turn on Frontend fixes in Settings first."
+msgstr "Dieser Seitentyp lädt derzeit alle Plugins. Mit „Blockieren“ würden hier auch die Plugins übersprungen, die in der Spalte „Standard“ blockiert sind. Schalten Sie zuerst in den Einstellungen die Frontend-Korrekturen ein."
+
+#: includes/admin-ui/class-altos-frontend-panel.php:839
 msgid "An allow list needs at least one plugin set to Enable."
 msgstr "Eine Freigabeliste braucht mindestens ein Plugin mit dem Status „Aktivieren“."
 
@@ -1897,7 +1913,7 @@ msgid "Sites"
 msgstr "Websites"
 
 #: includes/admin-ui/class-altos-network-admin.php:143
-#: includes/admin-ui/pages/page-overview.php:1042
+#: includes/admin-ui/pages/page-overview.php:1043
 #: includes/admin-ui/templates/views/network-rules.php:22
 #: includes/admin-ui/templates/views/network-sites.php:45
 msgid "Network rules"
@@ -1926,7 +1942,7 @@ msgstr "ALTOS filtert auf keiner Website des Netzwerks mehr Plugins, bis der Loa
 
 #: includes/admin-ui/class-altos-network-admin.php:329
 #: includes/admin-ui/pages/page-tools.php:111
-#: includes/admin-ui/pages/page-tools.php:859
+#: includes/admin-ui/pages/page-tools.php:860
 msgid "Remove loader"
 msgstr "Loader entfernen"
 
@@ -1991,16 +2007,16 @@ msgstr "Speichern oder verwerfen Sie zuerst Ihre Änderungen."
 #. translators: %s: rule key of an admin screen
 #: includes/admin-ui/class-altos-safety-check.php:252
 #, php-format
-msgid "Rules for an admin screen that no longer exists: %s"
-msgstr "Regeln für einen Admin-Bildschirm, den es nicht mehr gibt: %s"
+msgid "Rules for an admin screen that is not in the list: %s"
+msgstr "Regeln für einen Admin-Bildschirm, der nicht in der Liste steht: %s"
 
 #. translators: %d: number of rules
 #: includes/admin-ui/class-altos-safety-check.php:255
 #, php-format
-msgid "%d rule is stored for it and never applies."
-msgid_plural "%d rules are stored for it and never apply."
-msgstr[0] "Dafür ist %d Regel gespeichert, die nie greift."
-msgstr[1] "Dafür sind %d Regeln gespeichert, die nie greifen."
+msgid "%d rule is stored for it. It applies only when that screen opens, and Admin screens cannot show it. Reset all rules in Tools removes it, together with all other rules."
+msgid_plural "%d rules are stored for it. They apply only when that screen opens, and Admin screens cannot show them. Reset all rules in Tools removes them, together with all other rules."
+msgstr[0] "Dafür ist %d Regel gespeichert. Sie greift nur, wenn dieser Bildschirm geöffnet wird, und Admin-Bildschirme kann sie nicht anzeigen. „Alle Regeln zurücksetzen“ in den Werkzeugen entfernt sie, zusammen mit allen anderen Regeln."
+msgstr[1] "Dafür sind %d Regeln gespeichert. Sie greifen nur, wenn dieser Bildschirm geöffnet wird, und Admin-Bildschirme kann sie nicht anzeigen. „Alle Regeln zurücksetzen“ in den Werkzeugen entfernt sie, zusammen mit allen anderen Regeln."
 
 #: includes/admin-ui/class-altos-safety-check.php:259
 msgid "Open Admin screens"
@@ -2019,7 +2035,7 @@ msgstr "Verzögern wird bei Plugins ignoriert, von denen andere abhängen, daher
 #: includes/admin-ui/class-altos-safety-check.php:279
 #: includes/admin-ui/class-altos-safety-check.php:307
 #: includes/admin-ui/class-altos-safety-check.php:318
-#: includes/admin-ui/class-altos-safety-check.php:486
+#: includes/admin-ui/class-altos-safety-check.php:502
 msgid "Fix the rule"
 msgstr "Regel korrigieren"
 
@@ -2059,7 +2075,7 @@ msgstr "Bei diesen Anfragen werden nur ALTOS und geschützte Plugins geladen, ab
 
 #: includes/admin-ui/class-altos-safety-check.php:352
 #: includes/admin-ui/class-altos-safety-check.php:391
-#: includes/admin-ui/class-altos-safety-check.php:429
+#: includes/admin-ui/class-altos-safety-check.php:445
 msgid "Edit request types"
 msgstr "Anfragetypen bearbeiten"
 
@@ -2074,127 +2090,139 @@ msgid "These plugins send form e-mails, run integrations or mail queues on cron.
 msgstr "Diese Plugins senden Formular-E-Mails, führen Integrationen oder Mail-Warteschlangen per Cron aus. Solange Cron sie überspringt, schlagen diese Aufgaben fehl und die E-Mails gehen verloren. Erlauben Sie sie für Cron."
 
 #. translators: %s: plugin name
-#: includes/admin-ui/class-altos-safety-check.php:425
+#: includes/admin-ui/class-altos-safety-check.php:431
+#, php-format
+msgid "The REST blacklist blocks the routes of %s"
+msgstr "Die REST-Sperrliste blockiert die Routen von %s"
+
+#. translators: %s: plugin name
+#: includes/admin-ui/class-altos-safety-check.php:433
 #, php-format
 msgid "The REST allow list leaves out the routes of %s"
 msgstr "Die REST-Erlaubnisliste lässt die Routen von %s aus"
 
 #. translators: %s: REST namespaces
-#: includes/admin-ui/class-altos-safety-check.php:427
+#: includes/admin-ui/class-altos-safety-check.php:439
+#, php-format
+msgid "Its REST routes (%s) answer 404 for everyone, also for services that report to the site, for example payment gateways. Remove the plugin from the blacklist or add a namespace rule for it."
+msgstr "Seine REST-Routen (%s) antworten allen mit 404, auch Diensten, die der Website etwas melden, zum Beispiel Zahlungsanbietern. Entfernen Sie das Plugin von der Sperrliste oder legen Sie eine Namespace-Regel dafür an."
+
+#. translators: %s: REST namespaces
+#: includes/admin-ui/class-altos-safety-check.php:441
 #, php-format
 msgid "Its REST routes (%s) answer 404 for every visitor too, for example form submissions or consent and measurement calls. Add the plugin to the allow list or a namespace rule for it."
 msgstr "Seine REST-Routen (%s) antworten auch allen Besuchern mit 404, zum Beispiel beim Absenden von Formularen oder bei Einwilligungs- und Messaufrufen. Fügen Sie das Plugin zur Erlaubnisliste hinzu oder legen Sie eine Namespace-Regel dafür an."
 
-#: includes/admin-ui/class-altos-safety-check.php:438
+#: includes/admin-ui/class-altos-safety-check.php:454
 msgid "Frontend filtering is off, so this applies once you turn it on."
 msgstr "Die Frontend-Filterung ist aus, das gilt also erst, wenn Sie sie einschalten."
 
-#: includes/admin-ui/class-altos-safety-check.php:444
+#: includes/admin-ui/class-altos-safety-check.php:460
 msgid "Default (all page types)"
 msgstr "Standard (alle Seitentypen)"
 
 #. translators: %s: page type
-#: includes/admin-ui/class-altos-safety-check.php:464
+#: includes/admin-ui/class-altos-safety-check.php:480
 #, php-format
 msgid "The allow list of %s loads no plugin"
 msgstr "Die Freigabeliste von %s lädt kein Plugin"
 
-#: includes/admin-ui/class-altos-safety-check.php:465
+#: includes/admin-ui/class-altos-safety-check.php:481
 msgid "Only ALTOS and protected plugins load on these pages. Set the plugins they need to Enable or choose another mode."
 msgstr "Auf diesen Seiten werden nur ALTOS und geschützte Plugins geladen. Setzen Sie die benötigten Plugins auf „Aktivieren“ oder wählen Sie einen anderen Modus."
 
-#: includes/admin-ui/class-altos-safety-check.php:467
+#: includes/admin-ui/class-altos-safety-check.php:483
 msgid "Edit frontend rules"
 msgstr "Frontend-Regeln bearbeiten"
 
 #. translators: 1: plugin name, 2: page type, 3: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:482
+#: includes/admin-ui/class-altos-safety-check.php:498
 #, php-format
 msgid "%1$s is set to Enable on %2$s, but %3$s is skipped there"
 msgstr "%1$s ist auf %2$s auf „Aktivieren“ gesetzt, aber %3$s wird dort übersprungen"
 
 #. translators: %s: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:484
+#: includes/admin-ui/class-altos-safety-check.php:500
 #, php-format
 msgid "It needs %s, so the dependency cascade skips it too. Enable the parent on this page type as well."
 msgstr "Es benötigt %s, daher überspringt es die Abhängigkeitskaskade ebenfalls. Aktivieren Sie das übergeordnete Plugin auch für diesen Seitentyp."
 
 #. translators: %s: list of page types, for example Cart
-#: includes/admin-ui/class-altos-safety-check.php:513
+#: includes/admin-ui/class-altos-safety-check.php:529
 #, php-format
 msgid "WooCommerce is skipped on shop pages while the WooCommerce protection is off: %s"
 msgstr "WooCommerce wird auf Shop-Seiten übersprungen, solange der WooCommerce-Schutz aus ist: %s"
 
 #. translators: %s: list of plugin names
-#: includes/admin-ui/class-altos-safety-check.php:515
+#: includes/admin-ui/class-altos-safety-check.php:531
 #, php-format
 msgid "Skipped there: %s. Cart, checkout and account pages can break. Turn the protection back on or allow these plugins."
 msgstr "Dort übersprungen: %s. Warenkorb-, Kassen- und Kontoseiten können dadurch ausfallen. Schalten Sie den Schutz wieder ein oder erlauben Sie diese Plugins."
 
-#: includes/admin-ui/class-altos-safety-check.php:517
+#: includes/admin-ui/class-altos-safety-check.php:533
 msgid "Open frontend settings"
 msgstr "Frontend-Einstellungen öffnen"
 
 #. translators: %s: plugin file
-#: includes/admin-ui/class-altos-safety-check.php:540
+#: includes/admin-ui/class-altos-safety-check.php:556
 #, php-format
 msgid "Rules for a plugin that is not installed: %s"
 msgstr "Regeln für ein nicht installiertes Plugin: %s"
 
 #. translators: %s: list of places
-#: includes/admin-ui/class-altos-safety-check.php:542
+#: includes/admin-ui/class-altos-safety-check.php:558
 #, php-format
 msgid "Stored in: %s. They do nothing until the plugin is installed again; remove them to keep the rules tidy."
 msgstr "Gespeichert in: %s. Sie bewirken nichts, bis das Plugin wieder installiert ist. Entfernen Sie sie, um die Regeln übersichtlich zu halten."
 
-#: includes/admin-ui/class-altos-safety-check.php:544
-#: includes/admin-ui/class-altos-safety-check.php:556
+#: includes/admin-ui/class-altos-safety-check.php:560
+#: includes/admin-ui/class-altos-safety-check.php:572
 msgid "Review the rules"
 msgstr "Regeln prüfen"
 
 #. translators: %s: plugin name
-#: includes/admin-ui/class-altos-safety-check.php:552
+#: includes/admin-ui/class-altos-safety-check.php:568
 #, php-format
 msgid "%s is protected, but rules block or defer it"
 msgstr "%s ist geschützt, aber Regeln blockieren oder verzögern es"
 
 #. translators: %s: list of places
-#: includes/admin-ui/class-altos-safety-check.php:554
+#: includes/admin-ui/class-altos-safety-check.php:570
 #, php-format
 msgid "Stored in: %s. Protected plugins always load, so these rules are ignored. Remove them or remove the protection."
 msgstr "Gespeichert in: %s. Geschützte Plugins werden immer geladen, daher werden diese Regeln ignoriert. Entfernen Sie die Regeln oder den Schutz."
 
-#: includes/admin-ui/class-altos-safety-check.php:566
+#: includes/admin-ui/class-altos-safety-check.php:582
 msgid "No admin menu snapshot is stored"
 msgstr "Es ist kein Snapshot des Admin-Menüs gespeichert"
 
-#: includes/admin-ui/class-altos-safety-check.php:566
+#: includes/admin-ui/class-altos-safety-check.php:582
 msgid "The admin menu snapshot is out of date"
 msgstr "Der Snapshot des Admin-Menüs ist veraltet"
 
-#: includes/admin-ui/class-altos-safety-check.php:567
+#: includes/admin-ui/class-altos-safety-check.php:583
 msgid "Skipped plugins may lose their admin menu items until the snapshot is captured again."
 msgstr "Übersprungene Plugins können ihre Admin-Menüeinträge verlieren, bis der Snapshot neu erfasst wird."
 
-#: includes/admin-ui/class-altos-safety-check.php:569
+#: includes/admin-ui/class-altos-safety-check.php:585
 #: includes/admin-ui/templates/views/dependencies.php:107
 msgid "Rebuild snapshot"
 msgstr "Snapshot neu erstellen"
 
 #. translators: %d: number of further places
 #. translators: %d: number of further changes
-#: includes/admin-ui/class-altos-safety-check.php:590
-#: includes/admin-ui/pages/page-tools.php:702
+#: includes/admin-ui/class-altos-safety-check.php:606
+#: includes/admin-ui/pages/page-tools.php:703
 #, php-format
 msgid "and %d more"
 msgstr "und %d weitere"
 
-#: includes/admin-ui/class-altos-safety-check.php:609
+#: includes/admin-ui/class-altos-safety-check.php:625
 msgid "Global (all admin screens)"
 msgstr "Global (alle Admin-Bildschirme)"
 
 #. translators: %s: screen group
-#: includes/admin-ui/class-altos-safety-check.php:613
+#: includes/admin-ui/class-altos-safety-check.php:629
 #, php-format
 msgid "the %s group"
 msgstr "die Gruppe %s"
@@ -2350,107 +2378,107 @@ msgid "Safe mode & backup"
 msgstr "Abgesicherter Modus und Sicherung"
 
 #. translators: 1: plugin name, 2: request type like AJAX or REST API
-#: includes/admin-ui/class-altos-simple-mode.php:203
+#: includes/admin-ui/class-altos-simple-mode.php:205
 #, php-format
 msgid "Don't load %1$s on %2$s requests"
 msgstr "%1$s bei %2$s-Anfragen nicht laden"
 
 #. translators: 1: plugin name, 2: admin screen
-#: includes/admin-ui/class-altos-simple-mode.php:208
+#: includes/admin-ui/class-altos-simple-mode.php:210
 #, php-format
 msgid "Load %1$s a moment later on %2$s"
 msgstr "%1$s auf %2$s einen Moment später laden"
 
 #. translators: 1: plugin name, 2: admin screen
-#: includes/admin-ui/class-altos-simple-mode.php:211
+#: includes/admin-ui/class-altos-simple-mode.php:213
 #, php-format
 msgid "Don't load %1$s on %2$s"
 msgstr "%1$s auf %2$s nicht laden"
 
-#: includes/admin-ui/class-altos-simple-mode.php:291
+#: includes/admin-ui/class-altos-simple-mode.php:293
 msgid "Keeps everything above working."
 msgstr "Hält alles oben Genannte funktionsfähig."
 
-#: includes/admin-ui/class-altos-simple-mode.php:293
+#: includes/admin-ui/class-altos-simple-mode.php:295
 msgid "Every plugin loads on this screen."
 msgstr "Auf diesem Bildschirm werden alle Plugins geladen."
 
-#: includes/admin-ui/class-altos-simple-mode.php:295
+#: includes/admin-ui/class-altos-simple-mode.php:297
 msgid "Required on every screen, so it always loads."
 msgstr "Auf jedem Bildschirm erforderlich, daher wird es immer geladen."
 
-#: includes/admin-ui/class-altos-simple-mode.php:297
+#: includes/admin-ui/class-altos-simple-mode.php:299
 msgid "Set by the network administrator, this site cannot change it."
 msgstr "Vom Netzwerkadministrator festgelegt, diese Website kann es nicht ändern."
 
 #. translators: %s: name of the plugin it needs
-#: includes/admin-ui/class-altos-simple-mode.php:300
+#: includes/admin-ui/class-altos-simple-mode.php:302
 #, php-format
 msgid "Off here because %s is off, it needs it."
 msgstr "Hier aus, weil %s aus ist und es dieses benötigt."
 
-#: includes/admin-ui/class-altos-simple-mode.php:302
+#: includes/admin-ui/class-altos-simple-mode.php:304
 msgid "Loads anyway until ALTOS knows which add-ons need it."
 msgstr "Wird trotzdem geladen, bis ALTOS weiß, welche Erweiterungen es benötigen."
 
 #. translators: %d: number of add-ons
-#: includes/admin-ui/class-altos-simple-mode.php:306
+#: includes/admin-ui/class-altos-simple-mode.php:308
 #, php-format
 msgid "Not needed here. Its %d add-on is turned off with it."
 msgid_plural "Not needed here. Its %d add-ons are turned off with it."
 msgstr[0] "Hier nicht benötigt. Die zugehörige Erweiterung (%d) wird mit ausgeschaltet."
 msgstr[1] "Hier nicht benötigt. Die zugehörigen Erweiterungen (%d) werden mit ausgeschaltet."
 
-#: includes/admin-ui/class-altos-simple-mode.php:308
-#: includes/admin-ui/class-altos-simple-mode.php:329
+#: includes/admin-ui/class-altos-simple-mode.php:310
+#: includes/admin-ui/class-altos-simple-mode.php:331
 msgid "Not needed here."
 msgstr "Hier nicht benötigt."
 
-#: includes/admin-ui/class-altos-simple-mode.php:310
+#: includes/admin-ui/class-altos-simple-mode.php:312
 msgid "Loads a moment later, after the screen opens, so you don't wait for it."
 msgstr "Wird einen Moment später geladen, nachdem sich der Bildschirm geöffnet hat, sodass Sie nicht darauf warten."
 
-#: includes/admin-ui/class-altos-simple-mode.php:312
-#: includes/admin-ui/class-altos-simple-mode.php:328
+#: includes/admin-ui/class-altos-simple-mode.php:314
+#: includes/admin-ui/class-altos-simple-mode.php:330
 msgid "Loads on this screen."
 msgstr "Wird auf diesem Bildschirm geladen."
 
 #. translators: %s: time in seconds
-#: includes/admin-ui/class-altos-simple-mode.php:332
+#: includes/admin-ui/class-altos-simple-mode.php:334
 #: includes/admin-ui/templates/views/overview-simple.php:157
 #, php-format
 msgid "saves %s"
 msgstr "spart %s"
 
 #. translators: %s: time in seconds
-#: includes/admin-ui/class-altos-simple-mode.php:334
+#: includes/admin-ui/class-altos-simple-mode.php:336
 #, php-format
 msgid "adds %s"
 msgstr "fügt %s hinzu"
 
 #. translators: 1: plugin name, 2: time in seconds
-#: includes/admin-ui/class-altos-simple-mode.php:358
-#, php-format
-msgid "%1$s loads on few screens and may not be needed here. Turning it off saves %2$s."
-msgstr "%1$s wird nur auf wenigen Bildschirmen geladen und hier möglicherweise nicht benötigt. Ausschalten spart %2$s."
-
-#. translators: %s: plugin name
 #: includes/admin-ui/class-altos-simple-mode.php:360
 #, php-format
-msgid "%s loads on few screens and may not be needed here."
-msgstr "%s wird nur auf wenigen Bildschirmen geladen und hier möglicherweise nicht benötigt."
+msgid "%1$s loads only on some of the measured screens and may not be needed here. Turning it off saves %2$s."
+msgstr "%1$s wird nur auf einigen der gemessenen Bildschirme geladen und hier möglicherweise nicht benötigt. Ausschalten spart %2$s."
 
-#: includes/admin-ui/class-altos-simple-mode.php:400
+#. translators: %s: plugin name
+#: includes/admin-ui/class-altos-simple-mode.php:362
+#, php-format
+msgid "%s loads only on some of the measured screens and may not be needed here."
+msgstr "%s wird nur auf einigen der gemessenen Bildschirme geladen und hier möglicherweise nicht benötigt."
+
+#: includes/admin-ui/class-altos-simple-mode.php:402
 msgid "1 change, it applies the next time this screen opens"
 msgstr "1 Änderung, gilt, wenn dieser Bildschirm das nächste Mal geöffnet wird"
 
 #. translators: %d: number of unsaved changes
-#: includes/admin-ui/class-altos-simple-mode.php:402
+#: includes/admin-ui/class-altos-simple-mode.php:404
 #, php-format
 msgid "%d changes, they apply the next time this screen opens"
 msgstr "%d Änderungen, gelten, wenn dieser Bildschirm das nächste Mal geöffnet wird"
 
-#: includes/admin-ui/class-altos-simple-mode.php:409
+#: includes/admin-ui/class-altos-simple-mode.php:411
 #: includes/admin-ui/pages/page-change-log.php:348
 #: includes/admin-ui/pages/page-update-optimizer.php:106
 #: includes/admin-ui/templates/views/admin-screens-simple.php:114
@@ -2461,7 +2489,7 @@ msgstr "%d Änderungen, gelten, wenn dieser Bildschirm das nächste Mal geöffne
 msgid "On"
 msgstr "An"
 
-#: includes/admin-ui/class-altos-simple-mode.php:409
+#: includes/admin-ui/class-altos-simple-mode.php:411
 #: includes/admin-ui/pages/page-change-log.php:348
 #: includes/admin-ui/pages/page-update-optimizer.php:107
 #: includes/admin-ui/templates/views/admin-screens-simple.php:114
@@ -2473,30 +2501,30 @@ msgstr "An"
 msgid "Off"
 msgstr "Aus"
 
-#: includes/admin-ui/class-altos-simple-mode.php:415
-#: includes/class-sapm-core.php:1833
-#: includes/class-sapm-database.php:1712
+#: includes/admin-ui/class-altos-simple-mode.php:417
+#: includes/class-sapm-core.php:1960
+#: includes/class-sapm-database.php:1757
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: includes/admin-ui/class-altos-simple-mode.php:416
+#: includes/admin-ui/class-altos-simple-mode.php:418
 msgid "All posts"
 msgstr "Alle Beiträge"
 
-#: includes/admin-ui/class-altos-simple-mode.php:417
+#: includes/admin-ui/class-altos-simple-mode.php:419
 msgid "Edit post"
 msgstr "Beitrag bearbeiten"
 
-#: includes/admin-ui/class-altos-simple-mode.php:418
+#: includes/admin-ui/class-altos-simple-mode.php:420
 msgid "Media library"
 msgstr "Mediathek"
 
-#: includes/admin-ui/class-altos-simple-mode.php:419
+#: includes/admin-ui/class-altos-simple-mode.php:421
 msgid "Orders"
 msgstr "Bestellungen"
 
-#: includes/admin-ui/class-altos-simple-mode.php:420
-#: includes/class-sapm-database.php:1724
+#: includes/admin-ui/class-altos-simple-mode.php:422
+#: includes/class-sapm-database.php:1769
 msgid "Users"
 msgstr "Benutzer"
 
@@ -2539,8 +2567,8 @@ msgid "Show the age of update data"
 msgstr "Alter der Update-Daten anzeigen"
 
 #: includes/admin-ui/class-altos-ui-search.php:44
-#: includes/admin-ui/pages/page-overview.php:1040
-#: includes/admin-ui/pages/page-tools.php:835
+#: includes/admin-ui/pages/page-overview.php:1041
+#: includes/admin-ui/pages/page-tools.php:836
 #: includes/admin-ui/templates/network.php:47
 msgid "MU loader"
 msgstr "MU loader"
@@ -2622,8 +2650,8 @@ msgstr "Plugin"
 
 #: includes/admin-ui/class-altos-ui-store.php:239
 #: includes/admin-ui/class-altos-ui-store.php:242
-#: includes/admin-ui/class-altos-ui-store.php:324
-#: includes/admin-ui/class-altos-ui-store.php:544
+#: includes/admin-ui/class-altos-ui-store.php:316
+#: includes/admin-ui/class-altos-ui-store.php:564
 msgid "This setting cannot be saved here."
 msgstr "Diese Einstellung kann hier nicht gespeichert werden."
 
@@ -2633,99 +2661,95 @@ msgid "Nothing to save."
 msgstr "Nichts zu speichern."
 
 #: includes/admin-ui/class-altos-ui-store.php:256
-#: includes/admin-ui/class-altos-ui-store.php:293
+#: includes/admin-ui/class-altos-ui-store.php:289
 msgid "These settings are being saved somewhere else right now. Reload the page and try again."
 msgstr "Diese Einstellungen werden gerade an anderer Stelle gespeichert. Laden Sie die Seite neu und versuchen Sie es erneut."
 
-#: includes/admin-ui/class-altos-ui-store.php:343
-msgid "The settings could not be saved. Try again."
-msgstr "Die Einstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut."
-
-#: includes/admin-ui/class-altos-ui-store.php:434
-#: includes/admin-ui/pages/page-admin-screens.php:168
-#: includes/admin-ui/pages/page-admin-screens.php:1123
-#: includes/admin-ui/pages/page-suggestions.php:668
-#: includes/admin-ui/pages/page-suggestions.php:1122
-#: includes/admin-ui/pages/page-tools.php:944
+#: includes/admin-ui/class-altos-ui-store.php:454
+#: includes/admin-ui/pages/page-admin-screens.php:174
+#: includes/admin-ui/pages/page-admin-screens.php:1129
+#: includes/admin-ui/pages/page-suggestions.php:679
+#: includes/admin-ui/pages/page-suggestions.php:1147
+#: includes/admin-ui/pages/page-tools.php:945
 #: includes/class-altos-network.php:443
 #: includes/class-altos-network.php:575
 msgid "These settings were changed somewhere else in the meantime. Reload the page and make your changes again."
 msgstr "Diese Einstellungen wurden zwischenzeitlich an anderer Stelle geändert. Laden Sie die Seite neu und nehmen Sie Ihre Änderungen erneut vor."
 
-#: includes/admin-ui/class-altos-ui-store.php:484
+#: includes/admin-ui/class-altos-ui-store.php:504
 msgid "The page is out of date. Reload it and try again."
 msgstr "Die Seite ist veraltet. Laden Sie sie neu und versuchen Sie es erneut."
 
 #: includes/admin-ui/pages/page-admin-screens.php:134
-#: includes/admin-ui/pages/page-admin-screens.php:1006
-#: includes/admin-ui/pages/page-admin-screens.php:1102
-#: includes/admin-ui/pages/page-admin-screens.php:1114
+#: includes/admin-ui/pages/page-admin-screens.php:1012
+#: includes/admin-ui/pages/page-admin-screens.php:1108
+#: includes/admin-ui/pages/page-admin-screens.php:1120
 #: includes/class-altos-network.php:294
 #: includes/class-altos-network.php:361
 msgid "Unknown admin screen."
 msgstr "Unbekannter Admin-Bildschirm."
 
 #: includes/admin-ui/pages/page-admin-screens.php:137
-#: includes/admin-ui/pages/page-admin-screens.php:1009
+#: includes/admin-ui/pages/page-admin-screens.php:1015
 #: includes/class-altos-network.php:297
 msgid "Every plugin always loads on this screen, it has no rules."
 msgstr "Auf diesem Bildschirm werden immer alle Plugins geladen, er hat keine Regeln."
 
 #: includes/admin-ui/pages/page-admin-screens.php:153
-#: includes/admin-ui/pages/page-admin-screens.php:1014
+#: includes/admin-ui/pages/page-admin-screens.php:1020
 #: includes/admin-ui/pages/page-dependencies.php:180
 #: includes/class-altos-network.php:305
 #: includes/class-altos-network.php:364
 msgid "Unknown plugin."
 msgstr "Unbekanntes Plugin."
 
-#: includes/admin-ui/pages/page-admin-screens.php:170
+#: includes/admin-ui/pages/page-admin-screens.php:176
 msgid "Nothing to change."
 msgstr "Nichts zu ändern."
 
-#: includes/admin-ui/pages/page-admin-screens.php:182
+#: includes/admin-ui/pages/page-admin-screens.php:188
 msgid "Saved. The changes apply the next time this screen opens."
 msgstr "Gespeichert. Die Änderungen gelten, wenn dieser Bildschirm das nächste Mal geöffnet wird."
 
-#: includes/admin-ui/pages/page-admin-screens.php:217
-#: includes/admin-ui/pages/page-assets.php:307
-#: includes/admin-ui/pages/page-assets.php:440
-#: includes/admin-ui/pages/page-update-optimizer.php:247
+#: includes/admin-ui/pages/page-admin-screens.php:223
+#: includes/admin-ui/pages/page-assets.php:306
+#: includes/admin-ui/pages/page-assets.php:439
+#: includes/admin-ui/pages/page-update-optimizer.php:243
 msgid "WordPress core"
 msgstr "WordPress-Kern"
 
-#: includes/admin-ui/pages/page-admin-screens.php:218
+#: includes/admin-ui/pages/page-admin-screens.php:224
 #: includes/admin-ui/pages/page-frontend.php:179
 msgid "Content"
 msgstr "Inhalt"
 
-#: includes/admin-ui/pages/page-admin-screens.php:219
+#: includes/admin-ui/pages/page-admin-screens.php:225
 #: includes/admin-ui/pages/page-frontend.php:181
 msgid "WooCommerce"
 msgstr "WooCommerce"
 
-#: includes/admin-ui/pages/page-admin-screens.php:220
+#: includes/admin-ui/pages/page-admin-screens.php:226
 msgid "Custom post types"
 msgstr "Benutzerdefinierte Inhaltstypen"
 
-#: includes/admin-ui/pages/page-admin-screens.php:222
-#: includes/class-sapm-core.php:1859
+#: includes/admin-ui/pages/page-admin-screens.php:228
+#: includes/class-sapm-core.php:1986
 msgid "Plugin pages"
 msgstr "Plugin-Seiten"
 
-#: includes/admin-ui/pages/page-admin-screens.php:223
+#: includes/admin-ui/pages/page-admin-screens.php:229
 #: includes/admin-ui/pages/page-assets.php:163
-#: includes/admin-ui/pages/page-assets.php:316
+#: includes/admin-ui/pages/page-assets.php:315
 #: includes/admin-ui/pages/page-frontend.php:183
 msgid "Other"
 msgstr "Sonstige"
 
-#: includes/admin-ui/pages/page-admin-screens.php:906
+#: includes/admin-ui/pages/page-admin-screens.php:912
 #: includes/admin-ui/templates/views/admin-screens.php:423
 msgid "Override"
 msgstr "Überschreibung"
 
-#: includes/admin-ui/pages/page-admin-screens.php:909
+#: includes/admin-ui/pages/page-admin-screens.php:915
 #: includes/admin-ui/templates/views/admin-screens.php:410
 #: includes/admin-ui/templates/views/admin-screens.php:442
 #: includes/admin-ui/templates/views/network-rules.php:140
@@ -2733,151 +2757,150 @@ msgid "No rule, loads"
 msgstr "Keine Regel, wird geladen"
 
 #. translators: %s: name of the parent plugin
-#: includes/admin-ui/pages/page-admin-screens.php:912
+#: includes/admin-ui/pages/page-admin-screens.php:918
 #: includes/admin-ui/templates/views/admin-screens.php:419
 #, php-format
 msgid "Blocked with %s"
 msgstr "Blockiert mit %s"
 
 #. translators: %s: list of plugin names
-#: includes/admin-ui/pages/page-admin-screens.php:914
+#: includes/admin-ui/pages/page-admin-screens.php:920
 #: includes/admin-ui/templates/views/admin-screens.php:350
 #, php-format
 msgid "Also blocked here, they need this plugin: %s"
 msgstr "Hier ebenfalls blockiert, sie benötigen dieses Plugin: %s"
 
-#: includes/admin-ui/pages/page-admin-screens.php:915
+#: includes/admin-ui/pages/page-admin-screens.php:921
 #: includes/admin-ui/templates/views/admin-screens.php:355
 msgid "Loads anyway: the dependency map is not built yet, so blocking this parent plugin is ignored."
 msgstr "Wird trotzdem geladen: Die Abhängigkeitskarte ist noch nicht erstellt, daher wird das Blockieren dieses übergeordneten Plugins ignoriert."
 
 #. translators: %s: number of all active plugins
-#: includes/admin-ui/pages/page-admin-screens.php:918
+#: includes/admin-ui/pages/page-admin-screens.php:924
 #: includes/admin-ui/templates/views/admin-screens.php:194
 #, php-format
 msgid "of %s"
 msgstr "von %s"
 
 #. translators: %d: number of deferred plugins
-#: includes/admin-ui/pages/page-admin-screens.php:920
+#: includes/admin-ui/pages/page-admin-screens.php:926
 #: includes/admin-ui/templates/views/admin-screens.php:197
 #, php-format
 msgid "%d deferred"
 msgstr "%d verzögert"
 
 #. translators: 1: plugins shown, 2: all plugins
-#: includes/admin-ui/pages/page-admin-screens.php:922
+#: includes/admin-ui/pages/page-admin-screens.php:928
 #, php-format
 msgid "%1$s of %2$s plugins"
 msgstr "%1$s von %2$s Plugins"
 
-#: includes/admin-ui/pages/page-admin-screens.php:924
+#: includes/admin-ui/pages/page-admin-screens.php:930
 msgid "Rules changed somewhere else"
 msgstr "Regeln an anderer Stelle geändert"
 
-#: includes/admin-ui/pages/page-admin-screens.php:925
+#: includes/admin-ui/pages/page-admin-screens.php:931
 msgid "Another tab or user saved rules since this page was loaded. Reload the page to see them, then make your changes again. Your unsaved changes here will be lost."
 msgstr "Ein anderer Tab oder Benutzer hat seit dem Laden dieser Seite Regeln gespeichert. Laden Sie die Seite neu, um sie zu sehen, und nehmen Sie Ihre Änderungen dann erneut vor. Ihre nicht gespeicherten Änderungen gehen dabei verloren."
 
-#: includes/admin-ui/pages/page-admin-screens.php:926
-#: includes/admin-ui/pages/page-assets.php:351
-#: includes/admin-ui/pages/page-conditions.php:705
+#: includes/admin-ui/pages/page-admin-screens.php:932
+#: includes/admin-ui/pages/page-assets.php:350
+#: includes/admin-ui/pages/page-conditions.php:706
 #: includes/admin-ui/pages/page-frontend.php:496
 #: includes/admin-ui/pages/page-request-types.php:235
 msgid "Reload page"
 msgstr "Seite neu laden"
 
-#: includes/admin-ui/pages/page-admin-screens.php:927
+#: includes/admin-ui/pages/page-admin-screens.php:933
 msgid "Save or discard your changes first, Copy rules to... copies the saved rules."
 msgstr "Speichern oder verwerfen Sie zuerst Ihre Änderungen, denn „Regeln kopieren nach...“ kopiert die gespeicherten Regeln."
 
-#: includes/admin-ui/pages/page-admin-screens.php:928
+#: includes/admin-ui/pages/page-admin-screens.php:934
 msgid "Choose at least one screen or group."
 msgstr "Wählen Sie mindestens einen Bildschirm oder eine Gruppe."
 
 #. translators: %s: where the rule comes from (group name or Global)
 #. translators: %s: Global or a group of screens
-#: includes/admin-ui/pages/page-admin-screens.php:930
+#: includes/admin-ui/pages/page-admin-screens.php:936
 #: includes/admin-ui/templates/views/admin-screens.php:440
 #: includes/admin-ui/templates/views/network-rules.php:138
 #, php-format
 msgid "Inherited: %s"
 msgstr "Geerbt: %s"
 
-#: includes/admin-ui/pages/page-admin-screens.php:931
+#: includes/admin-ui/pages/page-admin-screens.php:937
 msgid "Override, unsaved"
 msgstr "Überschreibung, nicht gespeichert"
 
-#: includes/admin-ui/pages/page-admin-screens.php:932
+#: includes/admin-ui/pages/page-admin-screens.php:938
 msgid "Suggested, unsaved"
 msgstr "Vorgeschlagen, nicht gespeichert"
 
 #. translators: %s: Block or Defer
-#: includes/admin-ui/pages/page-admin-screens.php:934
+#: includes/admin-ui/pages/page-admin-screens.php:940
 #: includes/admin-ui/templates/views/admin-screens.php:429
 #, php-format
 msgid "Suggested: %s"
 msgstr "Vorgeschlagen: %s"
 
-#: includes/admin-ui/pages/page-admin-screens.php:935
+#: includes/admin-ui/pages/page-admin-screens.php:941
 #: includes/admin-ui/templates/views/admin-screens.php:426
 msgid "ALTOS suggests this rule. Click to set it, then save."
 msgstr "ALTOS schlägt diese Regel vor. Zum Übernehmen klicken, dann speichern."
 
 #. translators: %d: number of conditional rules
-#: includes/admin-ui/pages/page-admin-screens.php:937
+#: includes/admin-ui/pages/page-admin-screens.php:943
 #: includes/admin-ui/templates/views/admin-screens.php:435
 #, php-format
 msgid "Condition: %d rules"
 msgstr "Bedingung: %d Regeln"
 
-#: includes/admin-ui/pages/page-admin-screens.php:938
+#: includes/admin-ui/pages/page-admin-screens.php:944
 #: includes/admin-ui/templates/views/admin-screens.php:433
 msgid "Condition: 1 rule"
 msgstr "Bedingung: 1 Regel"
 
 #. translators: 1: plugins shown, 2: all plugins
-#: includes/admin-ui/pages/page-admin-screens.php:940
+#: includes/admin-ui/pages/page-admin-screens.php:946
 #: includes/admin-ui/templates/views/admin-screens.php:469
 #, php-format
 msgid "%1$s of %2$s plugins, sorted by cost on this screen"
 msgstr "%1$s von %2$s Plugins, sortiert nach Last auf diesem Bildschirm"
 
 #. translators: 1: plugins shown, 2: all plugins
-#: includes/admin-ui/pages/page-admin-screens.php:942
+#: includes/admin-ui/pages/page-admin-screens.php:948
 #: includes/admin-ui/templates/views/admin-screens.php:471
 #, php-format
 msgid "%1$s of %2$s plugins, sorted by name"
 msgstr "%1$s von %2$s Plugins, sortiert nach Name"
 
 #. translators: %d: number of all plugins
-#: includes/admin-ui/pages/page-admin-screens.php:944
+#: includes/admin-ui/pages/page-admin-screens.php:950
 #: includes/admin-ui/templates/views/admin-screens.php:478
 #, php-format
 msgid "Show all %d"
 msgstr "Alle %d anzeigen"
 
-#: includes/admin-ui/pages/page-admin-screens.php:1017
+#: includes/admin-ui/pages/page-admin-screens.php:1023
 msgid "ALTOS always loads, it cannot have a rule."
 msgstr "ALTOS wird immer geladen und kann keine Regel haben."
 
-#: includes/admin-ui/pages/page-admin-screens.php:1020
+#: includes/admin-ui/pages/page-admin-screens.php:1026
 #: includes/class-altos-network.php:301
 msgid "Unknown rule state."
 msgstr "Unbekannter Regelstatus."
 
-#: includes/admin-ui/pages/page-admin-screens.php:1029
+#: includes/admin-ui/pages/page-admin-screens.php:1035
 #: includes/class-altos-network.php:314
-#: includes/class-sapm-admin.php:143
 msgid "Other plugins may depend on this plugin, so it cannot be deferred. Load or block it instead."
 msgstr "Andere Plugins können von diesem Plugin abhängen, daher kann es nicht verzögert werden. Lade es oder blockiere es."
 
-#: includes/admin-ui/pages/page-admin-screens.php:1108
+#: includes/admin-ui/pages/page-admin-screens.php:1114
 msgid "Choose at least one screen or group to copy to."
 msgstr "Wählen Sie mindestens einen Bildschirm oder eine Gruppe als Ziel zum Kopieren."
 
 #. translators: %d: number of rules
-#: includes/admin-ui/pages/page-admin-screens.php:1146
+#: includes/admin-ui/pages/page-admin-screens.php:1152
 #, php-format
 msgid "%d rule of a protected plugin was skipped."
 msgid_plural "%d rules of protected plugins were skipped."
@@ -2885,21 +2908,21 @@ msgstr[0] "%d Regel eines geschützten Plugins wurde übersprungen."
 msgstr[1] "%d Regeln geschützter Plugins wurden übersprungen."
 
 #. translators: %d: number of rules
-#: includes/admin-ui/pages/page-admin-screens.php:1180
+#: includes/admin-ui/pages/page-admin-screens.php:1186
 #, php-format
 msgid "%d rule set by the network administrator was left as it is."
 msgid_plural "%d rules set by the network administrator were left as they are."
 msgstr[0] "%d vom Netzwerkadministrator festgelegte Regel wurde unverändert gelassen."
 msgstr[1] "%d vom Netzwerkadministrator festgelegte Regeln wurden unverändert gelassen."
 
-#: includes/admin-ui/pages/page-admin-screens.php:1195
+#: includes/admin-ui/pages/page-admin-screens.php:1201
 msgid "Nothing to copy, the target already has these rules."
 msgid_plural "Nothing to copy, the targets already have these rules."
 msgstr[0] "Nichts zu kopieren, das Ziel hat diese Regeln bereits."
 msgstr[1] "Nichts zu kopieren, die Ziele haben diese Regeln bereits."
 
 #. translators: %d: number of screens or groups
-#: includes/admin-ui/pages/page-admin-screens.php:1215
+#: includes/admin-ui/pages/page-admin-screens.php:1221
 #, php-format
 msgid "Rules copied to %d screen or group."
 msgid_plural "Rules copied to %d screens or groups."
@@ -2918,189 +2941,192 @@ msgstr "WordPress"
 msgid "Inline or alias"
 msgstr "Inline oder Alias"
 
-#: includes/admin-ui/pages/page-assets.php:297
+#: includes/admin-ui/pages/page-assets.php:296
+#: includes/class-altos-transfer.php:1194
+#: includes/class-altos-transfer.php:1195
 msgid "Dequeue"
 msgstr "Dequeue"
 
-#: includes/admin-ui/pages/page-assets.php:299
+#: includes/admin-ui/pages/page-assets.php:298
+#: includes/class-altos-transfer.php:1197
 msgid "Async"
 msgstr "Async"
 
 #. translators: %s: rule of all page types (Dequeue, Defer or Async)
-#: includes/admin-ui/pages/page-assets.php:301
+#: includes/admin-ui/pages/page-assets.php:300
 #, php-format
 msgid "Default (%s)"
 msgstr "Standard (%s)"
 
-#: includes/admin-ui/pages/page-assets.php:302
-#: includes/admin-ui/pages/page-conditions.php:719
+#: includes/admin-ui/pages/page-assets.php:301
+#: includes/admin-ui/pages/page-conditions.php:720
 #: includes/admin-ui/templates/views/assets.php:96
 #: includes/admin-ui/templates/views/conditions.php:102
 #: includes/admin-ui/templates/views/frontend.php:293
 msgid "All page types"
 msgstr "Alle Seitentypen"
 
-#: includes/admin-ui/pages/page-assets.php:303
+#: includes/admin-ui/pages/page-assets.php:302
 msgid "Script"
 msgstr "Skript"
 
-#: includes/admin-ui/pages/page-assets.php:304
+#: includes/admin-ui/pages/page-assets.php:303
 msgid "Style"
 msgstr "Stylesheet"
 
-#: includes/admin-ui/pages/page-assets.php:306
-#: includes/admin-ui/pages/page-assets.php:439
+#: includes/admin-ui/pages/page-assets.php:305
+#: includes/admin-ui/pages/page-assets.php:438
 msgid "jQuery"
 msgstr "jQuery"
 
-#: includes/admin-ui/pages/page-assets.php:309
-#: includes/admin-ui/pages/page-assets.php:442
+#: includes/admin-ui/pages/page-assets.php:308
+#: includes/admin-ui/pages/page-assets.php:441
 msgid "WooCommerce page"
 msgstr "WooCommerce-Seite"
 
-#: includes/admin-ui/pages/page-assets.php:311
+#: includes/admin-ui/pages/page-assets.php:310
 msgid "Dependency"
 msgstr "Abhängigkeit"
 
 #. translators: %s: list of asset handles
-#: includes/admin-ui/pages/page-assets.php:313
+#: includes/admin-ui/pages/page-assets.php:312
 #, php-format
 msgid "Needed by %s"
 msgstr "Benötigt von %s"
 
 #. translators: %d: assets of the group with a rule on this page type
-#: includes/admin-ui/pages/page-assets.php:315
+#: includes/admin-ui/pages/page-assets.php:314
 #, php-format
 msgid "%d with a rule"
 msgstr "%d mit Regel"
 
 #. translators: %s: list of asset handles
-#: includes/admin-ui/pages/page-assets.php:318
+#: includes/admin-ui/pages/page-assets.php:317
 #, php-format
 msgid "Needs %s"
 msgstr "Benötigt %s"
 
 #. translators: %s: list of asset handles
-#: includes/admin-ui/pages/page-assets.php:320
+#: includes/admin-ui/pages/page-assets.php:319
 #, php-format
 msgid "Still loads: %s need it"
 msgstr "Wird weiterhin geladen: %s benötigen es"
 
-#: includes/admin-ui/pages/page-assets.php:321
+#: includes/admin-ui/pages/page-assets.php:320
 msgid "Dequeued on the recorded visit"
 msgstr "Beim aufgezeichneten Besuch per Dequeue entfernt"
 
-#: includes/admin-ui/pages/page-assets.php:322
+#: includes/admin-ui/pages/page-assets.php:321
 msgid "Not recorded on this page type yet"
 msgstr "Auf diesem Seitentyp noch nicht erfasst"
 
 #. translators: %s: asset handle
-#: includes/admin-ui/pages/page-assets.php:326
+#: includes/admin-ui/pages/page-assets.php:325
 #, php-format
 msgid "Other assets need %s"
 msgstr "Andere Assets benötigen %s"
 
 #. translators: 1: rule (Dequeue or Defer), 2: list of asset handles
-#: includes/admin-ui/pages/page-assets.php:328
+#: includes/admin-ui/pages/page-assets.php:327
 #, php-format
 msgid "%2$s need it and would break. %1$s them as well?"
 msgstr "%2$s benötigen es und würden nicht mehr funktionieren. Auch mit „%1$s“ behandeln?"
 
 #. translators: %s: rule (Dequeue or Defer)
-#: includes/admin-ui/pages/page-assets.php:330
+#: includes/admin-ui/pages/page-assets.php:329
 #, php-format
 msgid "%s all"
 msgstr "Alle mit „%s“ behandeln"
 
 #. translators: 1: asset handle, 2: list of asset handles
-#: includes/admin-ui/pages/page-assets.php:332
+#: includes/admin-ui/pages/page-assets.php:331
 #, php-format
 msgid "%1$s cannot be changed: protected assets need it (%2$s)."
 msgstr "%1$s kann nicht geändert werden: Geschützte Assets benötigen es (%2$s)."
 
 #. translators: 1: asset handle, 2: list of asset handles
-#: includes/admin-ui/pages/page-assets.php:334
-#: includes/admin-ui/pages/page-assets.php:489
+#: includes/admin-ui/pages/page-assets.php:333
+#: includes/admin-ui/pages/page-assets.php:488
 #, php-format
 msgid "%1$s cannot load async: %2$s need it, and async scripts run in any order."
 msgstr "%1$s kann nicht asynchron geladen werden: %2$s benötigen es, und asynchrone Skripte laufen in beliebiger Reihenfolge."
 
 #. translators: %d: number of assets
-#: includes/admin-ui/pages/page-assets.php:336
+#: includes/admin-ui/pages/page-assets.php:335
 #, php-format
 msgid "%d scripts"
 msgstr "%d Skripte"
 
 #. translators: %d: number of assets
-#: includes/admin-ui/pages/page-assets.php:338
+#: includes/admin-ui/pages/page-assets.php:337
 #, php-format
 msgid "%d styles"
 msgstr "%d Stylesheets"
 
 #. translators: 1: time ago, 2: page path
-#: includes/admin-ui/pages/page-assets.php:340
+#: includes/admin-ui/pages/page-assets.php:339
 #, php-format
 msgid "Checked %1$s on %2$s"
 msgstr "%1$s geprüft am %2$s"
 
-#: includes/admin-ui/pages/page-assets.php:341
+#: includes/admin-ui/pages/page-assets.php:340
 msgid "just now"
 msgstr "gerade eben"
 
 #. translators: %d: minutes
-#: includes/admin-ui/pages/page-assets.php:343
+#: includes/admin-ui/pages/page-assets.php:342
 #, php-format
 msgid "%d min ago"
 msgstr "vor %d Min."
 
 #. translators: %d: hours
-#: includes/admin-ui/pages/page-assets.php:345
+#: includes/admin-ui/pages/page-assets.php:344
 #, php-format
 msgid "%d h ago"
 msgstr "vor %d Std."
 
 #. translators: %d: days
-#: includes/admin-ui/pages/page-assets.php:347
+#: includes/admin-ui/pages/page-assets.php:346
 #, php-format
 msgid "%d days ago"
 msgstr "vor %d Tagen"
 
-#: includes/admin-ui/pages/page-assets.php:348
+#: includes/admin-ui/pages/page-assets.php:347
 msgid "No visit of this page type was recorded yet."
 msgstr "Für diesen Seitentyp wurde noch kein Besuch aufgezeichnet."
 
-#: includes/admin-ui/pages/page-assets.php:349
+#: includes/admin-ui/pages/page-assets.php:348
 msgid "No asset matches the filter."
 msgstr "Kein Asset entspricht dem Filter."
 
-#: includes/admin-ui/pages/page-assets.php:350
+#: includes/admin-ui/pages/page-assets.php:349
 #: includes/admin-ui/pages/page-frontend.php:495
 #: includes/admin-ui/pages/page-request-types.php:234
 msgid "Changed somewhere else"
 msgstr "An anderer Stelle geändert"
 
-#: includes/admin-ui/pages/page-assets.php:372
+#: includes/admin-ui/pages/page-assets.php:371
 msgid "Asset rules saved."
 msgstr "Asset-Regeln gespeichert."
 
-#: includes/admin-ui/pages/page-assets.php:404
+#: includes/admin-ui/pages/page-assets.php:403
 msgid "Invalid asset handle in the rules."
 msgstr "Ungültiges Asset-Handle in den Regeln."
 
 #. translators: %s: asset handle
-#: includes/admin-ui/pages/page-assets.php:409
+#: includes/admin-ui/pages/page-assets.php:408
 #, php-format
 msgid "%s can have only one rule per page type."
 msgstr "%s kann pro Seitentyp nur eine Regel haben."
 
 #. translators: 1: asset handle, 2: reason (jQuery, WordPress core, ALTOS or WooCommerce page)
-#: includes/admin-ui/pages/page-assets.php:456
+#: includes/admin-ui/pages/page-assets.php:455
 #, php-format
 msgid "%1$s is protected (%2$s) and keeps loading as it is."
 msgstr "%1$s ist geschützt (%2$s) und wird unverändert weiter geladen."
 
 #. translators: 1: asset handle, 2: list of asset handles
-#: includes/admin-ui/pages/page-assets.php:492
+#: includes/admin-ui/pages/page-assets.php:491
 #, php-format
 msgid "%1$s is needed by %2$s. Give them the same rule or keep %1$s."
 msgstr "%1$s wird von %2$s benötigt. Geben Sie ihnen dieselbe Regel oder behalten Sie %1$s bei."
@@ -3151,13 +3177,14 @@ msgid "User %d"
 msgstr "Benutzer %d"
 
 #: includes/admin-ui/pages/page-change-log.php:474
-#: includes/admin-ui/pages/page-overview.php:1041
+#: includes/admin-ui/pages/page-overview.php:1042
 #: includes/admin-ui/templates/views/settings.php:43
-#: includes/class-altos-transfer.php:1167
+#: includes/class-altos-transfer.php:1304
 msgid "Logic fixes"
 msgstr "Logik-Korrekturen"
 
 #: includes/admin-ui/pages/page-change-log.php:476
+#: includes/class-altos-transfer.php:1301
 msgid "Admin features"
 msgstr "Backend-Funktionen"
 
@@ -3166,7 +3193,7 @@ msgid "Dismissed suggestions"
 msgstr "Verworfene Vorschläge"
 
 #: includes/admin-ui/pages/page-change-log.php:508
-#: includes/class-altos-change-log.php:445
+#: includes/class-altos-change-log.php:453
 msgid "You are not allowed to undo changes."
 msgstr "Sie dürfen Änderungen nicht rückgängig machen."
 
@@ -3180,12 +3207,12 @@ msgstr "Diese Änderung ist nicht mehr im Änderungsprotokoll."
 
 #: includes/admin-ui/pages/page-change-log.php:539
 #: includes/admin-ui/pages/page-change-log.php:640
-#: includes/class-altos-change-log.php:452
+#: includes/class-altos-change-log.php:460
 msgid "This change cannot be undone."
 msgstr "Diese Änderung kann nicht rückgängig gemacht werden."
 
 #: includes/admin-ui/pages/page-change-log.php:544
-#: includes/class-altos-change-log.php:456
+#: includes/class-altos-change-log.php:464
 msgid "Only a network administrator can undo a change of the network rules."
 msgstr "Nur ein Netzwerkadministrator kann eine Änderung der Netzwerkregeln rückgängig machen."
 
@@ -3219,7 +3246,7 @@ msgid "This setting was changed outside the change log after this change, so it 
 msgstr "Diese Einstellung wurde nach dieser Änderung außerhalb des Änderungsprotokolls geändert und kann daher nicht sicher rückgängig gemacht werden. Laden Sie die Seite neu."
 
 #: includes/admin-ui/pages/page-conditions.php:47
-#: includes/admin-ui/pages/page-conditions.php:696
+#: includes/admin-ui/pages/page-conditions.php:697
 #: includes/admin-ui/templates/views/conditions.php:56
 msgid "New condition"
 msgstr "Neue Bedingung"
@@ -3320,7 +3347,7 @@ msgstr "Bedingung %1$d für %2$s ist aktiv"
 
 #: includes/admin-ui/pages/page-conditions.php:326
 #: includes/admin-ui/templates/views/suggestions.php:339
-#: includes/class-altos-transfer.php:1178
+#: includes/class-altos-transfer.php:1360
 msgid "on"
 msgstr "auf"
 
@@ -3333,7 +3360,7 @@ msgid "when"
 msgstr "wenn"
 
 #: includes/admin-ui/pages/page-conditions.php:334
-#: includes/admin-ui/pages/page-conditions.php:683
+#: includes/admin-ui/pages/page-conditions.php:684
 msgid "and"
 msgstr "und"
 
@@ -3399,7 +3426,7 @@ msgid "Duplicate"
 msgstr "Duplizieren"
 
 #: includes/admin-ui/pages/page-conditions.php:400
-#: includes/admin-ui/pages/page-conditions.php:703
+#: includes/admin-ui/pages/page-conditions.php:704
 msgid "Delete"
 msgstr "Löschen"
 
@@ -3432,7 +3459,7 @@ msgid "user is %s"
 msgstr "Benutzer ist %s"
 
 #. translators: 1: milliseconds, 2: number of sampled requests
-#: includes/admin-ui/pages/page-conditions.php:620
+#: includes/admin-ui/pages/page-conditions.php:621
 #, php-format
 msgid "Measured: loads late in %1$s ms (%2$d sampled request). No samples of a normal load to compare yet."
 msgid_plural "Measured: loads late in %1$s ms (%2$d sampled requests). No samples of a normal load to compare yet."
@@ -3440,203 +3467,203 @@ msgstr[0] "Gemessen: lädt verzögert in %1$s ms (%2$d gemessene Anfrage). Noch 
 msgstr[1] "Gemessen: lädt verzögert in %1$s ms (%2$d gemessene Anfragen). Noch keine Messwerte eines normalen Ladevorgangs zum Vergleich."
 
 #. translators: 1: milliseconds of the late load, 2: milliseconds of a normal load, 3: signed difference in milliseconds, 4: number of sampled requests
-#: includes/admin-ui/pages/page-conditions.php:627
+#: includes/admin-ui/pages/page-conditions.php:628
 #, php-format
 msgid "Measured: loads late in %1$s ms instead of %2$s ms during startup, net change %3$s ms (%4$d sampled request)."
 msgid_plural "Measured: loads late in %1$s ms instead of %2$s ms during startup, net change %3$s ms (%4$d sampled requests)."
 msgstr[0] "Gemessen: lädt verzögert in %1$s ms statt in %2$s ms beim Start, Nettoänderung %3$s ms (%4$d gemessene Anfrage)."
 msgstr[1] "Gemessen: lädt verzögert in %1$s ms statt in %2$s ms beim Start, Nettoänderung %3$s ms (%4$d gemessene Anfragen)."
 
-#: includes/admin-ui/pages/page-conditions.php:642
+#: includes/admin-ui/pages/page-conditions.php:643
 #: includes/admin-ui/templates/views/conditions.php:96
 msgid "Admin and frontend"
 msgstr "Backend und Frontend"
 
-#: includes/admin-ui/pages/page-conditions.php:644
+#: includes/admin-ui/pages/page-conditions.php:645
 msgid "Frontend pages"
 msgstr "Frontend-Seiten"
 
-#: includes/admin-ui/pages/page-conditions.php:655
+#: includes/admin-ui/pages/page-conditions.php:656
 msgid "Everyone"
 msgstr "Alle"
 
-#: includes/admin-ui/pages/page-conditions.php:656
+#: includes/admin-ui/pages/page-conditions.php:657
 msgid "Logged out visitors"
 msgstr "Abgemeldete Besucher"
 
-#: includes/admin-ui/pages/page-conditions.php:657
+#: includes/admin-ui/pages/page-conditions.php:658
 msgid "Logged in users"
 msgstr "Angemeldete Benutzer"
 
 #. translators: 1: plugin name, 2: where (admin screens, frontend pages), 3: conditions
-#: includes/admin-ui/pages/page-conditions.php:675
+#: includes/admin-ui/pages/page-conditions.php:676
 #, php-format
 msgid "Block %1$s on %2$s when %3$s."
 msgstr "%1$s auf %2$s blockieren, wenn %3$s."
 
 #. translators: 1: plugin name, 2: where (admin screens, frontend pages)
-#: includes/admin-ui/pages/page-conditions.php:677
+#: includes/admin-ui/pages/page-conditions.php:678
 #, php-format
 msgid "Block %1$s on %2$s for every request."
 msgstr "%1$s auf %2$s bei jeder Anfrage blockieren."
 
 #. translators: 1: plugin name, 2: where (admin screens), 3: conditions
-#: includes/admin-ui/pages/page-conditions.php:679
+#: includes/admin-ui/pages/page-conditions.php:680
 #, php-format
 msgid "Defer %1$s on %2$s when %3$s."
 msgstr "%1$s auf %2$s verzögern, wenn %3$s."
 
 #. translators: 1: plugin name, 2: where (admin screens)
-#: includes/admin-ui/pages/page-conditions.php:681
+#: includes/admin-ui/pages/page-conditions.php:682
 #, php-format
 msgid "Defer %1$s on %2$s for every request."
 msgstr "%1$s auf %2$s bei jeder Anfrage verzögern."
 
-#: includes/admin-ui/pages/page-conditions.php:682
+#: includes/admin-ui/pages/page-conditions.php:683
 msgid "Other plugins depend on this plugin, so it cannot be deferred."
 msgstr "Andere Plugins hängen von diesem Plugin ab, daher kann es nicht verzögert werden."
 
-#: includes/admin-ui/pages/page-conditions.php:684
+#: includes/admin-ui/pages/page-conditions.php:685
 msgid "the chosen plugin"
 msgstr "das gewählte Plugin"
 
-#: includes/admin-ui/pages/page-conditions.php:685
+#: includes/admin-ui/pages/page-conditions.php:686
 msgid "admin screens and frontend pages"
 msgstr "Admin-Bildschirmen und Frontend-Seiten"
 
-#: includes/admin-ui/pages/page-conditions.php:687
+#: includes/admin-ui/pages/page-conditions.php:688
 msgid "frontend pages"
 msgstr "Frontend-Seiten"
 
-#: includes/admin-ui/pages/page-conditions.php:688
+#: includes/admin-ui/pages/page-conditions.php:689
 msgid "the device is mobile"
 msgstr "das Gerät ein Mobilgerät ist"
 
-#: includes/admin-ui/pages/page-conditions.php:689
+#: includes/admin-ui/pages/page-conditions.php:690
 msgid "the device is a desktop"
 msgstr "das Gerät ein Desktop ist"
 
-#: includes/admin-ui/pages/page-conditions.php:690
+#: includes/admin-ui/pages/page-conditions.php:691
 msgid "the visitor is logged out"
 msgstr "der Besucher abgemeldet ist"
 
-#: includes/admin-ui/pages/page-conditions.php:691
+#: includes/admin-ui/pages/page-conditions.php:692
 msgid "the visitor is logged in"
 msgstr "der Besucher angemeldet ist"
 
 #. translators: %s: role name
-#: includes/admin-ui/pages/page-conditions.php:693
+#: includes/admin-ui/pages/page-conditions.php:694
 #, php-format
 msgid "the user has the %s role"
 msgstr "der Benutzer die Rolle %s hat"
 
 #. translators: %s: comma separated user logins
-#: includes/admin-ui/pages/page-conditions.php:695
+#: includes/admin-ui/pages/page-conditions.php:696
 #, php-format
 msgid "the account is %s"
 msgstr "das Konto %s ist"
 
-#: includes/admin-ui/pages/page-conditions.php:697
+#: includes/admin-ui/pages/page-conditions.php:698
 msgid "Edit condition"
 msgstr "Bedingung bearbeiten"
 
-#: includes/admin-ui/pages/page-conditions.php:698
+#: includes/admin-ui/pages/page-conditions.php:699
 #: includes/admin-ui/templates/views/conditions.php:151
 msgid "Create condition"
 msgstr "Bedingung erstellen"
 
-#: includes/admin-ui/pages/page-conditions.php:699
+#: includes/admin-ui/pages/page-conditions.php:700
 msgid "Save condition"
 msgstr "Bedingung speichern"
 
-#: includes/admin-ui/pages/page-conditions.php:700
+#: includes/admin-ui/pages/page-conditions.php:701
 msgid "Choose a plugin."
 msgstr "Wählen Sie ein Plugin."
 
-#: includes/admin-ui/pages/page-conditions.php:701
+#: includes/admin-ui/pages/page-conditions.php:702
 msgid "Delete this condition?"
 msgstr "Diese Bedingung löschen?"
 
-#: includes/admin-ui/pages/page-conditions.php:702
+#: includes/admin-ui/pages/page-conditions.php:703
 msgid "The plugin loads again for these requests, unless another rule stops it."
 msgstr "Das Plugin wird für diese Anfragen wieder geladen, sofern keine andere Regel es verhindert."
 
-#: includes/admin-ui/pages/page-conditions.php:704
+#: includes/admin-ui/pages/page-conditions.php:705
 msgid "Conditions changed somewhere else"
 msgstr "Bedingungen an anderer Stelle geändert"
 
-#: includes/admin-ui/pages/page-conditions.php:706
+#: includes/admin-ui/pages/page-conditions.php:707
 #: includes/admin-ui/templates/views/conditions.php:80
 msgid "inactive"
 msgstr "inaktiv"
 
-#: includes/admin-ui/pages/page-conditions.php:707
+#: includes/admin-ui/pages/page-conditions.php:708
 #: includes/admin-ui/templates/views/conditions.php:115
 msgid "Device"
 msgstr "Gerät"
 
-#: includes/admin-ui/pages/page-conditions.php:708
+#: includes/admin-ui/pages/page-conditions.php:709
 #: includes/admin-ui/templates/views/conditions.php:116
 msgid "Login state"
 msgstr "Anmeldestatus"
 
-#: includes/admin-ui/pages/page-conditions.php:709
+#: includes/admin-ui/pages/page-conditions.php:710
 #: includes/admin-ui/templates/views/conditions.php:117
 msgid "Role"
 msgstr "Rolle"
 
-#: includes/admin-ui/pages/page-conditions.php:710
+#: includes/admin-ui/pages/page-conditions.php:711
 #: includes/admin-ui/templates/views/change-log.php:72
 #: includes/admin-ui/templates/views/conditions.php:118
 msgid "User"
 msgstr "Benutzer"
 
-#: includes/admin-ui/pages/page-conditions.php:711
+#: includes/admin-ui/pages/page-conditions.php:712
 #: includes/admin-ui/templates/views/conditions.php:124
 msgid "is"
 msgstr "ist"
 
-#: includes/admin-ui/pages/page-conditions.php:712
+#: includes/admin-ui/pages/page-conditions.php:713
 #: includes/admin-ui/templates/views/conditions.php:125
 msgid "is not"
 msgstr "ist nicht"
 
-#: includes/admin-ui/pages/page-conditions.php:713
+#: includes/admin-ui/pages/page-conditions.php:714
 #: includes/admin-ui/templates/views/conditions.php:125
 msgid "Conditions can only match a value for now, not exclude one."
 msgstr "Bedingungen können vorerst nur auf einen Wert zutreffen, ihn aber nicht ausschließen."
 
-#: includes/admin-ui/pages/page-conditions.php:714
+#: includes/admin-ui/pages/page-conditions.php:715
 msgid "Remove this condition"
 msgstr "Diese Bedingung entfernen"
 
-#: includes/admin-ui/pages/page-conditions.php:715
+#: includes/admin-ui/pages/page-conditions.php:716
 msgid "Anyone"
 msgstr "Jeder"
 
-#: includes/admin-ui/pages/page-conditions.php:716
+#: includes/admin-ui/pages/page-conditions.php:717
 msgid "Logged out"
 msgstr "Abgemeldet"
 
-#: includes/admin-ui/pages/page-conditions.php:717
+#: includes/admin-ui/pages/page-conditions.php:718
 msgid "Logged in"
 msgstr "Angemeldet"
 
-#: includes/admin-ui/pages/page-conditions.php:718
+#: includes/admin-ui/pages/page-conditions.php:719
 msgid "No administrator accounts found."
 msgstr "Keine Administratorkonten gefunden."
 
-#: includes/admin-ui/pages/page-conditions.php:720
+#: includes/admin-ui/pages/page-conditions.php:721
 #: includes/admin-ui/templates/views/performance.php:76
 msgid "All screens"
 msgstr "Alle Bildschirme"
 
-#: includes/admin-ui/pages/page-conditions.php:721
+#: includes/admin-ui/pages/page-conditions.php:722
 msgid "Everywhere"
 msgstr "Überall"
 
 #. translators: 1: number of matches, 2: number of days
-#: includes/admin-ui/pages/page-conditions.php:723
+#: includes/admin-ui/pages/page-conditions.php:724
 #, php-format
 msgid "Matched %1$s sampled requests in the last %2$s days."
 msgstr "Zutreffend bei %1$s gemessenen Anfragen in den letzten %2$s Tagen."
@@ -3770,7 +3797,7 @@ msgstr "Regeln können diese nicht überschreiben"
 
 #: includes/admin-ui/pages/page-dependencies.php:622
 #: includes/admin-ui/pages/page-dependencies.php:812
-#: includes/admin-ui/pages/page-tools.php:805
+#: includes/admin-ui/pages/page-tools.php:806
 #: includes/admin-ui/templates/views/overview.php:69
 msgid "Not installed"
 msgstr "Nicht installiert"
@@ -4286,7 +4313,7 @@ msgid "Without it every plugin loads on every screen and your rules are not appl
 msgstr "Ohne ihn werden auf jedem Bildschirm alle Plugins geladen und Ihre Regeln nicht angewendet."
 
 #: includes/admin-ui/pages/page-overview.php:803
-#: includes/admin-ui/pages/page-tools.php:855
+#: includes/admin-ui/pages/page-tools.php:856
 msgid "Install loader"
 msgstr "Loader installieren"
 
@@ -4305,7 +4332,7 @@ msgid "unknown"
 msgstr "unbekannt"
 
 #: includes/admin-ui/pages/page-overview.php:818
-#: includes/admin-ui/pages/page-tools.php:855
+#: includes/admin-ui/pages/page-tools.php:856
 msgid "Reinstall loader"
 msgstr "Loader neu installieren"
 
@@ -4378,7 +4405,7 @@ msgid "AJAX"
 msgstr "AJAX"
 
 #: includes/admin-ui/pages/page-overview.php:887
-#: includes/admin-ui/pages/page-overview.php:1052
+#: includes/admin-ui/pages/page-overview.php:1053
 #: includes/admin-ui/pages/page-performance.php:52
 #: includes/admin-ui/pages/page-request-types.php:167
 msgid "REST API"
@@ -4450,56 +4477,64 @@ msgid "Sampling mode"
 msgstr "Sampling-Modus"
 
 #: includes/admin-ui/pages/page-overview.php:1028
+#: includes/admin-ui/templates/views/overview-simple.php:76
+#: includes/admin-ui/templates/views/settings.php:28
+#: includes/class-altos-transfer.php:1300
+msgid "Speed up the admin"
+msgstr "Backend beschleunigen"
+
+#: includes/admin-ui/pages/page-overview.php:1029
 msgid "Request type rules"
 msgstr "Regeln für Anfragetypen"
 
-#: includes/admin-ui/pages/page-overview.php:1032
+#: includes/admin-ui/pages/page-overview.php:1033
+#: includes/class-altos-transfer.php:80
 msgid "Frontend asset rules"
 msgstr "Frontend-Asset-Regeln"
 
-#: includes/admin-ui/pages/page-overview.php:1033
+#: includes/admin-ui/pages/page-overview.php:1034
 msgid "Update Optimizer settings"
 msgstr "Einstellungen des Update-Optimierers"
 
-#: includes/admin-ui/pages/page-overview.php:1034
+#: includes/admin-ui/pages/page-overview.php:1035
 #: includes/admin-ui/templates/views/dependencies.php:51
 #: includes/admin-ui/templates/views/dependencies.php:55
 msgid "Dependency cascade"
 msgstr "Abhängigkeitskaskade"
 
-#: includes/admin-ui/pages/page-overview.php:1035
+#: includes/admin-ui/pages/page-overview.php:1036
 msgid "Performance tracking"
 msgstr "Leistungserfassung"
 
-#: includes/admin-ui/pages/page-overview.php:1036
+#: includes/admin-ui/pages/page-overview.php:1037
 msgid "Frontend performance tracking"
 msgstr "Frontend-Leistungserfassung"
 
-#: includes/admin-ui/pages/page-overview.php:1037
+#: includes/admin-ui/pages/page-overview.php:1038
 msgid "Request type sampling"
 msgstr "Sampling nach Anfragetyp"
 
-#: includes/admin-ui/pages/page-overview.php:1038
+#: includes/admin-ui/pages/page-overview.php:1039
 msgid "Request type sampling rate"
 msgstr "Sampling-Rate nach Anfragetyp"
 
-#: includes/admin-ui/pages/page-overview.php:1039
+#: includes/admin-ui/pages/page-overview.php:1040
 msgid "Frontend sampling rate"
 msgstr "Frontend-Sampling-Rate"
 
-#: includes/admin-ui/pages/page-overview.php:1043
+#: includes/admin-ui/pages/page-overview.php:1044
 msgid "Network rule locks"
 msgstr "Netzwerk-Regelsperren"
 
-#: includes/admin-ui/pages/page-overview.php:1050
+#: includes/admin-ui/pages/page-overview.php:1051
 msgid "ALTOS admin"
 msgstr "ALTOS-Verwaltung"
 
-#: includes/admin-ui/pages/page-overview.php:1051
+#: includes/admin-ui/pages/page-overview.php:1052
 msgid "Classic settings"
 msgstr "Klassische Einstellungen"
 
-#: includes/admin-ui/pages/page-overview.php:1055
+#: includes/admin-ui/pages/page-overview.php:1056
 msgid "Scheduled task"
 msgstr "Geplante Aufgabe"
 
@@ -4963,7 +4998,7 @@ msgid "Not applied: %s"
 msgstr "Nicht angewendet: %s"
 
 #: includes/admin-ui/pages/page-suggestions.php:130
-#: includes/admin-ui/pages/page-suggestions.php:1226
+#: includes/admin-ui/pages/page-suggestions.php:1251
 msgid "Rules file downloaded. Import it on the production site in Tools > Maintenance."
 msgstr "Regeldatei heruntergeladen. Importieren Sie sie auf der Produktivseite unter Werkzeuge > Wartung."
 
@@ -5011,107 +5046,107 @@ msgstr "AJAX-Anfragen"
 msgid "REST API requests"
 msgstr "REST-API-Anfragen"
 
-#: includes/admin-ui/pages/page-suggestions.php:655
-#: includes/admin-ui/pages/page-suggestions.php:661
+#: includes/admin-ui/pages/page-suggestions.php:666
+#: includes/admin-ui/pages/page-suggestions.php:672
 msgid "Nothing to apply."
 msgstr "Nichts anzuwenden."
 
-#: includes/admin-ui/pages/page-suggestions.php:690
+#: includes/admin-ui/pages/page-suggestions.php:701
 msgid "This suggestion is no longer in the list"
 msgstr "Dieser Vorschlag ist nicht mehr in der Liste"
 
-#: includes/admin-ui/pages/page-suggestions.php:695
+#: includes/admin-ui/pages/page-suggestions.php:706
 msgid "Already applied"
 msgstr "Bereits angewendet"
 
-#: includes/admin-ui/pages/page-suggestions.php:696
+#: includes/admin-ui/pages/page-suggestions.php:707
 #: includes/admin-ui/templates/views/suggestions.php:147
 msgid "Dismissed"
 msgstr "Verworfen"
 
-#: includes/admin-ui/pages/page-suggestions.php:698
+#: includes/admin-ui/pages/page-suggestions.php:709
 msgid "Your own rule is kept"
 msgstr "Ihre eigene Regel bleibt erhalten"
 
-#: includes/admin-ui/pages/page-suggestions.php:705
-#: includes/class-sapm-database.php:524
+#: includes/admin-ui/pages/page-suggestions.php:716
+#: includes/class-sapm-database.php:542
 msgid "Other active plugins depend on it"
 msgstr "Andere aktive Plugins hängen davon ab"
 
-#: includes/admin-ui/pages/page-suggestions.php:710
+#: includes/admin-ui/pages/page-suggestions.php:721
 msgid "Another suggestion for this plugin on this screen was applied"
 msgstr "Ein anderer Vorschlag für dieses Plugin auf diesem Bildschirm wurde angewendet"
 
-#: includes/admin-ui/pages/page-suggestions.php:720
+#: includes/admin-ui/pages/page-suggestions.php:731
 msgid "The request type uses a whitelist"
 msgstr "Der Anfragetyp verwendet eine Freigabeliste"
 
 #. translators: %d: number of applied suggestions
-#: includes/admin-ui/pages/page-suggestions.php:773
+#: includes/admin-ui/pages/page-suggestions.php:784
 #, php-format
 msgid "%d suggestion applied."
 msgid_plural "%d suggestions applied."
 msgstr[0] "%d Vorschlag angewendet."
 msgstr[1] "%d Vorschläge angewendet."
 
-#: includes/admin-ui/pages/page-suggestions.php:774
+#: includes/admin-ui/pages/page-suggestions.php:785
 msgid "Nothing was applied."
 msgstr "Es wurde nichts angewendet."
 
-#: includes/admin-ui/pages/page-suggestions.php:788
-#: includes/admin-ui/pages/page-suggestions.php:796
-#: includes/admin-ui/pages/page-suggestions.php:806
-#: includes/admin-ui/pages/page-suggestions.php:819
+#: includes/admin-ui/pages/page-suggestions.php:799
+#: includes/admin-ui/pages/page-suggestions.php:807
+#: includes/admin-ui/pages/page-suggestions.php:817
+#: includes/admin-ui/pages/page-suggestions.php:830
 msgid "The rules could not be saved."
 msgstr "Die Regeln konnten nicht gespeichert werden."
 
 #. translators: 1: screen name, 2: rule state (Enable, Defer, Block)
-#: includes/admin-ui/pages/page-suggestions.php:952
+#: includes/admin-ui/pages/page-suggestions.php:998
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
 #. translators: %s: name of the screen group
-#: includes/admin-ui/pages/page-suggestions.php:961
+#: includes/admin-ui/pages/page-suggestions.php:1007
 #, php-format
 msgid "Applied to the whole %s group."
 msgstr "Auf die gesamte Gruppe %s angewendet."
 
-#: includes/admin-ui/pages/page-suggestions.php:963
+#: includes/admin-ui/pages/page-suggestions.php:1009
 #: includes/admin-ui/templates/views/suggestions.php:226
 msgid "Set by the network administrator: this site cannot set a rule of this plugin here."
 msgstr "Vom Netzwerkadministrator festgelegt: Diese Website kann hier keine Regel für dieses Plugin festlegen."
 
-#: includes/admin-ui/pages/page-suggestions.php:965
+#: includes/admin-ui/pages/page-suggestions.php:1011
 msgid "This suggestion is dismissed. Restore it first."
 msgstr "Dieser Vorschlag wurde verworfen. Stellen Sie ihn zuerst wieder her."
 
-#: includes/admin-ui/pages/page-suggestions.php:967
+#: includes/admin-ui/pages/page-suggestions.php:1013
 msgid "Your own rule on this screen is kept, so the suggestion is not applied to its group either."
 msgstr "Ihre eigene Regel auf diesem Bildschirm bleibt erhalten, daher wird der Vorschlag auch nicht auf die zugehörige Gruppe angewendet."
 
-#: includes/admin-ui/pages/page-suggestions.php:969
+#: includes/admin-ui/pages/page-suggestions.php:1015
 msgid "Low confidence: only a Medium or High suggestion can be applied to a whole group. Apply it on this screen instead."
 msgstr "Niedrige Konfidenz: Nur ein Vorschlag mit mittlerer oder hoher Konfidenz kann auf eine ganze Gruppe angewendet werden. Wenden Sie ihn stattdessen auf diesem Bildschirm an."
 
 #. translators: 1: name of the screen group, 2: rule state (Enable, Defer, Block)
-#: includes/admin-ui/pages/page-suggestions.php:973
+#: includes/admin-ui/pages/page-suggestions.php:1019
 #, php-format
 msgid "The %1$s group has its own rule for this plugin: %2$s. Change it under Rules, Admin screens."
 msgstr "Die Gruppe %1$s hat eine eigene Regel für dieses Plugin: %2$s. Ändern Sie sie unter Regeln, Admin-Bildschirme."
 
-#: includes/admin-ui/pages/page-suggestions.php:978
+#: includes/admin-ui/pages/page-suggestions.php:1024
 msgid "Other active plugins depend on it, so it cannot be deferred."
 msgstr "Andere aktive Plugins hängen davon ab, daher kann es nicht verzögert werden."
 
 #. translators: %s: name of the screen group
-#: includes/admin-ui/pages/page-suggestions.php:983
+#: includes/admin-ui/pages/page-suggestions.php:1029
 #, php-format
 msgid "Every screen of the %s group has its own rule for this plugin."
 msgstr "Jeder Bildschirm der Gruppe %s hat eine eigene Regel für dieses Plugin."
 
 #. translators: 1: Block or Defer, 2: plugin name, 3: name of the screen group, 4: number of screens, 5: list of screen names
-#: includes/admin-ui/pages/page-suggestions.php:989
+#: includes/admin-ui/pages/page-suggestions.php:1035
 #, php-format
 msgid "%1$s %2$s on the whole %3$s group. The rule reaches %4$d screen: %5$s."
 msgid_plural "%1$s %2$s on the whole %3$s group. The rule reaches %4$d screens: %5$s."
@@ -5119,49 +5154,49 @@ msgstr[0] "%1$s: %2$s für die gesamte Gruppe %3$s. Die Regel betrifft %4$d Bild
 msgstr[1] "%1$s: %2$s für die gesamte Gruppe %3$s. Die Regel betrifft %4$d Bildschirme: %5$s."
 
 #. translators: %s: list of screen names with their rule
-#: includes/admin-ui/pages/page-suggestions.php:998
+#: includes/admin-ui/pages/page-suggestions.php:1044
 #, php-format
 msgid "These screens keep their own rule: %s."
 msgstr "Diese Bildschirme behalten ihre eigene Regel: %s."
 
-#: includes/admin-ui/pages/page-suggestions.php:1000
+#: includes/admin-ui/pages/page-suggestions.php:1046
 msgid "The rule is stored once for the group and recorded in the change log, where you can undo it."
 msgstr "Die Regel wird einmal für die Gruppe gespeichert und im Änderungsprotokoll festgehalten, wo Sie sie rückgängig machen können."
 
 #. translators: %s: name of the screen group
-#: includes/admin-ui/pages/page-suggestions.php:1010
+#: includes/admin-ui/pages/page-suggestions.php:1056
 #, php-format
 msgid "Apply to the whole %s group?"
 msgstr "Auf die gesamte Gruppe %s anwenden?"
 
 #. translators: 1: screen name, 2: reason
-#: includes/admin-ui/pages/page-suggestions.php:1061
+#: includes/admin-ui/pages/page-suggestions.php:1086
 #, php-format
 msgid "Not for the whole group. On %1$s: %2$s"
 msgstr "Nicht für die ganze Gruppe. Auf %1$s: %2$s"
 
-#: includes/admin-ui/pages/page-suggestions.php:1137
+#: includes/admin-ui/pages/page-suggestions.php:1162
 msgid "This suggestion is no longer in the list. Reload the page."
 msgstr "Dieser Vorschlag ist nicht mehr in der Liste. Laden Sie die Seite neu."
 
 #. translators: 1: name of the screen group, 2: number of screens
-#: includes/admin-ui/pages/page-suggestions.php:1177
+#: includes/admin-ui/pages/page-suggestions.php:1202
 #, php-format
 msgid "Rule stored for the %1$s group. It reaches %2$d screen."
 msgid_plural "Rule stored for the %1$s group. It reaches %2$d screens."
 msgstr[0] "Regel für die Gruppe %1$s gespeichert. Sie betrifft %2$d Bildschirm."
 msgstr[1] "Regel für die Gruppe %1$s gespeichert. Sie betrifft %2$d Bildschirme."
 
-#: includes/admin-ui/pages/page-suggestions.php:1294
+#: includes/admin-ui/pages/page-suggestions.php:1319
 msgid "This suggestion can no longer be dismissed. Reload the page."
 msgstr "Dieser Vorschlag kann nicht mehr verworfen werden. Laden Sie die Seite neu."
 
-#: includes/admin-ui/pages/page-suggestions.php:1295
+#: includes/admin-ui/pages/page-suggestions.php:1320
 msgid "This suggestion is not dismissed. Reload the page."
 msgstr "Dieser Vorschlag ist nicht verworfen. Laden Sie die Seite neu."
 
 #. translators: %d: number of suggestions
-#: includes/admin-ui/pages/page-suggestions.php:1320
+#: includes/admin-ui/pages/page-suggestions.php:1345
 #, php-format
 msgid "%d suggestion dismissed."
 msgid_plural "%d suggestions dismissed."
@@ -5169,18 +5204,18 @@ msgstr[0] "%d Vorschlag verworfen."
 msgstr[1] "%d Vorschläge verworfen."
 
 #. translators: %d: number of suggestions
-#: includes/admin-ui/pages/page-suggestions.php:1322
+#: includes/admin-ui/pages/page-suggestions.php:1347
 #, php-format
 msgid "%d suggestion restored."
 msgid_plural "%d suggestions restored."
 msgstr[0] "%d Vorschlag wiederhergestellt."
 msgstr[1] "%d Vorschläge wiederhergestellt."
 
-#: includes/admin-ui/pages/page-suggestions.php:1367
+#: includes/admin-ui/pages/page-suggestions.php:1392
 msgid "Automatic mode is on."
 msgstr "Der Automatikmodus ist an."
 
-#: includes/admin-ui/pages/page-suggestions.php:1368
+#: includes/admin-ui/pages/page-suggestions.php:1393
 msgid "Automatic mode is off."
 msgstr "Der Automatikmodus ist aus."
 
@@ -5234,12 +5269,12 @@ msgid "Reload the page to see the current state."
 msgstr "Laden Sie die Seite neu, um den aktuellen Stand zu sehen."
 
 #: includes/admin-ui/pages/page-tools.php:121
-#: includes/class-altos-transfer.php:227
+#: includes/class-altos-transfer.php:255
 msgid "Choose at least one part to export."
 msgstr "Wählen Sie mindestens einen Teil zum Exportieren."
 
 #: includes/admin-ui/pages/page-tools.php:122
-#: includes/admin-ui/pages/page-tools.php:535
+#: includes/admin-ui/pages/page-tools.php:536
 msgid "Rules file downloaded."
 msgstr "Regeldatei heruntergeladen."
 
@@ -5252,7 +5287,7 @@ msgid "Choose a .json file exported by ALTOS."
 msgstr "Wählen Sie eine von ALTOS exportierte .json-Datei."
 
 #: includes/admin-ui/pages/page-tools.php:125
-#: includes/class-altos-transfer.php:550
+#: includes/class-altos-transfer.php:585
 msgid "The file is too large for an ALTOS rules file."
 msgstr "Die Datei ist für eine ALTOS-Regeldatei zu groß."
 
@@ -5342,7 +5377,7 @@ msgstr[0] "%d Bildschirm"
 msgstr[1] "%d Bildschirme"
 
 #. translators: %d: number of page types with rules
-#: includes/admin-ui/pages/page-tools.php:514
+#: includes/admin-ui/pages/page-tools.php:515
 #, php-format
 msgid "%d page type"
 msgid_plural "%d page types"
@@ -5350,7 +5385,7 @@ msgstr[0] "%d Seitentyp"
 msgstr[1] "%d Seitentypen"
 
 #. translators: %d: number of request type lists
-#: includes/admin-ui/pages/page-tools.php:517
+#: includes/admin-ui/pages/page-tools.php:518
 #, php-format
 msgid "%d list"
 msgid_plural "%d lists"
@@ -5358,44 +5393,44 @@ msgstr[0] "%d Liste"
 msgstr[1] "%d Listen"
 
 #. translators: %d: number of changes
-#: includes/admin-ui/pages/page-tools.php:592
+#: includes/admin-ui/pages/page-tools.php:593
 #, php-format
 msgid "Imported %d change. The previous settings were backed up."
 msgid_plural "Imported %d changes. The previous settings were backed up."
 msgstr[0] "%d Änderung importiert. Die vorherigen Einstellungen wurden gesichert."
 msgstr[1] "%d Änderungen importiert. Die vorherigen Einstellungen wurden gesichert."
 
-#: includes/admin-ui/pages/page-tools.php:593
-#: includes/admin-ui/pages/page-tools.php:741
+#: includes/admin-ui/pages/page-tools.php:594
+#: includes/admin-ui/pages/page-tools.php:742
 msgid "Nothing to import, the settings already match the file."
 msgstr "Nichts zu importieren, die Einstellungen entsprechen bereits der Datei."
 
-#: includes/admin-ui/pages/page-tools.php:615
+#: includes/admin-ui/pages/page-tools.php:616
 msgid "The settings from before the last import are back."
 msgstr "Die Einstellungen von vor dem letzten Import sind wiederhergestellt."
 
-#: includes/admin-ui/pages/page-tools.php:669
+#: includes/admin-ui/pages/page-tools.php:670
 msgid "Review the changes"
 msgstr "Änderungen prüfen"
 
-#: includes/admin-ui/pages/page-tools.php:671
+#: includes/admin-ui/pages/page-tools.php:672
 msgid "This file holds the rules applied from suggestions. They are added to the rules of this site, nothing else is removed."
 msgstr "Diese Datei enthält die aus Vorschlägen angewendeten Regeln. Sie werden zu den Regeln dieser Website hinzugefügt, nichts anderes wird entfernt."
 
-#: includes/admin-ui/pages/page-tools.php:674
+#: includes/admin-ui/pages/page-tools.php:675
 msgid "Parts to import"
 msgstr "Zu importierende Teile"
 
-#: includes/admin-ui/pages/page-tools.php:685
+#: includes/admin-ui/pages/page-tools.php:686
 msgid "not imported"
 msgstr "nicht importiert"
 
-#: includes/admin-ui/pages/page-tools.php:687
+#: includes/admin-ui/pages/page-tools.php:688
 msgid "no changes"
 msgstr "keine Änderungen"
 
 #. translators: %d: number of changes
-#: includes/admin-ui/pages/page-tools.php:690
+#: includes/admin-ui/pages/page-tools.php:691
 #, php-format
 msgid "%d change"
 msgid_plural "%d changes"
@@ -5403,37 +5438,37 @@ msgstr[0] "%d Änderung"
 msgstr[1] "%d Änderungen"
 
 #. translators: %s: list of plugin names
-#: includes/admin-ui/pages/page-tools.php:714
+#: includes/admin-ui/pages/page-tools.php:715
 #, php-format
 msgid "Not installed on this site, their rules are skipped: %s"
 msgstr "Auf dieser Website nicht installiert, ihre Regeln werden übersprungen: %s"
 
 #. translators: %s: list of plugin names
-#: includes/admin-ui/pages/page-tools.php:716
+#: includes/admin-ui/pages/page-tools.php:717
 #, php-format
 msgid "Not installed on this site, their rules are kept and apply once the plugin is installed: %s"
 msgstr "Auf dieser Website nicht installiert, ihre Regeln bleiben erhalten und gelten, sobald das Plugin installiert ist: %s"
 
 #. translators: 1: plugin file in the file, 2: plugin file on this site
-#: includes/admin-ui/pages/page-tools.php:723
+#: includes/admin-ui/pages/page-tools.php:724
 #, php-format
 msgid "%1$s as %2$s"
 msgstr "%1$s als %2$s"
 
 #. translators: %s: list of plugin files
-#: includes/admin-ui/pages/page-tools.php:726
+#: includes/admin-ui/pages/page-tools.php:727
 #, php-format
 msgid "Matched by slug: %s"
 msgstr "Per Slug zugeordnet: %s"
 
 #. translators: %s: list of setting names
-#: includes/admin-ui/pages/page-tools.php:733
+#: includes/admin-ui/pages/page-tools.php:734
 #, php-format
 msgid "Not imported, these settings cannot be moved between sites: %s"
 msgstr "Nicht importiert, diese Einstellungen lassen sich nicht zwischen Websites übertragen: %s"
 
 #. translators: %d: number of changes
-#: includes/admin-ui/pages/page-tools.php:739
+#: includes/admin-ui/pages/page-tools.php:740
 #, php-format
 msgid "Import %d change"
 msgid_plural "Import %d changes"
@@ -5441,94 +5476,94 @@ msgstr[0] "%d Änderung importieren"
 msgstr[1] "%d Änderungen importieren"
 
 #. translators: %s: date and time of the backup
-#: includes/admin-ui/pages/page-tools.php:758
+#: includes/admin-ui/pages/page-tools.php:759
 #, php-format
 msgid "Backup from before the last import: %s"
 msgstr "Sicherung von vor dem letzten Import: %s"
 
-#: includes/admin-ui/pages/page-tools.php:759
+#: includes/admin-ui/pages/page-tools.php:760
 msgid "Restore previous settings"
 msgstr "Vorherige Einstellungen wiederherstellen"
 
-#: includes/admin-ui/pages/page-tools.php:802
+#: includes/admin-ui/pages/page-tools.php:803
 msgid "Installed & up to date"
 msgstr "Installiert und aktuell"
 
-#: includes/admin-ui/pages/page-tools.php:803
+#: includes/admin-ui/pages/page-tools.php:804
 msgid "Installed, version differs"
 msgstr "Installiert, Version weicht ab"
 
-#: includes/admin-ui/pages/page-tools.php:804
+#: includes/admin-ui/pages/page-tools.php:805
 msgid "Installed, not running"
 msgstr "Installiert, läuft nicht"
 
-#: includes/admin-ui/pages/page-tools.php:806
+#: includes/admin-ui/pages/page-tools.php:807
 msgid "Status unknown"
 msgstr "Status unbekannt"
 
 #. translators: %s: version of the ALTOS plugin
-#: includes/admin-ui/pages/page-tools.php:817
+#: includes/admin-ui/pages/page-tools.php:818
 #, php-format
 msgid "Unknown, plugin is %s"
 msgstr "Unbekannt, Plugin ist %s"
 
 #. translators: %s: version of the loader file
-#: includes/admin-ui/pages/page-tools.php:820
+#: includes/admin-ui/pages/page-tools.php:821
 #, php-format
 msgid "%s, matches plugin"
 msgstr "%s, passt zum Plugin"
 
 #. translators: 1: version of the loader file, 2: version of the ALTOS plugin
-#: includes/admin-ui/pages/page-tools.php:823
+#: includes/admin-ui/pages/page-tools.php:824
 #, php-format
 msgid "%1$s, plugin is %2$s"
 msgstr "%1$s, Plugin ist %2$s"
 
-#: includes/admin-ui/pages/page-tools.php:827
+#: includes/admin-ui/pages/page-tools.php:828
 msgid "The loader file comes from another ALTOS version. Reinstall it so it matches the plugin."
 msgstr "Die Loader-Datei stammt von einer anderen ALTOS-Version. Installieren Sie sie neu, damit sie zum Plugin passt."
 
-#: includes/admin-ui/pages/page-tools.php:828
+#: includes/admin-ui/pages/page-tools.php:829
 msgid "The file is in place but did not run in this request, so plugin filtering is limited. Reinstall it, and make sure the plugin folder is named altos."
 msgstr "Die Datei ist vorhanden, wurde bei dieser Anfrage aber nicht ausgeführt, daher ist die Plugin-Filterung eingeschränkt. Installieren Sie sie neu und stellen Sie sicher, dass der Plugin-Ordner altos heißt."
 
-#: includes/admin-ui/pages/page-tools.php:830
+#: includes/admin-ui/pages/page-tools.php:831
 msgid "ALTOS runs in limited mode: plugins load as usual and your rules are not applied."
 msgstr "ALTOS läuft im eingeschränkten Modus: Plugins werden wie gewohnt geladen und Ihre Regeln nicht angewendet."
 
-#: includes/admin-ui/pages/page-tools.php:831
+#: includes/admin-ui/pages/page-tools.php:832
 msgid "Without the loader ALTOS runs in limited mode: plugins load as usual and your rules are not applied."
 msgstr "Ohne den Loader läuft ALTOS im eingeschränkten Modus: Plugins werden wie gewohnt geladen und Ihre Regeln nicht angewendet."
 
-#: includes/admin-ui/pages/page-tools.php:837
+#: includes/admin-ui/pages/page-tools.php:838
 msgid "A small must-use file that applies your rules before other plugins load."
 msgstr "Eine kleine Must-Use-Datei, die Ihre Regeln anwendet, bevor andere Plugins geladen werden."
 
-#: includes/admin-ui/pages/page-tools.php:840
+#: includes/admin-ui/pages/page-tools.php:841
 msgid "File"
 msgstr "Datei"
 
-#: includes/admin-ui/pages/page-tools.php:840
+#: includes/admin-ui/pages/page-tools.php:841
 msgid "(not found)"
 msgstr "(nicht gefunden)"
 
-#: includes/admin-ui/pages/page-tools.php:841
+#: includes/admin-ui/pages/page-tools.php:842
 msgid "Version"
 msgstr "Version"
 
-#: includes/admin-ui/pages/page-tools.php:842
+#: includes/admin-ui/pages/page-tools.php:843
 msgid "Folder writable"
 msgstr "Ordner beschreibbar"
 
-#: includes/admin-ui/pages/page-tools.php:842
+#: includes/admin-ui/pages/page-tools.php:843
 msgid "Yes"
 msgstr "Ja"
 
-#: includes/admin-ui/pages/page-tools.php:842
+#: includes/admin-ui/pages/page-tools.php:843
 msgid "No"
 msgstr "Nein"
 
-#: includes/admin-ui/pages/page-tools.php:873
+#: includes/admin-ui/pages/page-tools.php:874
 msgid "The loader file serves every site of the network, so only a network administrator can install or remove it."
 msgstr "Die Loader-Datei bedient jede Website des Netzwerks, daher kann nur ein Netzwerkadministrator sie installieren oder entfernen."
 
@@ -5553,96 +5588,92 @@ msgstr "einmal täglich"
 msgid "Turn on"
 msgstr "Einschalten"
 
-#: includes/admin-ui/pages/page-update-optimizer.php:165
+#: includes/admin-ui/pages/page-update-optimizer.php:161
 msgid "Settings saved"
 msgstr "Einstellungen gespeichert"
 
-#: includes/admin-ui/pages/page-update-optimizer.php:183
+#: includes/admin-ui/pages/page-update-optimizer.php:179
 msgid "Unknown strategy."
 msgstr "Unbekannte Strategie."
 
-#: includes/admin-ui/pages/page-update-optimizer.php:186
+#: includes/admin-ui/pages/page-update-optimizer.php:182
 msgid "Unknown check interval."
 msgstr "Unbekanntes Prüfintervall."
 
-#: includes/admin-ui/pages/page-update-optimizer.php:190
+#: includes/admin-ui/pages/page-update-optimizer.php:186
 msgid "Unknown cache time."
 msgstr "Unbekannte Cache-Dauer."
 
+#: includes/admin-ui/pages/page-update-optimizer.php:191
 #: includes/admin-ui/pages/page-update-optimizer.php:195
-#: includes/admin-ui/pages/page-update-optimizer.php:199
 msgid "The host list is not valid."
 msgstr "Die Hostliste ist ungültig."
 
-#: includes/admin-ui/pages/page-update-optimizer.php:217
+#: includes/admin-ui/pages/page-update-optimizer.php:213
 msgid "The update check failed. The previous update data was kept, please try again later."
 msgstr "Die Update-Prüfung ist fehlgeschlagen. Die bisherigen Update-Daten wurden beibehalten, bitte versuchen Sie es später erneut."
 
-#: includes/admin-ui/pages/page-update-optimizer.php:223
+#: includes/admin-ui/pages/page-update-optimizer.php:219
 msgid "Check completed"
 msgstr "Prüfung abgeschlossen"
 
-#: includes/admin-ui/pages/page-update-optimizer.php:246
+#: includes/admin-ui/pages/page-update-optimizer.php:242
 msgid "Themes"
 msgstr "Themes"
 
-#: includes/admin-ui/pages/page-update-optimizer.php:248
-msgid "Translations"
-msgstr "Übersetzungen"
-
-#: includes/admin-ui/pages/page-update-optimizer.php:304
+#: includes/admin-ui/pages/page-update-optimizer.php:299
 msgid "Never checked"
 msgstr "Nie geprüft"
 
 #. translators: 1: Fresh or Stale, 2: age in hours
-#: includes/admin-ui/pages/page-update-optimizer.php:313
+#: includes/admin-ui/pages/page-update-optimizer.php:308
 #, php-format
 msgid "%1$s, %2$d h old"
 msgstr "%1$s, %2$d Std. alt"
 
-#: includes/admin-ui/pages/page-update-optimizer.php:314
+#: includes/admin-ui/pages/page-update-optimizer.php:309
 msgid "Stale"
 msgstr "Veraltet"
 
-#: includes/admin-ui/pages/page-update-optimizer.php:314
+#: includes/admin-ui/pages/page-update-optimizer.php:309
 msgid "Fresh"
 msgstr "Aktuell"
 
 #. translators: %d: hours
-#: includes/admin-ui/pages/page-update-optimizer.php:324
+#: includes/admin-ui/pages/page-update-optimizer.php:319
 #, php-format
 msgid "%d h, stale after this"
 msgstr "%d Std., danach veraltet"
 
 #. translators: %d: hours
 #. translators: %d: number of hours
-#: includes/admin-ui/pages/page-update-optimizer.php:326
+#: includes/admin-ui/pages/page-update-optimizer.php:321
 #: includes/admin-ui/templates/views/update-optimizer.php:54
 #, php-format
 msgid "%d h"
 msgstr "%d Std."
 
-#: includes/admin-ui/pages/page-update-optimizer.php:339
-#: includes/admin-ui/pages/page-update-optimizer.php:380
+#: includes/admin-ui/pages/page-update-optimizer.php:334
+#: includes/admin-ui/pages/page-update-optimizer.php:375
 msgid "Never"
 msgstr "Nie"
 
-#: includes/admin-ui/pages/page-update-optimizer.php:351
+#: includes/admin-ui/pages/page-update-optimizer.php:346
 msgid "Last ALTOS background check"
 msgstr "Letzte ALTOS-Hintergrundprüfung"
 
-#: includes/admin-ui/pages/page-update-optimizer.php:354
+#: includes/admin-ui/pages/page-update-optimizer.php:349
 msgid "Next ALTOS background check"
 msgstr "Nächste ALTOS-Hintergrundprüfung"
 
 #. translators: 1: time span like "3 hours", 2: date and time
-#: includes/admin-ui/pages/page-update-optimizer.php:384
+#: includes/admin-ui/pages/page-update-optimizer.php:379
 #, php-format
 msgid "%1$s ago (%2$s)"
 msgstr "vor %1$s (%2$s)"
 
 #. translators: 1: time span like "3 hours", 2: date and time
-#: includes/admin-ui/pages/page-update-optimizer.php:384
+#: includes/admin-ui/pages/page-update-optimizer.php:379
 #, php-format
 msgid "in %1$s (%2$s)"
 msgstr "in %1$s (%2$s)"
@@ -6618,8 +6649,8 @@ msgstr "WooCommerce-Shop im Frontend"
 
 #: includes/admin-ui/templates/views/dependencies.php:126
 #: includes/admin-ui/templates/views/frontend.php:225
-msgid "Cart, checkout and account pages load every plugin. Shop and product pages always load WooCommerce and its extensions."
-msgstr "Auf Warenkorb-, Kassen- und Kontoseiten werden alle Plugins geladen. Auf Shop- und Produktseiten werden WooCommerce und seine Erweiterungen immer geladen."
+msgid "Cart, checkout and account pages load every plugin, and so do the cart and checkout requests of the WooCommerce blocks. Shop and product pages always load WooCommerce and its extensions."
+msgstr "Auf Warenkorb-, Kassen- und Kontoseiten werden alle Plugins geladen, ebenso bei den Warenkorb- und Kassenanfragen der WooCommerce-Blöcke. Auf Shop- und Produktseiten werden WooCommerce und seine Erweiterungen immer geladen."
 
 #. translators: %s: link to the frontend rules
 #: includes/admin-ui/templates/views/dependencies.php:129
@@ -7014,7 +7045,7 @@ msgid "An ALTOS rules file with the admin screen rules of the network. Imported 
 msgstr "Eine ALTOS-Regeldatei mit den Regeln für Admin-Bildschirme des Netzwerks. Auf einer Website importiert, wird sie zu den eigenen Regeln dieser Website."
 
 #: includes/admin-ui/templates/views/network-rules.php:197
-#: includes/class-altos-transfer.php:306
+#: includes/class-altos-transfer.php:336
 msgid "There are no network rules to export yet."
 msgstr "Es gibt noch keine Netzwerkregeln zum Exportieren."
 
@@ -7206,11 +7237,6 @@ msgstr "Überspringt Plugins, die der jeweilige Admin-Bildschirm nicht braucht."
 msgid "On an average screen %1$d of %2$d stay off."
 msgstr "Auf einem durchschnittlichen Bildschirm bleiben %1$d von %2$d aus."
 
-#: includes/admin-ui/templates/views/overview-simple.php:76
-#: includes/admin-ui/templates/views/settings.php:28
-msgid "Speed up the admin"
-msgstr "Backend beschleunigen"
-
 #: includes/admin-ui/templates/views/overview-simple.php:80
 msgid "Choose per screen"
 msgstr "Pro Bildschirm wählen"
@@ -7325,8 +7351,8 @@ msgid "Back up your settings"
 msgstr "Einstellungen sichern"
 
 #: includes/admin-ui/templates/views/overview-simple.php:227
-msgid "Save all ALTOS settings to a file, for safekeeping or to copy them to another site."
-msgstr "Speichern Sie alle ALTOS-Einstellungen in einer Datei, zur Aufbewahrung oder um sie auf eine andere Website zu übertragen."
+msgid "Save your ALTOS rules and settings to a file, for safekeeping or to copy them to another site."
+msgstr "Speichern Sie Ihre ALTOS-Regeln und -Einstellungen in einer Datei, zur Aufbewahrung oder um sie auf eine andere Website zu übertragen."
 
 #: includes/admin-ui/templates/views/overview-simple.php:229
 msgid "Download settings"
@@ -8074,7 +8100,7 @@ msgid "Based on %1$s sampled admin requests in the last %2$d days and %3$s sampl
 msgstr "Basiert auf %1$s gemessenen Backend-Anfragen der letzten %2$d Tage und %3$s gemessenen AJAX-, REST-, Cron- und WP-CLI-Anfragen (%4$d Tage aufbewahrt). Eine Anfrage zählt einmal, unabhängig davon, wie viele Plugins sie geladen hat."
 
 #: includes/admin-ui/templates/views/suggestions.php:94
-#: includes/class-altos-transfer.php:1164
+#: includes/class-altos-transfer.php:1299
 msgid "Automatic mode"
 msgstr "Automatikmodus"
 
@@ -8856,11 +8882,11 @@ msgstr "Die Änderung ist zu groß."
 msgid "The ALTOS admin files are missing."
 msgstr "Die Verwaltungsdateien von ALTOS fehlen."
 
-#: includes/class-altos-change-log.php:449
+#: includes/class-altos-change-log.php:457
 msgid "Change log entry not found."
 msgstr "Eintrag im Änderungsprotokoll nicht gefunden."
 
-#: includes/class-altos-change-log.php:480
+#: includes/class-altos-change-log.php:488
 msgid "This setting changed again after this change. Undo the later changes first."
 msgstr "Diese Einstellung wurde nach dieser Änderung erneut geändert. Machen Sie zuerst die späteren Änderungen rückgängig."
 
@@ -8901,377 +8927,396 @@ msgstr "Netzwerkregeln importiert."
 msgid "This preview link is not valid for you."
 msgstr "Dieser Vorschau-Link ist für Sie nicht gültig."
 
-#: includes/class-altos-transfer.php:77
+#: includes/class-altos-transfer.php:81
 msgid "Protected plugins & settings"
 msgstr "Geschützte Plugins und Einstellungen"
 
-#: includes/class-altos-transfer.php:277
+#: includes/class-altos-transfer.php:307
 msgid "No suggestions are applied yet, so there is nothing to export."
 msgstr "Es wurden noch keine Vorschläge angewendet, daher gibt es nichts zu exportieren."
 
-#: includes/class-altos-transfer.php:325
+#: includes/class-altos-transfer.php:355
 msgid "The file has no admin screen rules."
 msgstr "Die Datei enthält keine Regeln für Admin-Bildschirme."
 
-#: includes/class-altos-transfer.php:424
-#: includes/class-altos-transfer.php:430
+#: includes/class-altos-transfer.php:454
+#: includes/class-altos-transfer.php:460
 msgid "The export could not be created. Try again."
 msgstr "Der Export konnte nicht erstellt werden. Versuchen Sie es erneut."
 
-#: includes/class-altos-transfer.php:547
+#: includes/class-altos-transfer.php:582
 msgid "The file is empty."
 msgstr "Die Datei ist leer."
 
-#: includes/class-altos-transfer.php:557
+#: includes/class-altos-transfer.php:592
 msgid "This is not a valid JSON file."
 msgstr "Dies ist keine gültige JSON-Datei."
 
-#: includes/class-altos-transfer.php:560
-#: includes/class-altos-transfer.php:566
-#: includes/class-altos-transfer.php:569
+#: includes/class-altos-transfer.php:595
+#: includes/class-altos-transfer.php:601
+#: includes/class-altos-transfer.php:604
 msgid "This is not an ALTOS rules file."
 msgstr "Dies ist keine ALTOS-Regeldatei."
 
-#: includes/class-altos-transfer.php:563
+#: includes/class-altos-transfer.php:598
 msgid "This file was exported by a newer version of ALTOS. Update ALTOS on this site first."
 msgstr "Diese Datei wurde von einer neueren Version von ALTOS exportiert. Aktualisieren Sie zuerst ALTOS auf dieser Website."
 
 #. translators: %s: part of the rules file, for example Frontend rules
-#: includes/class-altos-transfer.php:716
+#: includes/class-altos-transfer.php:757
 #, php-format
 msgid "%s could not be read from the file and were skipped."
 msgstr "%s konnten nicht aus der Datei gelesen werden und wurden übersprungen."
 
-#: includes/class-altos-transfer.php:728
+#: includes/class-altos-transfer.php:774
 msgid "The automatic mode setting in the file is not valid and was skipped."
 msgstr "Die Einstellung für den Automatikmodus in der Datei ist ungültig und wurde übersprungen."
 
-#: includes/class-altos-transfer.php:765
+#: includes/class-altos-transfer.php:823
 msgid "Admin screen rules cannot be imported right now."
 msgstr "Regeln für Admin-Bildschirme können momentan nicht importiert werden."
 
 #. translators: %s: admin screen key from the file
-#: includes/class-altos-transfer.php:775
+#: includes/class-altos-transfer.php:833
 #, php-format
 msgid "The admin screen \"%s\" in the file is not valid and was skipped."
 msgstr "Der Admin-Bildschirm „%s“ in der Datei ist ungültig und wurde übersprungen."
 
 #. translators: %s: plugin file
-#: includes/class-altos-transfer.php:787
+#: includes/class-altos-transfer.php:848
 #, php-format
 msgid "%s cannot be deferred on this site (other plugins depend on it), its Defer rules were skipped."
 msgstr "%s kann auf dieser Website nicht verzögert werden (andere Plugins hängen davon ab), die Regeln „Verzögern“ wurden übersprungen."
 
+#. translators: %s: plugin file
+#: includes/class-altos-transfer.php:877
+#, php-format
+msgid "%s is protected on this site and always loads, its Block rules were skipped."
+msgstr "%s ist auf dieser Website geschützt und wird immer geladen, die Blockieren-Regeln dafür wurden übersprungen."
+
 #. translators: %d: number of rules
-#: includes/class-altos-transfer.php:835
+#: includes/class-altos-transfer.php:915
 #, php-format
 msgid "%d admin screen rule is set by the network administrator, it was left as it is."
 msgid_plural "%d admin screen rules are set by the network administrator, they were left as they are."
 msgstr[0] "%d Regel für Admin-Bildschirme ist vom Netzwerkadministrator festgelegt und wurde unverändert gelassen."
 msgstr[1] "%d Regeln für Admin-Bildschirme sind vom Netzwerkadministrator festgelegt und wurden unverändert gelassen."
 
-#: includes/class-altos-transfer.php:851
+#: includes/class-altos-transfer.php:931
 msgid "Frontend rules cannot be imported right now."
 msgstr "Frontend-Regeln können momentan nicht importiert werden."
 
 #. translators: %s: page type key
-#: includes/class-altos-transfer.php:862
+#: includes/class-altos-transfer.php:942
 #, php-format
 msgid "The page type \"%s\" sets a plugin to Enable and Block at once and was skipped."
 msgstr "Der Seitentyp „%s“ setzt ein Plugin gleichzeitig auf „Aktivieren“ und „Blockieren“ und wurde übersprungen."
 
-#: includes/class-altos-transfer.php:874
+#: includes/class-altos-transfer.php:954
 msgid "The frontend rules in the file have an allow list that would load no plugin on this site, so they were skipped."
 msgstr "Die Frontend-Regeln in der Datei enthalten eine Freigabeliste, die auf dieser Website kein Plugin laden würde, daher wurden sie übersprungen."
 
-#: includes/class-altos-transfer.php:891
+#: includes/class-altos-transfer.php:971
 msgid "Request type rules cannot be imported right now."
 msgstr "Regeln für Anfragetypen können momentan nicht importiert werden."
 
 #. translators: 1: plugin file, 2: request type
-#: includes/class-altos-transfer.php:905
+#: includes/class-altos-transfer.php:985
 #, php-format
 msgid "%1$s was not blocked for %2$s: this site uses a whitelist there."
 msgstr "%1$s wurde für %2$s nicht blockiert: Diese Website verwendet dort eine Freigabeliste."
 
 #. translators: %s: request type, for example AJAX
-#: includes/class-altos-transfer.php:931
+#: includes/class-altos-transfer.php:1014
 #, php-format
 msgid "The %s whitelist in the file would load no plugin on this site, so the request type rules were skipped."
 msgstr "Die Freigabeliste für %s in der Datei würde auf dieser Website kein Plugin laden, daher wurden die Regeln für Anfragetypen übersprungen."
 
-#: includes/class-altos-transfer.php:946
+#: includes/class-altos-transfer.php:1029
 msgid "Conditions cannot be imported right now."
 msgstr "Bedingungen können momentan nicht importiert werden."
 
 #. translators: %s: plugin file
-#: includes/class-altos-transfer.php:974
+#: includes/class-altos-transfer.php:1057
 #, php-format
 msgid "A condition for %s uses a value this site does not have (for example a role) and was skipped."
 msgstr "Eine Bedingung für %s verwendet einen Wert, den diese Website nicht hat (zum Beispiel eine Rolle), und wurde übersprungen."
 
 #. translators: %d: number of conditions
-#: includes/class-altos-transfer.php:988
+#: includes/class-altos-transfer.php:1071
 #, php-format
 msgid "%d condition was limited to specific administrator accounts. Accounts are never exported, so it is imported switched off. Choose the accounts on the Conditions page."
 msgid_plural "%d conditions were limited to specific administrator accounts. Accounts are never exported, so they are imported switched off. Choose the accounts on the Conditions page."
 msgstr[0] "%d Bedingung war auf bestimmte Administratorkonten beschränkt. Konten werden nie exportiert, daher wird sie ausgeschaltet importiert. Wählen Sie die Konten auf der Seite „Bedingungen“."
 msgstr[1] "%d Bedingungen waren auf bestimmte Administratorkonten beschränkt. Konten werden nie exportiert, daher werden sie ausgeschaltet importiert. Wählen Sie die Konten auf der Seite „Bedingungen“."
 
-#: includes/class-altos-transfer.php:1008
+#: includes/class-altos-transfer.php:1091
 msgid "Frontend settings cannot be imported right now."
 msgstr "Frontend-Einstellungen können momentan nicht importiert werden."
 
 #. translators: 1: admin screen, 2: plugin name, 3: old state, 4: new state
-#: includes/class-altos-transfer.php:1062
+#: includes/class-altos-transfer.php:1145
 #, php-format
 msgid "%1$s: %2$s %3$s → %4$s"
 msgstr "%1$s: %2$s %3$s → %4$s"
 
 #. translators: 1: page type or request type, 2: old mode, 3: new mode
-#: includes/class-altos-transfer.php:1083
+#: includes/class-altos-transfer.php:1166
 #, php-format
 msgid "%1$s: mode %2$s → %3$s"
 msgstr "%1$s: Modus %2$s → %3$s"
 
 #. translators: 1: page type or request type, 2: plugin name, 3: list (Block, Enable, Blacklist, Whitelist)
-#: includes/class-altos-transfer.php:1090
+#: includes/class-altos-transfer.php:1173
+#: includes/class-altos-transfer.php:1208
+#: includes/class-altos-transfer.php:1285
 #, php-format
 msgid "%1$s: %2$s added to %3$s"
 msgstr "%1$s: %2$s zu %3$s hinzugefügt"
 
 #. translators: 1: page type or request type, 2: plugin name, 3: list (Block, Enable, Blacklist, Whitelist)
-#: includes/class-altos-transfer.php:1094
+#: includes/class-altos-transfer.php:1177
+#: includes/class-altos-transfer.php:1212
+#: includes/class-altos-transfer.php:1287
 #, php-format
 msgid "%1$s: %2$s removed from %3$s"
 msgstr "%1$s: %2$s aus %3$s entfernt"
 
-#: includes/class-altos-transfer.php:1097
+#: includes/class-altos-transfer.php:1180
 msgid "detect by action"
 msgstr "nach Aktion erkennen"
 
-#: includes/class-altos-transfer.php:1097
+#: includes/class-altos-transfer.php:1180
 msgid "detect by namespace"
 msgstr "nach Namespace erkennen"
 
 #. translators: 1: request type, 2: setting name
-#: includes/class-altos-transfer.php:1100
+#: includes/class-altos-transfer.php:1183
 #, php-format
 msgid "%1$s: %2$s on"
 msgstr "%1$s: %2$s an"
 
 #. translators: 1: request type, 2: setting name
-#: includes/class-altos-transfer.php:1100
+#: includes/class-altos-transfer.php:1183
 #, php-format
 msgid "%1$s: %2$s off"
 msgstr "%1$s: %2$s aus"
 
 #. translators: 1: plugin name, 2: where (both, admin, frontend), 3: role
-#: includes/class-altos-transfer.php:1120
+#: includes/class-altos-transfer.php:1223
+msgid "(off)"
+msgstr "(aus)"
+
+#. translators: 1: plugin name, 2: where (both, admin, frontend), 3: role
+#: includes/class-altos-transfer.php:1235
 #, php-format
 msgid "Condition added: %1$s (%2$s, %3$s)"
 msgstr "Bedingung hinzugefügt: %1$s (%2$s, %3$s)"
 
 #. translators: 1: plugin name, 2: where (both, admin, frontend), 3: role
-#: includes/class-altos-transfer.php:1120
-msgid "(off)"
-msgstr "(aus)"
-
-#. translators: 1: plugin name, 2: where (both, admin, frontend), 3: role
-#: includes/class-altos-transfer.php:1124
+#: includes/class-altos-transfer.php:1239
 #, php-format
 msgid "Condition removed: %1$s (%2$s, %3$s)"
 msgstr "Bedingung entfernt: %1$s (%2$s, %3$s)"
 
-#: includes/class-altos-transfer.php:1127
+#: includes/class-altos-transfer.php:1242
 msgid "Order of the conditions changes"
 msgstr "Reihenfolge der Bedingungen ändert sich"
 
 #. translators: %s: plugin name
-#: includes/class-altos-transfer.php:1134
+#: includes/class-altos-transfer.php:1249
 #, php-format
 msgid "Protected: %s added"
 msgstr "Geschützt: %s hinzugefügt"
 
 #. translators: %s: plugin name
-#: includes/class-altos-transfer.php:1138
+#: includes/class-altos-transfer.php:1253
 #, php-format
 msgid "Protected: %s removed"
 msgstr "Geschützt: %s entfernt"
 
-#: includes/class-altos-transfer.php:1140
+#: includes/class-altos-transfer.php:1255
 msgid "Protected plugins: order changes"
 msgstr "Geschützte Plugins: Reihenfolge ändert sich"
 
 #. translators: 1: setting, 2: old value, 3: new value
-#: includes/class-altos-transfer.php:1146
+#: includes/class-altos-transfer.php:1266
 #, php-format
 msgid "%1$s: %2$s → %3$s"
 msgstr "%1$s: %2$s → %3$s"
 
 #. translators: 1: setting group, 2: setting key, 3: old value, 4: new value
-#: includes/class-altos-transfer.php:1157
+#: includes/class-altos-transfer.php:1292
 #, php-format
 msgid "%1$s, %2$s: %3$s → %4$s"
 msgstr "%1$s, %2$s: %3$s → %4$s"
 
-#: includes/class-altos-transfer.php:1175
+#. translators: 1: request type, 2: AJAX action or REST namespace
+#: includes/class-altos-transfer.php:1325
+#, php-format
+msgid "%1$s: exception %2$s added"
+msgstr "%1$s: Ausnahme %2$s hinzugefügt"
+
+#. translators: 1: request type, 2: AJAX action or REST namespace
+#: includes/class-altos-transfer.php:1328
+#, php-format
+msgid "%1$s: exception %2$s removed"
+msgstr "%1$s: Ausnahme %2$s entfernt"
+
+#. translators: 1: request type, 2: AJAX action or REST namespace
+#: includes/class-altos-transfer.php:1331
+#, php-format
+msgid "%1$s: exception %2$s changed"
+msgstr "%1$s: Ausnahme %2$s geändert"
+
+#: includes/class-altos-transfer.php:1357
 msgid "not set"
 msgstr "nicht gesetzt"
 
-#: includes/class-altos-transfer.php:1178
+#: includes/class-altos-transfer.php:1360
 msgid "off"
 msgstr "aus"
 
 #. translators: %d: number of entries
-#: includes/class-altos-transfer.php:1182
+#: includes/class-altos-transfer.php:1364
 #, php-format
 msgid "%d entry"
 msgid_plural "%d entries"
 msgstr[0] "%d Eintrag"
 msgstr[1] "%d Einträge"
 
-#: includes/class-altos-transfer.php:1208
+#: includes/class-altos-transfer.php:1390
 msgid "The settings on this site changed since the preview. Review the changes again before importing."
 msgstr "Die Einstellungen dieser Website haben sich seit der Vorschau geändert. Prüfen Sie die Änderungen vor dem Import erneut."
 
-#: includes/class-altos-transfer.php:1254
+#: includes/class-altos-transfer.php:1436
 msgid "Part of the file was imported. The previous settings are in the import backup."
 msgstr "Ein Teil der Datei wurde importiert. Die vorherigen Einstellungen befinden sich in der Import-Sicherung."
 
-#: includes/class-altos-transfer.php:1344
+#: includes/class-altos-transfer.php:1519
 msgid "The current settings could not be backed up, so nothing was imported. Try again."
 msgstr "Die aktuellen Einstellungen konnten nicht gesichert werden, daher wurde nichts importiert. Versuchen Sie es erneut."
 
-#: includes/class-altos-transfer.php:1429
+#: includes/class-altos-transfer.php:1604
 msgid "There is no import backup to restore."
 msgstr "Es gibt keine Import-Sicherung zum Wiederherstellen."
 
-#: includes/class-altos-transfer.php:1432
+#: includes/class-altos-transfer.php:1607
 msgid "The import backup changed in the meantime. Reload the page and try again."
 msgstr "Die Import-Sicherung hat sich zwischenzeitlich geändert. Laden Sie die Seite neu und versuchen Sie es erneut."
 
 #: includes/class-sapm-admin.php:111
-#: includes/class-sapm-frontend.php:2456
-#: includes/class-sapm-frontend.php:2646
+#: includes/class-sapm-frontend.php:2460
+#: includes/class-sapm-frontend.php:2477
 msgid "Insufficient permissions"
 msgstr "Unzureichende Berechtigungen"
 
-#: includes/class-sapm-admin.php:127
-#: includes/class-sapm-frontend.php:2472
-msgid "Invalid data"
-msgstr "Ungültige Daten"
-
-#: includes/class-sapm-admin.php:132
-msgid "Invalid state"
-msgstr "Ungültiger Status"
-
-#: includes/class-sapm-admin.php:546
+#: includes/class-sapm-admin.php:478
 msgid "This plugin is blocked on this page by ALTOS."
 msgstr "Dieses Plugin wird auf dieser Seite vom ALTOS blockiert."
 
-#: includes/class-sapm-admin.php:548
+#: includes/class-sapm-admin.php:480
 msgid "Open settings"
 msgstr "Einstellungen öffnen"
 
-#: includes/class-sapm-core.php:1834
+#: includes/class-sapm-core.php:1961
 msgid "Posts - list"
 msgstr "Beiträge – Liste"
 
-#: includes/class-sapm-core.php:1835
+#: includes/class-sapm-core.php:1962
 msgid "Post - edit"
 msgstr "Beitrag – Bearbeiten"
 
-#: includes/class-sapm-core.php:1836
+#: includes/class-sapm-core.php:1963
 msgid "Pages - list"
 msgstr "Seiten – Liste"
 
-#: includes/class-sapm-core.php:1837
+#: includes/class-sapm-core.php:1964
 msgid "Page - edit"
 msgstr "Seite – Bearbeiten"
 
-#: includes/class-sapm-core.php:1838
+#: includes/class-sapm-core.php:1965
 msgid "Media - library"
 msgstr "Medien – Bibliothek"
 
-#: includes/class-sapm-core.php:1839
+#: includes/class-sapm-core.php:1966
 msgid "Media - edit"
 msgstr "Medien – Bearbeiten"
 
-#: includes/class-sapm-core.php:1840
-#: includes/class-sapm-database.php:1718
+#: includes/class-sapm-core.php:1967
+#: includes/class-sapm-database.php:1763
 msgid "Comments"
 msgstr "Kommentare"
 
-#: includes/class-sapm-core.php:1841
+#: includes/class-sapm-core.php:1968
 msgid "Users - list"
 msgstr "Benutzer – Liste"
 
-#: includes/class-sapm-core.php:1842
+#: includes/class-sapm-core.php:1969
 msgid "User - edit"
 msgstr "Benutzer – Bearbeiten"
 
-#: includes/class-sapm-core.php:1844
+#: includes/class-sapm-core.php:1971
 msgid "Appearance - themes"
 msgstr "Design – Themes"
 
-#: includes/class-sapm-core.php:1845
-#: includes/class-sapm-database.php:1720
+#: includes/class-sapm-core.php:1972
+#: includes/class-sapm-database.php:1765
 msgid "Customizer"
 msgstr "Customizer"
 
-#: includes/class-sapm-core.php:1846
-#: includes/class-sapm-database.php:1721
+#: includes/class-sapm-core.php:1973
+#: includes/class-sapm-database.php:1766
 msgid "Widgets"
 msgstr "Widgets"
 
-#: includes/class-sapm-core.php:1847
-#: includes/class-sapm-database.php:1722
+#: includes/class-sapm-core.php:1974
+#: includes/class-sapm-database.php:1767
 msgid "Menu"
 msgstr "Menü"
 
-#: includes/class-sapm-core.php:1848
+#: includes/class-sapm-core.php:1975
 msgid "Settings - general"
 msgstr "Einstellungen – Allgemein"
 
-#: includes/class-sapm-core.php:1849
+#: includes/class-sapm-core.php:1976
 msgid "Settings - other"
 msgstr "Einstellungen – Sonstige"
 
-#: includes/class-sapm-core.php:1851
+#: includes/class-sapm-core.php:1978
 msgid "WooCommerce - products list"
 msgstr "WooCommerce – Produktliste"
 
-#: includes/class-sapm-core.php:1852
+#: includes/class-sapm-core.php:1979
 msgid "WooCommerce - product edit"
 msgstr "WooCommerce – Produkt bearbeiten"
 
-#: includes/class-sapm-core.php:1853
+#: includes/class-sapm-core.php:1980
 msgid "WooCommerce - orders list"
 msgstr "WooCommerce – Bestellliste"
 
-#: includes/class-sapm-core.php:1854
+#: includes/class-sapm-core.php:1981
 msgid "WooCommerce - order edit"
 msgstr "WooCommerce – Bestellung bearbeiten"
 
-#: includes/class-sapm-core.php:1855
+#: includes/class-sapm-core.php:1982
 msgid "WooCommerce - settings"
 msgstr "WooCommerce – Einstellungen"
 
-#: includes/class-sapm-core.php:1856
+#: includes/class-sapm-core.php:1983
 msgid "WooCommerce - other"
 msgstr "WooCommerce – Sonstige"
 
-#: includes/class-sapm-core.php:1857
+#: includes/class-sapm-core.php:1984
 msgid "Custom Post Type - list"
 msgstr "Benutzerdefinierter Inhaltstyp – Liste"
 
-#: includes/class-sapm-core.php:1858
+#: includes/class-sapm-core.php:1985
 msgid "Custom Post Type - edit"
 msgstr "Benutzerdefinierter Inhaltstyp – Bearbeiten"
 
 #. translators: %s: plugin name
-#: includes/class-sapm-core.php:4151
+#: includes/class-sapm-core.php:4445
 #, php-format
 msgid "Set by the network administrator: the rule of %s here cannot be changed on this site."
 msgstr "Vom Netzwerkadministrator festgelegt: Die Regel von %s kann hier auf dieser Website nicht geändert werden."
@@ -9301,155 +9346,155 @@ msgid "Plugin \"%1$s\" is typically frontend-only and can be safely blocked for 
 msgstr "Das Plugin „%1$s“ ist meist nur Frontend und kann sicher für %2$s blockiert werden"
 
 #. translators: %s: list of plugin files
-#: includes/class-sapm-database.php:415
+#: includes/class-sapm-database.php:433
 #, php-format
 msgid "%s is a protected plugin and always loads. Remove it from Protected plugins on the Dependencies page first."
 msgid_plural "%s are protected plugins and always load. Remove them from Protected plugins on the Dependencies page first."
 msgstr[0] "%s ist ein geschütztes Plugin und wird immer geladen. Entfernen Sie es zuerst auf der Seite „Abhängigkeiten“ aus den geschützten Plugins."
 msgstr[1] "%s sind geschützte Plugins und werden immer geladen. Entfernen Sie sie zuerst auf der Seite „Abhängigkeiten“ aus den geschützten Plugins."
 
-#: includes/class-sapm-database.php:521
+#: includes/class-sapm-database.php:539
 msgid "Protected plugin"
 msgstr "Geschütztes Plugin"
 
-#: includes/class-sapm-database.php:529
+#: includes/class-sapm-database.php:547
 msgid "Page builder"
 msgstr "Page-Builder"
 
-#: includes/class-sapm-database.php:530
+#: includes/class-sapm-database.php:548
 msgid "Security plugin"
 msgstr "Sicherheits-Plugin"
 
-#: includes/class-sapm-database.php:531
+#: includes/class-sapm-database.php:549
 msgid "Cache or performance plugin"
 msgstr "Cache- oder Performance-Plugin"
 
-#: includes/class-sapm-database.php:532
+#: includes/class-sapm-database.php:550
 msgid "Backup, migration or import plugin"
 msgstr "Backup-, Migrations- oder Import-Plugin"
 
-#: includes/class-sapm-database.php:533
+#: includes/class-sapm-database.php:551
 msgid "Translation plugin"
 msgstr "Übersetzungs-Plugin"
 
-#: includes/class-sapm-database.php:534
+#: includes/class-sapm-database.php:552
 msgid "Cookie consent plugin"
 msgstr "Cookie-Einwilligungs-Plugin"
 
-#: includes/class-sapm-database.php:535
+#: includes/class-sapm-database.php:553
 msgid "E-mail delivery or newsletter plugin"
 msgstr "Plugin für E-Mail-Zustellung oder Newsletter"
 
-#: includes/class-sapm-database.php:545
+#: includes/class-sapm-database.php:563
 msgid "WooCommerce or an extension, needed here"
 msgstr "WooCommerce oder eine Erweiterung, hier erforderlich"
 
-#: includes/class-sapm-database.php:550
+#: includes/class-sapm-database.php:568
 msgid "This is the plugin's own screen"
 msgstr "Dies ist der eigene Bildschirm des Plugins"
 
 #. translators: %s: comma separated post type and taxonomy names
-#: includes/class-sapm-database.php:611
+#: includes/class-sapm-database.php:629
 #, php-format
 msgid "Registers content types (seen: %s). Blocking it can break requests that touch that content."
 msgstr "Registriert Inhaltstypen (gesehen: %s). Das Blockieren kann Anfragen beeinträchtigen, die diesen Inhalt betreffen."
 
-#: includes/class-sapm-database.php:612
+#: includes/class-sapm-database.php:630
 msgid "Registers content types. Blocking it can break requests that touch that content."
 msgstr "Registriert Inhaltstypen. Das Blockieren kann Anfragen beeinträchtigen, die diesen Inhalt betreffen."
 
-#: includes/class-sapm-database.php:614
+#: includes/class-sapm-database.php:632
 msgid "Registers content types or custom fields. Blocking it can break requests that touch that content."
 msgstr "Registriert Inhaltstypen oder benutzerdefinierte Felder. Das Blockieren kann Anfragen beeinträchtigen, die diesen Inhalt betreffen."
 
-#: includes/class-sapm-database.php:616
+#: includes/class-sapm-database.php:634
 msgid "Extends a page builder. Blocking it can break the builder and the pages built with it."
 msgstr "Erweitert einen Page-Builder. Das Blockieren kann den Builder und die damit erstellten Seiten beeinträchtigen."
 
 #. translators: 1: request type (e.g., AJAX), 2: estimated savings in milliseconds
-#: includes/class-sapm-database.php:1395
+#: includes/class-sapm-database.php:1403
 #, php-format
 msgid "Plugin can be safely blocked for %1$s requests (savings: %2$.1fms)"
 msgstr "Plugin kann für %1$s-Anfragen sicher blockiert werden (Ersparnis: %2$.1f ms)"
 
 #. translators: 1: average load time in ms, 2: presence ratio percentage, 3: request type
-#: includes/class-sapm-database.php:1428
+#: includes/class-sapm-database.php:1436
 #, php-format
 msgid "Plugin has %1$.1fms average load time, but appears in only %2$d%% of %3$s triggers"
 msgstr "Plugin hat eine durchschnittliche Ladezeit von %1$.1f ms, erscheint aber nur in %2$d%% der %3$s-Trigger"
 
 #. translators: 1: plugin avg load time in ms, 2: multiplier vs. global average, 3: global average load time in ms
-#: includes/class-sapm-database.php:1455
+#: includes/class-sapm-database.php:1463
 #, php-format
 msgid "Plugin has %1$.1fms average load time (%2$.1f× more than average %3$.1fms) - optimization candidate"
 msgstr "Plugin hat %1$.1f ms durchschnittliche Ladezeit (%2$.1f× mehr als Durchschnitt %3$.1f ms) – Optimierungskandidat"
 
 #. translators: 1: plugin load time in ms, 2: percentage of the sampled screens where the plugin loads
-#: includes/class-sapm-database.php:1622
+#: includes/class-sapm-database.php:1633
 #, php-format
 msgid "Plugin has %1$.1fms load on this screen and loads on only %2$d%% of the sampled screens where no rule hides it"
 msgstr "Plugin verursacht auf diesem Bildschirm %1$.1f ms Last und wird nur auf %2$d%% der gemessenen Bildschirme geladen, auf denen keine Regel es ausblendet"
 
 #. translators: 1: plugin load time in ms, 2: multiplier vs screen average
-#: includes/class-sapm-database.php:1646
+#: includes/class-sapm-database.php:1657
 #, php-format
 msgid "Plugin has %1$.1fms load (%2$.1f× more than average) - consider deferring loading"
 msgstr "Plugin verursacht %1$.1f ms Last (%2$.1f× mehr als Durchschnitt) – Verzögerung des Ladens erwägen"
 
-#: includes/class-sapm-database.php:1713
+#: includes/class-sapm-database.php:1758
 msgid "Posts (List)"
 msgstr "Beiträge (Liste)"
 
-#: includes/class-sapm-database.php:1714
+#: includes/class-sapm-database.php:1759
 msgid "Post Editor"
 msgstr "Beitrags-Editor"
 
-#: includes/class-sapm-database.php:1715
+#: includes/class-sapm-database.php:1760
 msgid "Pages (List)"
 msgstr "Seiten (Liste)"
 
-#: includes/class-sapm-database.php:1716
+#: includes/class-sapm-database.php:1761
 msgid "Page Editor"
 msgstr "Seiten-Editor"
 
-#: includes/class-sapm-database.php:1717
+#: includes/class-sapm-database.php:1762
 msgid "Media"
 msgstr "Medien"
 
-#: includes/class-sapm-database.php:1719
+#: includes/class-sapm-database.php:1764
 msgid "Appearance - Themes"
 msgstr "Design – Themes"
 
-#: includes/class-sapm-database.php:1725
+#: includes/class-sapm-database.php:1770
 msgid "Profile"
 msgstr "Profil"
 
-#: includes/class-sapm-database.php:1727
+#: includes/class-sapm-database.php:1772
 msgid "Settings - General"
 msgstr "Einstellungen – Allgemein"
 
-#: includes/class-sapm-database.php:1728
+#: includes/class-sapm-database.php:1773
 msgid "Settings - Writing"
 msgstr "Einstellungen – Schreiben"
 
-#: includes/class-sapm-database.php:1729
+#: includes/class-sapm-database.php:1774
 msgid "Settings - Reading"
 msgstr "Einstellungen – Lesen"
 
-#: includes/class-sapm-database.php:1730
+#: includes/class-sapm-database.php:1775
 msgid "Settings - Discussion"
 msgstr "Einstellungen – Diskussion"
 
-#: includes/class-sapm-database.php:1731
+#: includes/class-sapm-database.php:1776
 msgid "Settings - Media"
 msgstr "Einstellungen – Medien"
 
-#: includes/class-sapm-database.php:1732
+#: includes/class-sapm-database.php:1777
 msgid "Settings - Permalinks"
 msgstr "Einstellungen – Permalinks"
 
 #. translators: %s: post type slug
-#: includes/class-sapm-database.php:1740
+#: includes/class-sapm-database.php:1785
 #, php-format
 msgid "List: %s"
 msgstr "Liste: %s"
@@ -9530,25 +9575,24 @@ msgstr "RSS-Feed"
 msgid "Other Pages"
 msgstr "Sonstige Seiten"
 
-#: includes/class-sapm-frontend.php:2477
-msgid "Invalid action"
-msgstr "Ungültige Aktion"
+#: includes/class-sapm-frontend.php:2465
+msgid "Invalid data"
+msgstr "Ungültige Daten"
 
-#: includes/class-sapm-frontend.php:2491
-#: includes/class-sapm-frontend.php:2654
+#: includes/class-sapm-frontend.php:2484
 msgid "Invalid override target"
 msgstr "Ungültiges Überschreibungsziel"
 
-#: includes/class-sapm-frontend.php:2874
+#: includes/class-sapm-frontend.php:2610
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 
 #. translators: %s: hours ago
-#: includes/class-sapm-update-optimizer.php:729
+#: includes/class-sapm-update-optimizer.php:750
 #, php-format
 msgid "Updates checked %s hours ago"
 msgstr "Updates wurden vor %s Stunden geprüft"
 
-#: includes/class-sapm-update-optimizer.php:740
+#: includes/class-sapm-update-optimizer.php:761
 msgid "Check now"
 msgstr "Jetzt prüfen"

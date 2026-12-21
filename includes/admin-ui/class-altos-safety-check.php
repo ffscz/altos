@@ -249,10 +249,10 @@ final class ALTOS_Safety_Check {
                     'unknown_screen',
                     'info',
                     /* translators: %s: rule key of an admin screen */
-                    sprintf(__('Rules for an admin screen that no longer exists: %s', 'altos'), $key),
+                    sprintf(__('Rules for an admin screen that is not in the list: %s', 'altos'), $key),
                     sprintf(
                         /* translators: %d: number of rules */
-                        _n('%d rule is stored for it and never applies.', '%d rules are stored for it and never apply.', count($rules), 'altos'),
+                        _n('%d rule is stored for it. It applies only when that screen opens, and Admin screens cannot show it. Reset all rules in Tools removes it, together with all other rules.', '%d rules are stored for it. They apply only when that screen opens, and Admin screens cannot show them. Reset all rules in Tools removes them, together with all other rules.', count($rules), 'altos'),
                         count($rules)
                     ),
                     self::app_url('rules'),
@@ -392,16 +392,20 @@ final class ALTOS_Safety_Check {
             );
         }
 
-        // REST allow list: public routes of plugins left out (form submissions, consent, RUM) answer 404 for
-        // visitors too. Covered: allowed plugins, protected ones and namespace rules with detection on.
+        // Public REST routes of plugins the REST rules leave out (form submissions, consent, RUM, payment reports)
+        // answer 404 for visitors too. Covered: allowed plugins, protected ones and namespace rules with detection on.
         $rest = isset($in['type_rules']['rest']) && is_array($in['type_rules']['rest']) ? $in['type_rules']['rest'] : [];
-        if ((string) ($rest['_mode'] ?? 'passthrough') === 'whitelist' && !in_array('*', (array) ($rest['default_plugins'] ?? []), true)) {
-            $allowed = array_map('strval', (array) ($rest['default_plugins'] ?? []));
+        $rest_mode = (string) ($rest['_mode'] ?? 'passthrough');
+        if ($rest_mode === 'blacklist' || ($rest_mode === 'whitelist' && !in_array('*', (array) ($rest['default_plugins'] ?? []), true))) {
+            $listed = array_map('strval', (array) ($rest[$rest_mode === 'blacklist' ? 'disabled_plugins' : 'default_plugins'] ?? []));
             $covered = [];
             foreach ($in['rest_namespaces'] ?? [] as $ns) {
-                $plugin = self::namespace_plugin((string) $ns, array_keys($in['installed']));
-                if ($plugin === '' || $plugin === $in['self'] || in_array($plugin, $allowed, true) || isset($in['protected'][$plugin])) {
+                $plugin = self::namespace_plugin((string) $ns, $in['active'] ?: array_keys($in['installed']));
+                if ($plugin === '' || $plugin === $in['self'] || in_array($plugin, $listed, true) === ($rest_mode === 'whitelist') || isset($in['protected'][$plugin])) {
                     continue;
+                }
+                if (strpos((string) $ns, 'wc/store') === 0 && $in['wc_protection']) {
+                    $ns .= '/products'; // the other routes load every plugin, see SAPM_Core::is_rest_wc_checkout_route()
                 }
                 $rule = null;
                 if (!empty($rest['_detect_by_namespace'])) {
@@ -421,10 +425,22 @@ final class ALTOS_Safety_Check {
                 $issues[] = self::issue(
                     'rest_public_blocked',
                     'warn',
-                    /* translators: %s: plugin name */
-                    sprintf(__('The REST allow list leaves out the routes of %s', 'altos'), $name($plugin)),
-                    /* translators: %s: REST namespaces */
-                    sprintf(__('Its REST routes (%s) answer 404 for every visitor too, for example form submissions or consent and measurement calls. Add the plugin to the allow list or a namespace rule for it.', 'altos'), implode(', ', array_unique($namespaces))),
+                    sprintf(
+                        $rest_mode === 'blacklist'
+                            /* translators: %s: plugin name */
+                            ? __('The REST blacklist blocks the routes of %s', 'altos')
+                            /* translators: %s: plugin name */
+                            : __('The REST allow list leaves out the routes of %s', 'altos'),
+                        $name($plugin)
+                    ),
+                    sprintf(
+                        $rest_mode === 'blacklist'
+                            /* translators: %s: REST namespaces */
+                            ? __('Its REST routes (%s) answer 404 for everyone, also for services that report to the site, for example payment gateways. Remove the plugin from the blacklist or add a namespace rule for it.', 'altos')
+                            /* translators: %s: REST namespaces */
+                            : __('Its REST routes (%s) answer 404 for every visitor too, for example form submissions or consent and measurement calls. Add the plugin to the allow list or a namespace rule for it.', 'altos'),
+                        implode(', ', array_unique($namespaces))
+                    ),
                     $types_url,
                     __('Edit request types', 'altos')
                 );

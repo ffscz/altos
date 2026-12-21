@@ -45,7 +45,7 @@ Most WordPress sites have dozens of active plugins, but a given page needs only 
 A plugin that ALTOS blocks on a screen is not loaded there at all, and it stays active everywhere else. Nothing is deactivated. A small must-use loader file runs before WordPress loads the regular plugins, so admin menus, plugin dependencies and the safety guards stay in place.
 
 - **Admin screens:** Enable, Block, Default or Defer for each plugin, per screen, per group or globally.
-- **Frontend:** rules by page type. Cart, checkout and account pages always load everything.
+- **Frontend:** rules by page type. With the WooCommerce protection (on by default), cart, checkout and account pages load everything.
 - **Request types:** separate rules for AJAX, REST API, WP-Cron and WP-CLI.
 - **Conditions:** rules by device, visitor, role or administrator.
 - **Assets:** dequeue, defer or async single CSS and JavaScript files per page type.

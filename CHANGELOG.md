@@ -11,6 +11,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [![License](https://img.shields.io/badge/License-GPLv2-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![Status](https://img.shields.io/badge/Status-Stable-brightgreen.svg)](https://wordpress.org/plugins/altos/)
 
+## [2.0.4] - 2026-12-22
+
+### Changed
+- `ALTOS_Presence` (option `altos_presence_since`): the time a plugin was last let through by the rules or activated. Suggestions count only samples taken since then, per plugin, instead of since the last change of any rule
+- Requests that change plugins, settings or permalinks load every plugin: `options.php`, `admin.php?action=`, `?import=`, `plugin-install.php`, `options-permalink.php`, WP-CLI commands and WP-Cron runs with `wp_update_plugins`, `wp_update_themes`, `wp_version_check` or `wp_maybe_auto_update`
+
+### Fixed
+- WooCommerce protection (on by default) also covers the Store API: the `wc/store` routes except `products` load every plugin (`SAPM_Core::is_rest_wc_checkout_route()`), because the cart and checkout blocks calculate the cart and place the order there. On a shop `/batch/v1` does too, WooCommerce before 11.3.1 takes the same requests there. Before, the REST API rules applied: an order failed when they left out the payment plugin, and a plugin for fees, shipping or fraud checks was skipped without a message. With the protection off the rules apply as before
+- `rewrite_rules` is never stored by a request with skipped plugins (it is stored empty, and an empty option loads every plugin), and `.htaccess` is not written by it: `altos_pending_rewrite_flush` makes the next admin page load every plugin and finish the flush, at most once an hour. The migration step 2.0.4 sets it on a site with rules, so addresses that 2.0.3 stored without the skipped plugins are repaired
+- Loader: ALTOS deactivated on the site does not filter there, an activation by a filter of an MU plugin is checked again on `muplugins_loaded`, the result for the plugin list is not kept while `$pagenow` is unknown, and a plugin activated during the request stays in the list
+- Defer: a plugin paused by the recovery mode is skipped, `wp_register_plugin_realpath()` and the translations path are set, and the plugin is in `active_plugins` after it loads
+- `SAPM_URL_Map`: query variables and endpoints of WooCommerce come from `WC_Query`, taxonomies and filters of products from WooCommerce, pages with the cart, checkout or account shortcode, block, Elementor or Bricks element are listed, and types whose permalinks do not tell them apart (products, product categories, other post types, attachments without a parent) are looked up by their slug with one indexed query. An address with a public query variable of a plugin on the home page is the page of that plugin: `is_ambiguous()` is true and every plugin loads
+- `SAPM_Frontend::is_wc_api_request()` knows downloads, checkout links, `wc-auth`, transient files, `/.well-known/ucp` and order reviews
+- Asset rules run on `wp_enqueue_scripts`, `wp_print_styles`, `wp_print_scripts`, before the footer and on `wp_print_footer_scripts`. They only dequeue, so a script enqueued later still gets its dependency. The attribute goes to the `<script>` element with the ID of the handle only
+- Multisite: request type exceptions, conditions, the cascade and the protected plugins of a site also apply to network-activated plugins
+- `ALTOS_Transfer`: settings that are not stored are exported with their default, the asset rules, `sapm_admin_filtering_enabled` and `altos_ui_features` are in the file, and rules of a file are checked against the protected plugins of the same file
+- Update Optimizer: a second save without a reload no longer answers with a conflict, WP-Cron refreshes the update transients older than two hours with the strategies `ttl` and `page_specific`, `api.wordpress.org/translations` is removed from `blocked_endpoints`, and an admin page with skipped plugins leaves the update check to WP-Cron, Plugins and Updates
+- Profiler: open frames are closed at the end of an AJAX request that exits, and the profiler of a signed-in user without `manage_options` stops on `plugins_loaded`, on AJAX and REST requests too
+- Uninstall removes `altos_presence_since` and `altos_pending_rewrite_flush` and forgets `sapm_plugin_rules` in the object cache
+
 ## [2.0.3] - 2026-12-21
 
 ### Security

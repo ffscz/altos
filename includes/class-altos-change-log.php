@@ -28,12 +28,13 @@ class ALTOS_Change_Log {
     public const RETENTION_DAYS = 90;
 
     /** Stored JSON larger than this is replaced by a marker and cannot be undone */
-    public const MAX_VALUE_BYTES = 65535;
+    public const MAX_VALUE_BYTES = 1048576;
 
     /** Options with rules and settings that are logged */
     public const TRACKED_OPTIONS = [
         'sapm_plugin_rules',
         'sapm_mode',
+        'sapm_admin_filtering',
         'sapm_request_type_rules',
         'sapm_conditional_rules',
         'sapm_frontend_rules',
@@ -251,6 +252,7 @@ class ALTOS_Change_Log {
      * @param mixed $new_value
      */
     private function record(string $option, string $action, bool $old_exists, $old_value, bool $new_exists, $new_value): void {
+        ALTOS_Presence::changed($option, $old_value, $new_value);
         if (!in_array($option, self::TRACKED_OPTIONS, true) || !self::has_table()) {
             return;
         }
@@ -366,6 +368,12 @@ class ALTOS_Change_Log {
                 $where[] = "created_at $op %s";
                 $params[] = (string) $args[$key];
             }
+        }
+
+        // Network rules are logged on the main site, but its administrator may be no network administrator.
+        if (function_exists('is_multisite') && is_multisite() && !(defined('WP_CLI') && WP_CLI) && !current_user_can('manage_network_plugins')) {
+            $where[] = 'option_name NOT IN (' . implode(', ', array_fill(0, count(self::NETWORK_OPTIONS), '%s')) . ')';
+            $params = array_merge($params, self::NETWORK_OPTIONS);
         }
 
         $table = self::table();

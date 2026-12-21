@@ -28,7 +28,7 @@ final class ALTOS_CLI_Rules {
      * ## OPTIONS
      *
      * [--groups=<groups>]
-     * : Comma separated parts: admin, frontend, request_types, conditions, settings. Default: all except settings.
+     * : Comma separated parts: admin, frontend, request_types, conditions, assets, settings. Default: all except settings.
      *
      * [--file=<file>]
      * : Write the file here instead of printing it.

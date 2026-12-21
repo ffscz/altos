@@ -426,43 +426,6 @@ final class ALTOS_Frontend_Panel {
     }
 
     /**
-     * Decode a JSON (or array) list of plugin basenames; anything invalid is dropped.
-     *
-     * @param mixed $raw
-     * @return string[]
-     */
-    private static function plugin_list($raw): array {
-        if (is_string($raw)) {
-            $raw = json_decode($raw, true);
-        }
-        if (!is_array($raw)) {
-            return [];
-        }
-        $out = [];
-        foreach ($raw as $plugin) {
-            if (!is_string($plugin)) {
-                continue;
-            }
-            $plugin = wp_normalize_path(sanitize_text_field($plugin));
-            if ($plugin !== '' && strpos($plugin, '..') === false) {
-                $out[] = $plugin;
-            }
-        }
-        return array_values(array_unique($out));
-    }
-
-    /**
-     * Active plugin files before any ALTOS filtering.
-     *
-     * @return string[]
-     */
-    private static function active_plugins(): array {
-        $core = class_exists('SAPM_Core') ? SAPM_Core::init() : null;
-        $active = $core && method_exists($core, 'get_active_plugins_raw') ? $core->get_active_plugins_raw() : get_option('active_plugins', []);
-        return array_values(array_map('strval', is_array($active) ? $active : []));
-    }
-
-    /**
      * Panel data for a page type. Uses the lists and precedence of SAPM_Frontend::filter_frontend_plugins()
      * (resolve_rule_lists(), per-page rules, rule_skips(), protection) for the current Frontend fixes state, then
      * conditions seen on the page and the dependency cascade of SAPM_Core.
@@ -477,7 +440,7 @@ final class ALTOS_Frontend_Panel {
             require_once ABSPATH . 'wp-admin/includes/plugin.php';
         }
         $installed = get_plugins();
-        $active = self::active_plugins();
+        $active = $fe->active_plugin_files();
         $settings = $fe->get_settings();
         $enabled = !empty($settings['enabled']);
         $rules = $fe->get_rules();
@@ -762,11 +725,14 @@ final class ALTOS_Frontend_Panel {
             ALTOS_Change_Log::set_context('ajax', 'Frontend panel');
         }
         try {
-            $fe->save_rules($rules);
+            $stored = $fe->save_rules($rules);
         } finally {
             if (class_exists('ALTOS_Change_Log')) {
                 ALTOS_Change_Log::clear_context();
             }
+        }
+        if (!$stored) {
+            return new WP_Error('altos_not_saved', __('The settings could not be saved. Try again.', 'altos'), 500);
         }
         $saved = $fe->get_rules();
 
@@ -802,7 +768,7 @@ final class ALTOS_Frontend_Panel {
         if (!is_array($changes) || $changes === [] || count($changes) > self::MAX_CHANGES || array_keys($changes) !== range(0, count($changes) - 1)) {
             return new WP_Error('altos_changes', $bad, 400);
         }
-        $active = self::active_plugins();
+        $active = $fe->active_plugin_files();
         $self = self::self_basename();
         $clean = [];
         foreach ($changes as $change) {
@@ -835,6 +801,7 @@ final class ALTOS_Frontend_Panel {
         }
         $entry = $rules[$key];
         $mode = SAPM_Frontend::normalize_filter_mode((string) ($entry['_mode'] ?? $global_mode));
+        $loaded_all = $mode === 'passthrough';
         $off = array_values((array) ($entry['disabled_plugins'] ?? []));
         $on = array_values((array) ($entry['enabled_plugins'] ?? []));
         foreach ($clean as $plugin => $action) {
@@ -848,6 +815,18 @@ final class ALTOS_Frontend_Panel {
             } elseif ($action === 'allow') {
                 $on[] = $plugin;
             }
+        }
+        if ($loaded_all && $mode === 'blacklist' && $key !== '_global') {
+            // The page type loaded everything: a Block from Default starts to count with the block list, so the
+            // plugins nobody changed here get Enable. Without Frontend fixes Enable cannot lift a Block from Default.
+            $blocked = array_diff((array) ($rules['_global']['disabled_plugins'] ?? []), $off);
+            $skipped = array_filter(array_diff($blocked, array_keys($clean, 'default', true)), static function ($file) use ($active, $fe, $key): bool {
+                return in_array($file, $active, true) && !$fe->is_protected_plugin((string) $file, $key);
+            });
+            if ($skipped && !SAPM_Frontend::context_rule_wins()) {
+                return new WP_Error('altos_default_blocks', __('This page type loads every plugin now. With a Block here, the plugins blocked in Default would be skipped too. Turn on Frontend fixes in Settings first.', 'altos'), 400);
+            }
+            $on = array_values(array_unique(array_merge($on, array_diff($blocked, array_keys($clean)))));
         }
         $entry['_mode'] = $mode;
         $entry['disabled_plugins'] = $off;

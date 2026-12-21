@@ -67,11 +67,11 @@ if (!class_exists('SAPM_URL_Map', false)) {
         /** Plugins with language directories; their translated pages are pages of their own. */
         private const LANGUAGE_PLUGINS = ['sitepress-multilingual-cms', 'polylang', 'polylang-pro', 'translatepress-multilingual'];
 
-        /** Shortcodes and blocks that make a page the cart, checkout or account. */
+        /** Shortcodes, blocks and elements of Elementor and Bricks that make a page the cart, checkout or account. */
         private const WC_PAGE_CONTENT = [
-            'cart' => '#\[woocommerce_cart[\s\]]|wp:woocommerce/cart\s|wp:woocommerce/classic-shortcode\s(?!\s*\{[^}]*"shortcode":"checkout")#',
-            'checkout' => '#\[woocommerce_checkout[\s\]]|wp:woocommerce/checkout\s|wp:woocommerce/classic-shortcode\s+\{[^}]*"shortcode":"checkout"#',
-            'myaccount' => '#\[woocommerce_my_account[\s\]]#',
+            'cart' => '#\[woocommerce_cart[\s\]]|wp:woocommerce/cart\s|wp:woocommerce/classic-shortcode\s(?!\s*\{[^}]*"shortcode":"checkout")|"widgetType":"woocommerce-cart"|"name";s:\d+:"woocommerce-cart-#',
+            'checkout' => '#\[woocommerce_checkout[\s\]]|wp:woocommerce/checkout\s|wp:woocommerce/classic-shortcode\s+\{[^}]*"shortcode":"checkout"|"widgetType":"woocommerce-checkout-page"|"name";s:\d+:"woocommerce-checkout-#',
+            'myaccount' => '#\[woocommerce_my_account[\s\]]|"widgetType":"woocommerce-my-account"|"name";s:\d+:"woocommerce-account-#',
         ];
 
         /** Query variables of the WooCommerce endpoints (WC_Query::init_query_vars()). */
@@ -81,19 +81,31 @@ if (!class_exists('SAPM_URL_Map', false)) {
             'set-default-payment-method',
         ];
 
+        /** Product filters WooCommerce accepts on the shop page (with filter_*, query_type_* and the ones of taxonomies). */
+        private const WC_FILTERS = ['min_price', 'max_price', 'rating_filter'];
+
+        /** Taxonomies of products in a map without its own list. */
+        private const WC_TAXONOMIES = ['product_cat', 'product_tag', 'product_brand'];
+
         /** Options whose change makes the map stale. */
         private const WATCHED_OPTIONS = [
             'permalink_structure', 'category_base', 'tag_base', 'show_on_front', 'page_on_front', 'page_for_posts',
             'rewrite_rules', 'woocommerce_permalinks', 'woocommerce_shop_page_id', 'woocommerce_cart_page_id',
             'woocommerce_checkout_page_id', 'woocommerce_myaccount_page_id', 'home',
-            'nagatapress_options', 'trp_settings',
+            'nagatapress_options', 'trp_settings', 'wp_attachment_pages_enabled',
         ];
+
+        /** Answers of the permalinks that look_up() checks. */
+        private const LOOKUP_CONTEXTS = ['single_post', 'archive_category', 'attachment', 'error_404'];
 
         /** @var array|false|null Map of this request (false: none) */
         private static $map = null;
 
         /** @var array<string,array|null> Results of resolve() by URI */
         private static $memo = [];
+
+        /** @var array|null Last URI and its answer of by_permalinks() */
+        private static $last = null;
 
         /** @var bool Map must be rebuilt at the end of this request */
         private static $dirty = false;
@@ -123,7 +135,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
          * address of another page (or two of them, or an array) WP_Query decides between them, after index.php/
          * the path comes from PATH_INFO, and a translated slug is known only to the language plugin. A URI
          * resolve() does not see as it was sent (length, control characters, fragment, backslashes) counts as
-         * well. Page rules must not apply to such a request.
+         * well, and so does the address of a plugin's own page. Page rules must not apply to such a request.
          *
          * @param string $uri Raw request URI.
          */
@@ -135,7 +147,11 @@ if (!class_exists('SAPM_URL_Map', false)) {
                 && strpos((string) get_option('permalink_structure', ''), 'index.php') === false) {
                 return true;
             }
+            // WordPress sees the home page here, a plugin shows a page of its own on it.
             $map = self::map() ?? [];
+            if (!(function_exists('wp_doing_ajax') && wp_doing_ajax()) && !empty((self::by_permalinks($uri, $map) ?? [])['plugin_page'])) {
+                return true;
+            }
             if (empty($map['virtual']) && strpos($uri, '?') === false) {
                 return false;
             }
@@ -204,20 +220,32 @@ if (!class_exists('SAPM_URL_Map', false)) {
         }
 
         /**
+         * An option as it is stored. Polylang and WPML answer some options in the current language, but the loader
+         * runs before them, so a map built with their answers would never fit.
+         *
+         * @param mixed $default
+         * @return mixed
+         */
+        private static function stored_option(string $name, $default) {
+            $all = function_exists('wp_load_alloptions') ? wp_load_alloptions() : [];
+            return isset($all[$name]) ? maybe_unserialize($all[$name]) : get_option($name, $default);
+        }
+
+        /**
          * Fingerprint of the settings the map depends on (autoloaded options). The WooCommerce page options are
          * read only on shops, so a site without WooCommerce never looks up options it does not have.
          */
         public static function signature(bool $wc = false): string {
             $parts = [
                 (string) get_option('permalink_structure', ''),
-                (string) get_option('show_on_front', ''),
-                (int) get_option('page_on_front', 0),
-                (int) get_option('page_for_posts', 0),
+                (string) self::stored_option('show_on_front', ''),
+                (int) self::stored_option('page_on_front', 0),
+                (int) self::stored_option('page_for_posts', 0),
                 (string) get_option('home', ''),
             ];
             if ($wc) {
                 foreach (['shop', 'cart', 'checkout', 'myaccount'] as $page) {
-                    $parts[] = (int) get_option('woocommerce_' . $page . '_page_id', 0);
+                    $parts[] = (int) self::stored_option('woocommerce_' . $page . '_page_id', 0);
                 }
             }
             return md5(implode('|', $parts));
@@ -234,7 +262,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
             if ((string) ($map['sig'] ?? '') !== self::signature(!empty($map['wc']))) {
                 return false;
             }
-            $rules = get_option('rewrite_rules', []);
+            $rules = self::stored_option('rewrite_rules', []);
             return (int) ($map['rules'] ?? -1) === (is_array($rules) ? count($rules) : 0);
         }
 
@@ -246,7 +274,8 @@ if (!class_exists('SAPM_URL_Map', false)) {
         }
 
         /**
-         * Page type of a request URI or URL of this site, as WP_Query would see it after "wp".
+         * Page type of a request URI or URL of this site, as WP_Query would see it after "wp". The key plugin_page
+         * marks the address of a plugin's own page.
          *
          * @param string $uri Path with query string ("/blog/hello/?x=1") or a full URL of this site.
          * @return array{context:string,object:?array}|null Null when the answer is not certain.
@@ -255,22 +284,73 @@ if (!class_exists('SAPM_URL_Map', false)) {
             if (array_key_exists($uri, self::$memo)) {
                 return self::$memo[$uri];
             }
-            $map = self::map();
-            $result = null;
-            if ($map && self::usable($map)) {
-                $rules = get_option('rewrite_rules', []);
-                $result = self::resolve_with(
-                    $uri,
-                    $map,
-                    is_array($rules) ? $rules : [],
-                    (string) get_option('permalink_structure', ''),
-                    (string) get_option('home', '')
-                );
+            $map = self::map() ?? [];
+            $result = self::by_permalinks($uri, $map);
+            if (!empty($map['lookup']) && in_array($result['context'] ?? '', self::LOOKUP_CONTEXTS, true) && $result['object'] === null) {
+                $result = self::look_up((string) self::split_uri($uri, (string) get_option('home', ''))[0], $map) ?? $result;
             }
             if (count(self::$memo) > 50) {
                 self::$memo = [];
             }
             return self::$memo[$uri] = $result;
+        }
+
+        /** resolve() without a database query. */
+        private static function by_permalinks(string $uri, array $map): ?array {
+            if (!$map || !self::usable($map)) {
+                return null;
+            }
+            if (self::$last === null || self::$last[0] !== $uri) {
+                $rules = self::stored_option('rewrite_rules', []);
+                self::$last = [$uri, self::resolve_with(
+                    $uri,
+                    $map,
+                    is_array($rules) ? $rules : [],
+                    (string) get_option('permalink_structure', ''),
+                    (string) get_option('home', '')
+                )];
+            }
+            return self::$last[1];
+        }
+
+        /**
+         * Page type by the last part of the address, on sites where the permalinks alone do not tell it (see
+         * collect_lookup()): one indexed query. Null: the answer of the permalinks stands.
+         *
+         * @return array{context:string,object:?array}|null
+         */
+        private static function look_up(string $path, array $map): ?array {
+            global $wpdb;
+            $path = (string) preg_replace('#/(?:page|feed)(?:/.*)?$#', '', $path);
+            $slug = self::normalize_path((string) substr((string) strrchr('/' . trim($path, '/'), '/'), 1));
+            if ($slug === '' || !is_object($wpdb)) {
+                return null;
+            }
+            $found = $wpdb->get_col($wpdb->prepare(
+                "SELECT DISTINCT post_type FROM {$wpdb->posts} WHERE post_name = %s AND (post_status = 'publish' OR (post_type = 'attachment' AND post_parent = 0))
+                UNION SELECT tt.taxonomy FROM {$wpdb->terms} t INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id WHERE t.slug = %s AND tt.taxonomy IN ('category', 'product_cat')",
+                $slug,
+                $slug
+            ));
+            $base = trim((string) get_option('category_base', ''), '/') ?: 'category';
+            if (in_array('category', (array) $found, true) && preg_match('#(?:^|/)' . preg_quote($base, '#') . '/#i', $path)) {
+                return null; // the address says it is a category
+            }
+            $types = array_fill_keys(array_diff($map['lookup'], ['attachment', 'product']), 'single_cpt');
+            $contexts = ['page' => '', 'attachment' => 'attachment', 'post' => '', 'product' => 'wc_product'] + $types + ['category' => '', 'product_cat' => 'wc_shop'];
+            foreach ($contexts as $kind => $context) { // in the order WordPress decides
+                $needs = $kind === 'product_cat' ? 'product' : $kind;
+                if (!in_array($kind, (array) $found, true) || ($context !== '' && !in_array($needs, $map['lookup'], true))) {
+                    continue;
+                }
+                if ($context === '') {
+                    return null;
+                }
+                $type = $kind === 'product_cat' ? 'term' : 'post';
+                $id = $map['objects'][$type][$kind][$slug] ?? null;
+                return ['context' => $context, 'object' => $id ? ['type' => $type, 'id' => (int) $id] : null];
+            }
+            return null;
         }
 
         /**
@@ -617,6 +697,16 @@ if (!class_exists('SAPM_URL_Map', false)) {
                     unset($keys['pagename']);
                 }
                 unset($keys['embed']);
+                if (!empty($map['wc'])) {
+                    unset($keys['orderby']); // WC_Query::pre_get_posts() keeps the front page then
+                    if ($front_id === (int) ($map['wc']['shop'] ?? 0) || isset($map['wc']['pages']['shop'][$front_id])) {
+                        // The shop as the home page keeps it with product filters too.
+                        $filters = array_flip(array_merge(self::WC_FILTERS, (array) ($map['wc']['filters'] ?? [])));
+                        $keys = array_filter(array_diff_key($keys, $filters), static function ($key): bool {
+                            return !preg_match('/^(?:filter|query_type)_/', (string) $key);
+                        }, ARRAY_FILTER_USE_KEY);
+                    }
+                }
                 if (!array_diff(array_keys($keys), ['preview', 'page', 'paged', 'cpage'])) {
                     $f['page'] = true;
                     $f['home'] = false;
@@ -678,6 +768,9 @@ if (!class_exists('SAPM_URL_Map', false)) {
             $is_wc_page = static function (string $page) use ($is_page, $f, $queried, $wc): bool {
                 return $is_page((int) ($wc[$page] ?? 0)) || ($f['page'] && isset($wc['pages'][$page][$queried]));
             };
+            // The address of a plugin's own page (a forum profile, a PDF, a vendor store, the reviews of an order): no
+            // page type of WordPress, so no page rules apply (is_ambiguous()), although WP_Query alone would call it home.
+            $plugin_page = ($f['home'] && array_filter(array_diff_key($q, array_flip(self::CORE_VARS)))) || $s('review-order') !== '';
             $endpoint = false;
             if ($wc) {
                 foreach ((array) ($wc['endpoints'] ?? []) as $var) {
@@ -698,10 +791,12 @@ if (!class_exists('SAPM_URL_Map', false)) {
             } elseif ($wc && $single_type === 'product') {
                 $context = 'wc_product';
             } elseif ($wc && (($f['pta'] && $s('post_type') === 'product') || $is_wc_page('shop')
-                || isset($taxonomies['product_cat']) || isset($taxonomies['product_tag']))) {
+                || array_intersect_key($taxonomies, array_flip((array) ($wc['tax'] ?? self::WC_TAXONOMIES))))) {
                 $context = 'wc_shop';
             } elseif ($wc && $endpoint) {
                 $context = 'wc_endpoint';
+            } elseif ($plugin_page) {
+                $context = 'other';
             } elseif ($front_page || $f['home']) {
                 $context = 'homepage';
             } elseif ($f['search']) {
@@ -732,7 +827,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
                 $context = 'feed';
             }
 
-            return ['context' => $context, 'object' => $object];
+            return ['context' => $context, 'object' => $object] + ($plugin_page && $context === 'other' ? ['plugin_page' => true] : []);
         }
 
         // -- Building (admin, cron, REST, WP-CLI) -----------------------------------------------------
@@ -769,15 +864,16 @@ if (!class_exists('SAPM_URL_Map', false)) {
         }
 
         /**
-         * Is the map kept up to date (frontend optimizer on and Frontend fixes on)? Without both the loader
-         * never asks the resolver, so an autoloaded map would only cost memory.
+         * Is the map kept up to date? The resolver needs the frontend optimizer and Frontend fixes on. With the
+         * fixes off (sites updated from 1.x) a shop still needs the list of its WooCommerce pages, so that the
+         * protection knows a translated or a second checkout.
          */
         public static function wanted(): bool {
-            if (!class_exists('SAPM_Logic_Fixes') || !SAPM_Logic_Fixes::enabled('frontend')) {
+            $settings = get_option('sapm_frontend_settings', []);
+            if (!is_array($settings) || empty($settings['enabled']) || !class_exists('SAPM_Logic_Fixes')) {
                 return false;
             }
-            $settings = get_option('sapm_frontend_settings', []);
-            return is_array($settings) && !empty($settings['enabled']);
+            return SAPM_Logic_Fixes::enabled('frontend') || (string) get_option('woocommerce_db_version', '') !== '';
         }
 
         /**
@@ -785,6 +881,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
          */
         public static function invalidate(): void {
             self::$memo = [];
+            self::$last = null;
             if (!self::$dirty) {
                 self::$dirty = true;
                 add_action('shutdown', [self::class, 'flush'], 5);
@@ -866,7 +963,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
             }
             self::schedule();
             $map = self::map();
-            $incomplete = (!isset($map['virtual']) || !empty($map['partial'])) && !self::plugins_skipped_now(); // of 2.0.2, or see build()
+            $incomplete = (!isset($map['lookup']) || !empty($map['partial'])) && !self::plugins_skipped_now(); // of 2.0.3 or older, or see build()
             if (!self::usable() || $incomplete || ($map['auto'] ?? true) === false) { // or missing, stale, built on demand
                 if (self::can_collect()) {
                     self::rebuild();
@@ -959,6 +1056,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
             }
             self::$map = false;
             self::$memo = [];
+            self::$last = null;
         }
 
         private static function schedule(): void {
@@ -1019,6 +1117,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
             update_option(self::OPTION, $map, $autoload);
             self::$map = $map;
             self::$memo = [];
+            self::$last = null;
             return $map;
         }
 
@@ -1079,7 +1178,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
             [$pages, $hidden, $complete] = self::collect_pages($wpdb);
             [$objects, $overrides] = self::collect_overrides($wpdb, $previous);
 
-            $rules = get_option('rewrite_rules', []);
+            $rules = self::stored_option('rewrite_rules', []);
             $wc = self::collect_wc($wpdb, $previous);
             $folders = array_map(static function ($plugin): string {
                 return explode('/', (string) $plugin, 2)[0];
@@ -1089,7 +1188,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
             if (!$languages && self::plugins_skipped_now()) {
                 $languages = (array) ($previous['languages'] ?? []);
             }
-            return [
+            $map = [
                 'v' => self::VERSION,
                 'sig' => self::signature($wc !== null),
                 'rules' => is_array($rules) ? count($rules) : 0,
@@ -1100,9 +1199,9 @@ if (!class_exists('SAPM_URL_Map', false)) {
                 'tax' => $tax,
                 'tax_names' => array_values(array_unique($tax_names)),
                 'front' => [
-                    'show' => (string) get_option('show_on_front', 'posts'),
-                    'front' => (int) get_option('page_on_front', 0),
-                    'posts' => (int) get_option('page_for_posts', 0),
+                    'show' => (string) self::stored_option('show_on_front', 'posts'),
+                    'front' => (int) self::stored_option('page_on_front', 0),
+                    'posts' => (int) self::stored_option('page_for_posts', 0),
                 ],
                 'wc' => $wc,
                 'pages' => $pages,
@@ -1115,8 +1214,54 @@ if (!class_exists('SAPM_URL_Map', false)) {
                 'virtual' => (bool) array_intersect(self::VIRTUAL_TRANSLATION_PLUGINS, $folders),
                 'languages' => $languages,
                 // Made from a map without languages while plugins (maybe the language plugin) are skipped.
-                'partial' => self::plugins_skipped_now() && (!isset($previous['virtual']) || !empty($previous['partial'])),
+                'partial' => self::plugins_skipped_now() && (!isset($previous['lookup']) || !empty($previous['partial'])),
             ];
+            $map['lookup'] = self::collect_lookup($wpdb, $map, (array) ($previous['lookup'] ?? []));
+            return $map;
+        }
+
+        /**
+         * What the permalinks of this site do not tell: products, product categories or posts of another type
+         * without their base in the address (a permalink plugin), and pages of media files that belong to no post.
+         *
+         * @param object   $wpdb
+         * @param string[] $previous
+         * @return string[] attachment, product and names of other post types
+         */
+        private static function collect_lookup($wpdb, array $map, array $previous): array {
+            $structure = (string) get_option('permalink_structure', '');
+            if ($structure === '' || !is_object($wpdb)) {
+                return [];
+            }
+            $lookup = [];
+            if (get_option('wp_attachment_pages_enabled') && $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_parent = 0 LIMIT 1", 'attachment'))) {
+                $lookup[] = 'attachment';
+            }
+            if (self::plugins_skipped_now()) { // the permalink plugin may be one of them
+                return array_merge($lookup, array_values(array_diff($previous, ['attachment'])));
+            }
+            $rules = (array) self::stored_option('rewrite_rules', []);
+            $home = (string) get_option('home', '');
+            $unclear = static function ($url) use ($map, $rules, $structure, $home): bool {
+                $result = is_string($url) && $url !== '' ? self::resolve_with($url, $map, $rules, $structure, $home) : null;
+                return in_array($result['context'] ?? '', self::LOOKUP_CONTEXTS, true);
+            };
+            $link = static function (string $type) use ($wpdb) {
+                $id = (int) $wpdb->get_var($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' LIMIT 1", $type));
+                return $id ? get_permalink($id) : '';
+            };
+            if ($map['wc'] !== null) {
+                $category = (int) $wpdb->get_var($wpdb->prepare("SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s LIMIT 1", 'product_cat'));
+                if ($unclear($link('product')) || $unclear($category ? get_term_link($category, 'product_cat') : '')) {
+                    $lookup[] = 'product';
+                }
+            }
+            foreach (array_diff((array) $map['queryable'], ['post', 'page', 'attachment', 'product']) as $type) {
+                if ($unclear($link((string) $type))) {
+                    $lookup[] = (string) $type;
+                }
+            }
+            return $lookup;
         }
 
         /**
@@ -1303,15 +1448,46 @@ if (!class_exists('SAPM_URL_Map', false)) {
                 return null;
             }
             $endpoints = self::WC_ENDPOINTS;
+            // Categories and tags of posts stay what they are for WordPress, also when products use them.
+            $taxonomies = array_diff(get_object_taxonomies('product'), ['category', 'post_tag']);
+            $filters = self::wc_filters();
             if (function_exists('WC') && is_object(WC()) && isset(WC()->query) && is_object(WC()->query) && method_exists(WC()->query, 'get_query_vars')) {
-                $endpoints = array_keys((array) WC()->query->get_query_vars());
+                // Names and the slugs of the settings: the rewrite rule of an endpoint sets a variable named like its slug.
+                $endpoints = (array) WC()->query->get_query_vars();
+                $endpoints = array_merge(array_keys($endpoints), array_values($endpoints));
             }
-            $wc = ['endpoints' => array_values(array_map('strval', $endpoints))];
+            if (self::plugins_skipped_now()) {
+                $endpoints = array_merge($endpoints, (array) ($previous['wc']['endpoints'] ?? []));
+                $taxonomies = array_merge($taxonomies, (array) ($previous['wc']['tax'] ?? self::WC_TAXONOMIES));
+                $filters = array_merge($filters, (array) ($previous['wc']['filters'] ?? []));
+            }
+            $wc = [
+                'endpoints' => array_values(array_unique(array_filter(array_map('strval', $endpoints), 'strlen'))),
+                'tax' => array_values(array_unique(array_map('strval', $taxonomies))),
+                'filters' => array_values(array_unique(array_map('strval', $filters))),
+            ];
             foreach (['shop', 'cart', 'checkout', 'myaccount'] as $page) {
-                $wc[$page] = (int) get_option('woocommerce_' . $page . '_page_id', 0);
+                $wc[$page] = (int) self::stored_option('woocommerce_' . $page . '_page_id', 0);
             }
             $wc['pages'] = self::collect_wc_pages($wpdb, $wc, $previous);
             return $wc;
+        }
+
+        /**
+         * Names of the product filters by taxonomy, WooCommerce 10 and newer (a shop can rename them).
+         *
+         * @return string[]
+         */
+        private static function wc_filters(): array {
+            $class = 'Automattic\\WooCommerce\\Internal\\ProductFilters\\Params';
+            if (!function_exists('wc_get_container') || !method_exists($class, 'get_param')) {
+                return [];
+            }
+            try {
+                return array_values((array) wc_get_container()->get($class)->get_param('taxonomy'));
+            } catch (\Throwable $e) {
+                return []; // an internal class of WooCommerce
+            }
         }
 
         /**
@@ -1343,7 +1519,18 @@ if (!class_exists('SAPM_URL_Map', false)) {
                 '%wp:woocommerce/c%',
                 self::MAX_OBJECTS
             ), ARRAY_A);
-            foreach ((array) $rows as $row) {
+            // Elementor and Bricks keep the elements of a page outside its post_content.
+            $built = $wpdb->get_results($wpdb->prepare(
+                "SELECT p.ID, p.post_name, m.meta_value AS post_content FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID WHERE p.post_type = %s AND p.post_status = 'publish' AND m.meta_key IN ('_elementor_data', '_bricks_page_content_2') AND (m.meta_value LIKE %s OR m.meta_value LIKE %s OR m.meta_value LIKE %s OR m.meta_value LIKE %s OR m.meta_value LIKE %s) LIMIT %d",
+                'page',
+                '%"woocommerce-c%',
+                '%"woocommerce-my-account"%',
+                '%"woocommerce-account-%',
+                '%[woocommerce_c%',
+                '%[woocommerce_my_account%',
+                self::MAX_OBJECTS
+            ), ARRAY_A);
+            foreach (array_merge((array) $rows, (array) $built) as $row) {
                 foreach (self::WC_PAGE_CONTENT as $page => $pattern) {
                     if (preg_match($pattern, (string) ($row['post_content'] ?? ''))) {
                         $pages[$page] += [(int) $row['ID'] => (string) $row['post_name']];
@@ -1391,6 +1578,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
         public static function reset(): void {
             self::$map = null;
             self::$memo = [];
+            self::$last = null;
             self::$dirty = false;
         }
     }

@@ -70,6 +70,7 @@ final class ALTOS_Profiler {
         add_filter('rest_request_before_callbacks', [__CLASS__, 'open_rest'], PHP_INT_MAX, 3);
         add_filter('rest_request_after_callbacks', [__CLASS__, 'close_rest'], PHP_INT_MIN);
         add_filter('query', [__CLASS__, 'count_query'], 0);
+        add_action('shutdown', [__CLASS__, 'close_open_frames'], PHP_INT_MIN);
         // The shutdown work of plugins (Action Scheduler, sessions, cron spawn) is part of the request: measured too.
         add_action('shutdown', [__CLASS__, 'stop'], PHP_INT_MAX - 1);
     }
@@ -346,6 +347,13 @@ final class ALTOS_Profiler {
         $n = count(self::$stack);
         if ($n) {
             self::$stack[$n - 1][2] += $dur;
+        }
+    }
+
+    /** A callback that ends the request (wp_die() of an AJAX handler, a redirect) never comes back to leave(). */
+    public static function close_open_frames(): void {
+        while (self::$stack) {
+            self::close_rest(null);
         }
     }
 

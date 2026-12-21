@@ -43,17 +43,20 @@ final class ALTOS_Transfer {
         'frontend' => ['sapm_frontend_rules'],
         'request_types' => ['sapm_request_type_rules'],
         'conditions' => ['sapm_conditional_rules'],
+        'assets' => ['sapm_frontend_asset_rules'],
         'settings' => [
             'sapm_mode',
+            'sapm_admin_filtering',
             'sapm_frontend_settings',
             'sapm_update_optimizer_config',
             'sapm_logic_fixes',
             'sapm_protected_plugins',
+            'altos_ui_features',
         ],
     ];
 
     /** Groups checked by default in the export card ("Protected plugins & settings" is opt-in). */
-    public const DEFAULT_GROUPS = ['admin', 'frontend', 'request_types', 'conditions'];
+    public const DEFAULT_GROUPS = ['admin', 'frontend', 'request_types', 'conditions', 'assets'];
 
     /** Locks of the network rules in a network file (scope network); not an option of a site, a site import ignores it. */
     public const NETWORK_LOCKS = 'altos_network_enforced';
@@ -74,6 +77,7 @@ final class ALTOS_Transfer {
             'frontend' => __('Frontend rules', 'altos'),
             'request_types' => __('Request types', 'altos'),
             'conditions' => __('Conditions', 'altos'),
+            'assets' => __('Frontend asset rules', 'altos'),
             'settings' => __('Protected plugins & settings', 'altos'),
         ];
     }
@@ -108,6 +112,10 @@ final class ALTOS_Transfer {
         switch ($option) {
             case 'sapm_mode':
                 return 'manual';
+            case 'sapm_admin_filtering':
+                return '1';
+            case 'altos_ui_features':
+                return class_exists('ALTOS_UI_Features') ? ALTOS_UI_Features::DEFAULTS : [];
             case 'sapm_frontend_rules':
                 return class_exists('SAPM_Frontend')
                     ? SAPM_Frontend::get_default_rules()
@@ -117,15 +125,35 @@ final class ALTOS_Transfer {
         }
     }
 
+    /**
+     * What this site uses while the option is not stored. An export writes it, or the target site would keep its own
+     * value.
+     *
+     * @return mixed|WP_Error
+     */
+    private static function effective_default(string $option) {
+        switch ($option) {
+            case 'sapm_logic_fixes':
+                return ['admin' => false, 'frontend' => false];
+            case 'sapm_frontend_settings':
+                return self::import_frontend_settings([]);
+            case 'sapm_update_optimizer_config':
+                return class_exists('SAPM_Update_Optimizer') ? SAPM_Update_Optimizer::default_config() : [];
+        }
+        return self::default_of($option);
+    }
+
     /** @return bool|null autoload passed to update_option, the same as the page that saves the option */
     private static function autoload_of(string $option): ?bool {
         switch ($option) {
             case 'sapm_conditional_rules':
             case 'sapm_protected_plugins':
+            case 'sapm_admin_filtering':
                 return true;
             case 'sapm_mode':
             case 'sapm_frontend_rules':
             case 'sapm_frontend_settings':
+            case 'sapm_frontend_asset_rules':
                 return false;
             default:
                 return null;
@@ -234,9 +262,11 @@ final class ALTOS_Transfer {
                 }
                 $value = get_option($option, null);
                 if ($value === null || $value === false) {
-                    continue;
+                    $value = self::effective_default($option);
                 }
-                $data[$option] = self::export_value($option, $value);
+                if (!is_wp_error($value)) {
+                    $data[$option] = self::export_value($option, $value);
+                }
             }
         }
         return self::build_file('full', false, $groups, $data);
@@ -489,7 +519,7 @@ final class ALTOS_Transfer {
 
     /**
      * Number shown next to a group: screens with rules, page types with rules, request types that filter,
-     * conditions. 0 for settings.
+     * conditions, page types with asset rules. 0 for settings.
      */
     public static function count_group(string $group, ?array $data = null): int {
         $read = static function (string $option) use ($data) {
@@ -531,6 +561,11 @@ final class ALTOS_Transfer {
             case 'conditions':
                 $rules = $read('sapm_conditional_rules');
                 return is_array($rules) ? count($rules) : 0;
+            case 'assets':
+                $rules = $read('sapm_frontend_asset_rules');
+                return is_array($rules) ? count(array_filter($rules, static function ($entry) {
+                    return is_array($entry) && array_filter($entry);
+                })) : 0;
         }
         return 0;
     }
@@ -600,6 +635,9 @@ final class ALTOS_Transfer {
 
         $options = [];
         $ignored = [];
+        $protected = in_array('settings', $wanted, true) && is_array($file['data']['sapm_protected_plugins'] ?? null)
+            ? self::resolve_list($file['data']['sapm_protected_plugins'], $ctx)
+            : null;
         foreach ($file['data'] as $option => $raw) {
             $option = (string) $option;
             $group = self::group_of($option);
@@ -611,12 +649,15 @@ final class ALTOS_Transfer {
                 continue;
             }
             $current = get_option($option, self::default_of($option));
-            $target = self::import_value($option, $raw, $current, $ctx);
+            // The rules of the file apply together with its list of protected plugins.
+            $target = SAPM_Database::with_protected($protected, static function () use ($option, $raw, $current, &$ctx) {
+                return self::import_value($option, $raw, $current, $ctx);
+            });
             if (is_wp_error($target)) {
                 $ctx['warnings'][] = $target->get_error_message();
                 continue;
             }
-            $changes = self::diff($option, $current, $target);
+            $changes = self::diff($option, get_option($option, self::effective_default($option)), $target);
             $options[$option] = [
                 'group' => $group,
                 'target' => $target,
@@ -724,15 +765,32 @@ final class ALTOS_Transfer {
                 return is_array($raw) ? self::import_type_rules($raw, $current, $ctx) : self::error('invalid', $unreadable);
             case 'sapm_conditional_rules':
                 return is_array($raw) ? self::import_conditions($raw, $ctx) : self::error('invalid', $unreadable);
+            case 'sapm_frontend_asset_rules':
+                if (!is_array($raw) || !class_exists('SAPM_Asset_Guard')) {
+                    return self::error('invalid', $unreadable);
+                }
+                return SAPM_Asset_Guard::sanitize_rules($raw);
             case 'sapm_mode':
                 return in_array($raw, ['manual', 'auto'], true) ? $raw : self::error('invalid', __('The automatic mode setting in the file is not valid and was skipped.', 'altos'));
+            case 'sapm_admin_filtering':
+                return in_array($raw, ['0', '1'], true) ? $raw : self::error('invalid', $unreadable);
+            case 'altos_ui_features':
+                if (!is_array($raw) || !class_exists('ALTOS_UI_Features')) {
+                    return self::error('invalid', $unreadable);
+                }
+                return ALTOS_UI_Features::sanitize(array_merge(is_array($current) ? $current : [], $raw));
             case 'sapm_frontend_settings':
                 return is_array($raw) ? self::import_frontend_settings($raw) : self::error('invalid', $unreadable);
             case 'sapm_update_optimizer_config':
                 if (!is_array($raw) || !class_exists('SAPM_Admin')) {
                     return self::error('invalid', $unreadable);
                 }
-                return array_merge(is_array($current) ? $current : [], SAPM_Admin::sanitize_update_optimizer_config($raw));
+                $defaults = [];
+                if (class_exists('SAPM_Update_Optimizer')) {
+                    $defaults = SAPM_Update_Optimizer::default_config();
+                    $raw = SAPM_Update_Optimizer::migrate_saved_config($raw); // a file of an older version
+                }
+                return array_merge($defaults, is_array($current) ? $current : [], SAPM_Admin::sanitize_update_optimizer_config($raw));
             case 'sapm_logic_fixes':
                 if (!is_array($raw)) {
                     return self::error('invalid', $unreadable);
@@ -780,6 +838,9 @@ final class ALTOS_Transfer {
                 if ($file === null || $file === $self) {
                     continue;
                 }
+                if ($state === 'disabled' && !self::without_protected([$file], $ctx)) {
+                    continue;
+                }
                 $entry = SAPM_Admin::sanitize_rule_entry($file, $state, $core);
                 if ($entry['plugin'] === '' || $entry['state'] === 'default') {
                     if ($state === 'defer' && $entry['plugin'] !== '') {
@@ -798,6 +859,25 @@ final class ALTOS_Transfer {
             if (!is_array($entries) || !$entries) {
                 unset($out[$screen]);
             }
+        }
+        return $out;
+    }
+
+    /**
+     * Plugins of a Block list without the protected ones of this site (they always load), each named in a warning.
+     *
+     * @param string[] $plugins
+     * @return string[]
+     */
+    private static function without_protected(array $plugins, array &$ctx): array {
+        $out = [];
+        foreach ($plugins as $plugin) {
+            if (method_exists('SAPM_Database', 'is_protected_plugin') && SAPM_Database::is_protected_plugin((string) $plugin)) {
+                /* translators: %s: plugin file */
+                $ctx['warnings'][] = sprintf(__('%s is protected on this site and always loads, its Block rules were skipped.', 'altos'), $plugin);
+                continue;
+            }
+            $out[] = $plugin;
         }
         return $out;
     }
@@ -855,7 +935,7 @@ final class ALTOS_Transfer {
             if (!is_array($entry)) {
                 continue;
             }
-            $entry['disabled_plugins'] = self::resolve_list($entry['disabled_plugins'] ?? [], $ctx);
+            $entry['disabled_plugins'] = self::without_protected(self::resolve_list($entry['disabled_plugins'] ?? [], $ctx), $ctx);
             $entry['enabled_plugins'] = self::resolve_list($entry['enabled_plugins'] ?? [], $ctx);
             if (array_intersect($entry['disabled_plugins'], $entry['enabled_plugins'])) {
                 /* translators: %s: page type key */
@@ -897,7 +977,7 @@ final class ALTOS_Transfer {
                 if (!in_array($type, self::REQUEST_TYPES, true) || !is_array($entry)) {
                     continue;
                 }
-                foreach (self::resolve_list($entry['disabled_plugins'] ?? [], $ctx) as $plugin) {
+                foreach (self::without_protected(self::resolve_list($entry['disabled_plugins'] ?? [], $ctx), $ctx) as $plugin) {
                     if (SAPM_Admin::apply_request_type_block($rules, (string) $type, $plugin) === null) {
                         $mode = (string) ($rules[$type]['_mode'] ?? 'passthrough');
                         if ($mode === 'whitelist') {
@@ -919,6 +999,9 @@ final class ALTOS_Transfer {
                 if (isset($entry[$list])) {
                     $entry[$list] = self::resolve_list($entry[$list], $ctx);
                 }
+            }
+            if (isset($entry['disabled_plugins'])) {
+                $entry['disabled_plugins'] = self::without_protected($entry['disabled_plugins'], $ctx);
             }
             $input[(string) $type] = $entry;
         }
@@ -1100,12 +1183,44 @@ final class ALTOS_Transfer {
                             $out[] = sprintf(!empty($new[$flag]) ? __('%1$s: %2$s on', 'altos') : __('%1$s: %2$s off', 'altos'), $label, $flag_label);
                         }
                     }
+                    if ($option === 'sapm_request_type_rules') {
+                        $out = array_merge($out, self::diff_exceptions((string) $key, $label, $old, $new));
+                    }
+                }
+                return $out;
+
+            case 'sapm_frontend_asset_rules':
+                $lists = [
+                    'dequeue_scripts' => __('Dequeue', 'altos'),
+                    'dequeue_styles' => __('Dequeue', 'altos'),
+                    'defer_scripts' => __('Defer', 'altos'),
+                    'async_scripts' => __('Async', 'altos'),
+                ];
+                $keys = array_unique(array_merge(array_keys((array) $current), array_keys((array) $target)));
+                sort($keys);
+                foreach ($keys as $key) {
+                    $label = $key === '_global' ? __('Default', 'altos') : (string) $key;
+                    foreach ($lists as $list => $list_label) {
+                        $was = array_map('strval', (array) ($current[$key][$list] ?? []));
+                        $now = array_map('strval', (array) ($target[$key][$list] ?? []));
+                        foreach (array_diff($now, $was) as $handle) {
+                            /* translators: 1: page type or request type, 2: plugin name, 3: list (Block, Enable, Blacklist, Whitelist) */
+                            $out[] = sprintf(__('%1$s: %2$s added to %3$s', 'altos'), $label, $handle, $list_label);
+                        }
+                        foreach (array_diff($was, $now) as $handle) {
+                            /* translators: 1: page type or request type, 2: plugin name, 3: list (Block, Enable, Blacklist, Whitelist) */
+                            $out[] = sprintf(__('%1$s: %2$s removed from %3$s', 'altos'), $label, $handle, $list_label);
+                        }
+                    }
                 }
                 return $out;
 
             case 'sapm_conditional_rules':
                 $key = static function ($rule): string {
-                    return is_array($rule) ? md5(serialize([$rule['plugin'] ?? '', $rule['scope'] ?? '', $rule['device'] ?? '', $rule['role'] ?? '', $rule['users'] ?? [], !empty($rule['enabled'])])) : ''; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- hash input only, never unserialized.
+                    return is_array($rule) ? md5(serialize([$rule['plugin'] ?? '', $rule['scope'] ?? '', $rule['device'] ?? '', $rule['role'] ?? '', $rule['users'] ?? [], !empty($rule['enabled']), $rule['then'] ?? ''])) : ''; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- hash input only, never unserialized.
+                };
+                $extra = static function ($rule): string {
+                    return (($rule['then'] ?? '') === 'defer' ? ', ' . __('Defer', 'altos') : '') . (empty($rule['enabled']) ? ' ' . __('(off)', 'altos') : '');
                 };
                 $old = [];
                 foreach ((array) $current as $rule) {
@@ -1117,11 +1232,11 @@ final class ALTOS_Transfer {
                 }
                 foreach (array_diff_key($new, $old) as $rule) {
                     /* translators: 1: plugin name, 2: where (both, admin, frontend), 3: role */
-                    $out[] = sprintf(__('Condition added: %1$s (%2$s, %3$s)', 'altos'), $name((string) $rule['plugin']), (string) $rule['scope'], (string) $rule['role']) . (empty($rule['enabled']) ? ' ' . __('(off)', 'altos') : '');
+                    $out[] = sprintf(__('Condition added: %1$s (%2$s, %3$s)', 'altos'), $name((string) $rule['plugin']), (string) $rule['scope'], (string) $rule['role']) . $extra($rule);
                 }
                 foreach (array_diff_key($old, $new) as $rule) {
                     /* translators: 1: plugin name, 2: where (both, admin, frontend), 3: role */
-                    $out[] = sprintf(__('Condition removed: %1$s (%2$s, %3$s)', 'altos'), $name((string) ($rule['plugin'] ?? '')), (string) ($rule['scope'] ?? ''), (string) ($rule['role'] ?? ''));
+                    $out[] = sprintf(__('Condition removed: %1$s (%2$s, %3$s)', 'altos'), $name((string) ($rule['plugin'] ?? '')), (string) ($rule['scope'] ?? ''), (string) ($rule['role'] ?? '')) . $extra($rule);
                 }
                 if (!$out) {
                     $out[] = __('Order of the conditions changes', 'altos');
@@ -1138,6 +1253,11 @@ final class ALTOS_Transfer {
                     $out[] = sprintf(__('Protected: %s removed', 'altos'), $name((string) $plugin));
                 }
                 return $out ?: [__('Protected plugins: order changes', 'altos')];
+
+            case 'sapm_admin_filtering':
+                $current = (string) $current !== '0';
+                $target = (string) $target !== '0';
+                break;
         }
 
         // Settings: one line per changed key.
@@ -1147,10 +1267,25 @@ final class ALTOS_Transfer {
         }
         $keys = array_unique(array_merge(array_keys((array) $current), array_keys($target)));
         foreach ($keys as $key) {
+            if ($key === '_migrated') {
+                continue;
+            }
             $a = is_array($current) && array_key_exists($key, $current) ? $current[$key] : null;
             $b = array_key_exists($key, $target) ? $target[$key] : null;
             // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- fallback array equality, key order does not matter.
             if (class_exists('ALTOS_UI_Store') ? ALTOS_UI_Store::version($a) === ALTOS_UI_Store::version($b) : $a == $b) {
+                continue;
+            }
+            $was = self::list_items($a);
+            $now = self::list_items($b);
+            if ($was !== null && $now !== null && ($was || $now) && ($items = array_merge(array_diff($now, $was), array_diff($was, $now)))) {
+                foreach ($items as $item) {
+                    $out[] = in_array($item, $now, true)
+                        /* translators: 1: page type or request type, 2: plugin name, 3: list (Block, Enable, Blacklist, Whitelist) */
+                        ? sprintf(__('%1$s: %2$s added to %3$s', 'altos'), self::setting_label($option), $item, (string) $key)
+                        /* translators: 1: page type or request type, 2: plugin name, 3: list (Block, Enable, Blacklist, Whitelist) */
+                        : sprintf(__('%1$s: %2$s removed from %3$s', 'altos'), self::setting_label($option), $item, (string) $key);
+                }
                 continue;
             }
             /* translators: 1: setting group, 2: setting key, 3: old value, 4: new value */
@@ -1162,11 +1297,58 @@ final class ALTOS_Transfer {
     private static function setting_label(string $option): string {
         $labels = [
             'sapm_mode' => __('Automatic mode', 'altos'),
+            'sapm_admin_filtering' => __('Speed up the admin', 'altos'),
+            'altos_ui_features' => __('Admin features', 'altos'),
             'sapm_frontend_settings' => __('Frontend settings', 'altos'),
             'sapm_update_optimizer_config' => __('Update Optimizer', 'altos'),
             'sapm_logic_fixes' => __('Logic fixes', 'altos'),
         ];
         return $labels[$option] ?? $option;
+    }
+
+    /**
+     * Lines for the changed exceptions of a request type. A list that was never stored means the default one.
+     *
+     * @return string[]
+     */
+    private static function diff_exceptions(string $type, string $label, array $old, array $new): array {
+        $list = ['ajax' => 'known_actions', 'rest' => 'known_namespaces'][$type] ?? '';
+        if ($list === '' || !isset($new[$list])) {
+            return [];
+        }
+        $was = (array) ($old[$list] ?? (class_exists('SAPM_Core') ? SAPM_Core::init()->get_default_request_type_rules()[$type][$list] ?? [] : []));
+        $now = (array) $new[$list];
+        $out = [];
+        foreach (array_unique(array_merge(array_keys($was), array_keys($now))) as $pattern) {
+            if (!array_key_exists($pattern, $was)) {
+                /* translators: 1: request type, 2: AJAX action or REST namespace */
+                $out[] = sprintf(__('%1$s: exception %2$s added', 'altos'), $label, $pattern);
+            } elseif (!array_key_exists($pattern, $now)) {
+                /* translators: 1: request type, 2: AJAX action or REST namespace */
+                $out[] = sprintf(__('%1$s: exception %2$s removed', 'altos'), $label, $pattern);
+            } elseif ($was[$pattern] !== $now[$pattern]) {
+                /* translators: 1: request type, 2: AJAX action or REST namespace */
+                $out[] = sprintf(__('%1$s: exception %2$s changed', 'altos'), $label, $pattern);
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Items of a list setting as text ("key: value" for a map), null for any other value.
+     *
+     * @param mixed $value
+     * @return string[]|null
+     */
+    private static function list_items($value): ?array {
+        if (!is_array($value) || count(array_filter($value, 'is_scalar')) !== count($value)) {
+            return null;
+        }
+        $out = [];
+        foreach ($value as $key => $item) {
+            $out[] = is_int($key) ? (string) $item : $key . ': ' . $item;
+        }
+        return $out;
     }
 
     /** @param mixed $value */
@@ -1287,8 +1469,7 @@ final class ALTOS_Transfer {
     }
 
     /**
-     * What the pages do after saving these options: rules copy and caches of the loader, cron of the Update
-     * Optimizer, the logic fix switches.
+     * What the pages do after saving these options: rules copy and caches of the loader, the logic fix switches.
      *
      * @param string[] $options
      */
@@ -1299,12 +1480,6 @@ final class ALTOS_Transfer {
         if (in_array('sapm_plugin_rules', $options, true) && class_exists('SAPM_Core')) {
             $rules = get_option('sapm_plugin_rules', []);
             SAPM_Core::init()->set_rules(is_array($rules) ? $rules : []);
-        }
-        if (in_array('sapm_update_optimizer_config', $options, true) && class_exists('SAPM_Update_Optimizer')) {
-            $config = get_option('sapm_update_optimizer_config', []);
-            if (is_array($config)) {
-                SAPM_Update_Optimizer::get_instance()->save_config($config);
-            }
         }
         if (in_array('sapm_logic_fixes', $options, true) && class_exists('SAPM_Logic_Fixes')) {
             SAPM_Logic_Fixes::reset_cache();

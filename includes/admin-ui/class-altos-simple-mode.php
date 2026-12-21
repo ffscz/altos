@@ -163,7 +163,9 @@ final class ALTOS_Simple_Mode {
             if (!is_array($item) || ($item['status'] ?? '') !== 'open') {
                 continue;
             }
-            if (($item['level'] ?? '') === 'high' && count($open) < self::SUGGESTIONS_SHOWN) {
+            // While a request type loads everything, a stored block does nothing until its mode is changed in Advanced.
+            $works = ($item['kind'] ?? '') !== 'type' || ($item['mode'] ?? '') === 'blacklist';
+            if ($works && ($item['level'] ?? '') === 'high' && count($open) < self::SUGGESTIONS_SHOWN) {
                 $open[] = [
                     'id' => (string) ($item['id'] ?? ''),
                     'text' => self::suggestion_text($item),
@@ -355,9 +357,9 @@ final class ALTOS_Simple_Mode {
                     'plugin' => $row['file'],
                     'text' => $ms > 0
                         /* translators: 1: plugin name, 2: time in seconds */
-                        ? sprintf(__('%1$s loads on few screens and may not be needed here. Turning it off saves %2$s.', 'altos'), $row['name'], self::seconds($ms))
+                        ? sprintf(__('%1$s loads only on some of the measured screens and may not be needed here. Turning it off saves %2$s.', 'altos'), $row['name'], self::seconds($ms))
                         /* translators: %s: plugin name */
-                        : sprintf(__('%s loads on few screens and may not be needed here.', 'altos'), $row['name']),
+                        : sprintf(__('%s loads only on some of the measured screens and may not be needed here.', 'altos'), $row['name']),
                 ];
                 break;
             }

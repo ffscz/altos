@@ -445,6 +445,7 @@ final class ALTOS_Page_Suggestions extends ALTOS_UI_Page {
         $names = self::plugin_names();
         $screens = self::admin_screens();
         $defs = $core->get_screen_definitions();
+        $active = array_fill_keys(array_merge($core->get_active_plugins_raw(), array_keys($core->get_sitewide_plugins_raw())), true);
 
         foreach ((array) ($engine['admin_screens'] ?? []) as $screen_row) {
             $screen = (string) ($screen_row['screen'] ?? '');
@@ -456,7 +457,12 @@ final class ALTOS_Page_Suggestions extends ALTOS_UI_Page {
             foreach (['block' => 'suggested_blocks', 'defer' => 'suggested_defer'] as $action => $list) {
                 foreach ((array) ($screen_row[$list] ?? []) as $s) {
                     $plugin = (string) ($s['plugin'] ?? '');
-                    if ($plugin === '' || SAPM_Database::get_block_exclusion_reason($plugin, 'screen', $screen) !== null) {
+                    if (!isset($active[$plugin]) || SAPM_Database::get_block_exclusion_reason($plugin, 'screen', $screen) !== null) {
+                        continue;
+                    }
+                    // The rule is stored for the definition, so it reaches every screen of it.
+                    list($excluded, $warning) = self::definition_risk($plugin, (string) $rule_key, $core);
+                    if ($excluded !== '') {
                         continue;
                     }
                     if ($action === 'defer' && !$core->can_defer($plugin)) {
@@ -480,9 +486,14 @@ final class ALTOS_Page_Suggestions extends ALTOS_UI_Page {
                     }
                     $samples = (int) ($plugins[$plugin]['samples'] ?? 0);
                     $score = (float) ($s['confidence'] ?? 0);
-                    // Confidence rests on the sampled requests of the screen, not on the rows of this plugin.
+                    // Confidence rests on the sampled requests of the screen that loaded the plugin.
                     $basis = (int) ($s['samples'] ?? self::screen_samples($plugins));
-                    $warning = self::risk($s, $plugin, 'screen', $screen);
+                    $own_warning = self::risk($s, $plugin, 'screen', $screen);
+                    if ($own_warning !== '') {
+                        $warning = $own_warning;
+                    } elseif ($warning !== '') {
+                        $score = min($score, SAPM_Database::CAP_LOW);
+                    }
                     $this->built[] = [
                         'id' => self::item_id('screen', $screen, $plugin, $action),
                         'kind' => 'screen',
@@ -527,7 +538,7 @@ final class ALTOS_Page_Suggestions extends ALTOS_UI_Page {
             $disabled = (array) ($type_rules[$type]['disabled_plugins'] ?? []);
             foreach ((array) ($engine[$type]['suggested_blocks'] ?? []) as $s) {
                 $plugin = (string) ($s['plugin'] ?? '');
-                if ($plugin === '' || SAPM_Database::get_block_exclusion_reason($plugin, 'request_type', $type) !== null) {
+                if (!isset($active[$plugin]) || SAPM_Database::get_block_exclusion_reason($plugin, 'request_type', $type) !== null) {
                     continue;
                 }
                 if (in_array($plugin, $disabled, true)) {
@@ -538,7 +549,7 @@ final class ALTOS_Page_Suggestions extends ALTOS_UI_Page {
                 $use = (array) ($usage[$plugin][$type] ?? []);
                 $samples = (int) ($use['samples'] ?? 0);
                 $score = (float) ($s['confidence'] ?? 0);
-                // Confidence rests on the sampled requests of the request type (a block applies to all of them).
+                // Confidence rests on the sampled requests of the request type that loaded the plugin.
                 $basis = (int) ($s['samples'] ?? (self::type_requests()[$type] ?? 0));
                 $warning = self::risk($s, $plugin, 'request_type', $type);
                 $this->built[] = [
@@ -876,32 +887,67 @@ final class ALTOS_Page_Suggestions extends ALTOS_UI_Page {
 
     // -- Apply to whole group -----------------------------------------------------------
 
-    /** A WordPress screen id of each fixed screen definition (SAPM_Core::define_screens()), for the group checks. */
+    /** WordPress screen ids of each fixed screen definition (SAPM_Core::define_screens()), for the risk checks. */
     private const SCREEN_IDS = [
-        'dashboard' => 'dashboard',
-        'posts_list' => 'edit-post',
-        'post_edit' => 'post',
-        'pages_list' => 'edit-page',
-        'page_edit' => 'page',
-        'media_library' => 'upload',
-        'media_edit' => 'attachment',
-        'comments' => 'edit-comments',
-        'users_list' => 'users',
-        'user_edit' => 'user-edit',
-        'themes' => 'themes',
-        'customizer' => 'customize',
-        'widgets' => 'widgets',
-        'menus' => 'nav-menus',
-        'settings_general' => 'options-general',
-        'settings_other' => 'options-writing',
-        'tools' => 'tools',
-        'woo_products_list' => 'edit-product',
-        'woo_product_edit' => 'product',
-        'woo_orders_list' => 'edit-shop_order',
-        'woo_order_edit' => 'shop_order',
-        'woo_settings' => 'woocommerce_page_wc-settings',
-        'woo_other' => 'woocommerce_page_wc-reports',
+        'dashboard' => ['dashboard'],
+        'posts_list' => ['edit-post'],
+        'post_edit' => ['post'],
+        'pages_list' => ['edit-page'],
+        'page_edit' => ['page'],
+        'media_library' => ['upload'],
+        'media_edit' => ['attachment'],
+        'comments' => ['edit-comments'],
+        'users_list' => ['users'],
+        'user_edit' => ['user-edit', 'profile'],
+        'themes' => ['themes'],
+        'customizer' => ['customize'],
+        'widgets' => ['widgets'],
+        'menus' => ['nav-menus'],
+        'settings_general' => ['options-general'],
+        'settings_other' => ['options-writing', 'options-reading', 'options-discussion', 'options-media', 'options-permalink', 'options-privacy'],
+        'tools' => ['tools', 'import', 'export', 'site-health'],
+        'woo_products_list' => ['edit-product'],
+        'woo_product_edit' => ['product'],
+        'woo_orders_list' => ['edit-shop_order', 'woocommerce_page_wc-orders'],
+        'woo_order_edit' => ['shop_order', 'woocommerce_page_wc-orders__edit'],
+        'woo_settings' => ['woocommerce_page_wc-settings'],
+        'woo_other' => ['woocommerce_page_wc-reports', 'edit-product_cat', 'edit-product_tag'],
     ];
+
+    /**
+     * Screens a rule of this definition reaches: its WordPress screens, the sampled ones and the plugin's own menu
+     * pages that fall into it.
+     *
+     * @return string[]
+     */
+    private static function definition_screens(string $def_id, string $plugin, SAPM_Core $core): array {
+        $screens = self::SCREEN_IDS[$def_id] ?? [];
+        foreach (array_merge(array_keys(self::admin_screens()), self::own_pages($plugin)) as $screen) {
+            if ((string) $screen !== '' && $core->match_screen_definition((string) $screen) === $def_id) {
+                $screens[] = (string) $screen;
+            }
+        }
+        return array_values(array_unique($screens));
+    }
+
+    /**
+     * What the screens of a definition say about blocking the plugin there: the reason one of them gives for never
+     * suggesting it (protected, WooCommerce screens, its own page) and the reason to keep it Low (content types,
+     * builder add-ons), '' when none.
+     *
+     * @return string[] [never suggest, keep Low]
+     */
+    private static function definition_risk(string $plugin, string $def_id, SAPM_Core $core): array {
+        $low = '';
+        foreach (self::definition_screens($def_id, $plugin, $core) as $screen) {
+            $never = (string) SAPM_Database::get_block_exclusion_reason($plugin, 'screen', $screen);
+            if ($never !== '') {
+                return [$never, $low];
+            }
+            $low = $low !== '' ? $low : (string) SAPM_Database::content_type_risk($plugin, 'screen', $screen);
+        }
+        return ['', $low];
+    }
 
     /**
      * "Apply to whole group" of the screen suggestions: suggestion id => plan.
@@ -1030,33 +1076,12 @@ final class ALTOS_Page_Suggestions extends ALTOS_UI_Page {
         return $out;
     }
 
-    /**
-     * Why the plugin must not get a group rule: the reason a screen of the group gives for never suggesting it
-     * (protected, WooCommerce screens, its own page) or for keeping it Low (content types, builder add-ons), '' when
-     * none. Checked on a known screen id of every screen of the group, the sampled screens of the group and the
-     * plugin's own menu pages that fall into the group.
-     */
+    /** Why the plugin must not get a group rule: what the first screen of the group says (definition_risk()), '' when none. */
     private static function group_risk(string $plugin, string $group, array $defs, SAPM_Core $core): string {
-        $members = self::group_members($defs, $group);
-        $ids = [];
-        foreach ($members as $def_id => $name) {
-            if (isset(self::SCREEN_IDS[$def_id])) {
-                $ids[self::SCREEN_IDS[$def_id]] = $name;
-            }
-        }
-        foreach (array_merge(array_keys(self::admin_screens()), self::own_pages($plugin)) as $screen) {
-            $screen = (string) $screen;
-            $def = $screen === '' || isset($ids[$screen]) ? null : $core->match_screen_definition($screen);
-            if ($def !== null && isset($members[$def])) {
-                $ids[$screen] = $members[$def];
-            }
-        }
-        foreach ($ids as $screen => $name) {
-            $why = SAPM_Database::get_block_exclusion_reason($plugin, 'screen', (string) $screen);
-            if ($why === null && method_exists('SAPM_Database', 'content_type_risk')) {
-                $why = SAPM_Database::content_type_risk($plugin, 'screen', (string) $screen);
-            }
-            if ($why !== null && $why !== '') {
+        foreach (self::group_members($defs, $group) as $def_id => $name) {
+            list($never, $low) = self::definition_risk($plugin, (string) $def_id, $core);
+            $why = $never !== '' ? $never : $low;
+            if ($why !== '') {
                 /* translators: 1: screen name, 2: reason */
                 return sprintf(__('Not for the whole group. On %1$s: %2$s', 'altos'), $name, $why);
             }

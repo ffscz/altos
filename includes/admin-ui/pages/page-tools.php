@@ -510,6 +510,7 @@ final class ALTOS_Page_Tools extends ALTOS_UI_Page {
                 /* translators: %d: number of admin screens with rules */
                 return sprintf(_n('%d screen', '%d screens', $count, 'altos'), $count);
             case 'frontend':
+            case 'assets':
                 /* translators: %d: number of page types with rules */
                 return sprintf(_n('%d page type', '%d page types', $count, 'altos'), $count);
             case 'request_types':

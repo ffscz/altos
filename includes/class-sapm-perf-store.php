@@ -862,6 +862,9 @@ class SAPM_Perf_Store {
 
     public static function cleanup(int $days = self::RETENTION_DAYS): int {
         global $wpdb;
+        if (get_option(self::SCHEMA_OPTION) !== self::SCHEMA_VERSION) {
+            return 0;
+        }
         $days  = (int) apply_filters('altos_perf_retention_days', $days);
         $table = self::table();
         $res   = $wpdb->query($wpdb->prepare(

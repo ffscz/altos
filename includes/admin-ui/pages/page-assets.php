@@ -278,7 +278,6 @@ final class ALTOS_Page_Assets extends ALTOS_UI_Page {
             'wcContexts' => SAPM_Asset_Guard::WC_CONTEXTS,
             'initialContext' => $initial,
             'auditOn' => !empty($settings['asset_audit']),
-            'optimizerOn' => !empty($settings['enabled']),
             'interval' => (int) apply_filters('altos_asset_audit_interval', SAPM_Frontend::ASSET_AUDIT_INTERVAL),
             'now' => time(),
             'save' => self::SAVE,

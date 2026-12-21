@@ -102,7 +102,7 @@ class SAPM_Admin {
     }
 
     /**
-     * AJAX sapm_drawer_toggle_rule: save of the quick panel (batch), or one change (screen_id, plugin, state).
+     * AJAX sapm_drawer_toggle_rule: save of the quick panel.
      */
     public function ajax_drawer_toggle_rule(): void {
         check_ajax_referer('sapm_drawer_nonce', 'nonce');
@@ -111,75 +111,7 @@ class SAPM_Admin {
             wp_send_json_error(['message' => __('Insufficient permissions', 'altos')], 403);
         }
 
-        // Batch form of the quick panel: "changes" (JSON list) and "version" of the rules option.
-        if (isset($_POST['changes']) && class_exists('ALTOS_Admin_Drawer')) {
-            ALTOS_Admin_Drawer::send(ALTOS_Admin_Drawer::save_batch());
-            return;
-        }
-
-        $screen_id = sanitize_key( wp_unslash( $_POST['screen_id'] ?? '' ) );
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only access for routing/UI detection; no state change occurs.
-        $plugin = wp_normalize_path(wp_unslash($_POST['plugin'] ?? ''));
-        $plugin = sanitize_text_field($plugin);
-        $state = sanitize_key( wp_unslash( $_POST['state'] ?? '' ) );
-
-        if ($screen_id === '' || $plugin === '' || strpos($plugin, '..') !== false) {
-            wp_send_json_error(['message' => __('Invalid data', 'altos')], 400);
-        }
-
-        $allowed_states = ['enabled', 'disabled', 'defer', 'default'];
-        if (!in_array($state, $allowed_states, true)) {
-            wp_send_json_error(['message' => __('Invalid state', 'altos')], 400);
-        }
-
-        if (in_array($state, ['disabled', 'defer'], true) && method_exists('SAPM_Database', 'protected_block_error')
-            && ($protected = SAPM_Database::protected_block_error([$plugin]))) {
-            wp_send_json_error(['code' => 'protected_plugin', 'message' => $protected->get_error_message()], 400);
-        }
-
-        if ($state === 'defer' && !$this->core->can_defer($plugin)) {
-            wp_send_json_error([
-                'code'    => 'defer_unsafe',
-                'message' => __('Other plugins may depend on this plugin, so it cannot be deferred. Load or block it instead.', 'altos'),
-            ], 400);
-        }
-
-        $matched_def = $this->core->match_screen_definition($screen_id);
-        $rule_key = $matched_def ?? $screen_id;
-
-        $rules = get_option(SAPM_OPTION_KEY, []);
-        $rules = is_array($rules) ? $rules : [];
-
-        if (method_exists($this->core, 'enforced_change_error')) {
-            $old = isset($rules[$rule_key][$plugin]) && is_string($rules[$rule_key][$plugin]) ? $rules[$rule_key][$plugin] : null;
-            $locked = $this->core->enforced_change_error((string) $rule_key, $plugin, $old, $state === 'default' ? null : $state);
-            if ($locked !== null) {
-                wp_send_json_error(['code' => 'network_locked', 'message' => $locked->get_error_message()], 400);
-            }
-        }
-
-        if ($state === 'default') {
-            if (isset($rules[$rule_key][$plugin])) {
-                unset($rules[$rule_key][$plugin]);
-            }
-            if (isset($rules[$rule_key]) && empty($rules[$rule_key])) {
-                unset($rules[$rule_key]);
-            }
-        } else {
-            if (!isset($rules[$rule_key]) || !is_array($rules[$rule_key])) {
-                $rules[$rule_key] = [];
-            }
-            $rules[$rule_key][$plugin] = $state;
-        }
-
-        update_option(SAPM_OPTION_KEY, $rules);
-        $this->core->set_rules($rules);
-
-        wp_send_json_success([
-            'screen_id' => $screen_id,
-            'rule_key' => $rule_key,
-            'screen_rules' => $rules[$rule_key] ?? [],
-        ]);
+        ALTOS_Admin_Drawer::send(ALTOS_Admin_Drawer::save_batch());
     }
 
     /**

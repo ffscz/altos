@@ -222,7 +222,7 @@ $altos_cell = static function (string $state, string $effect) use ($altos_state_
             ALTOS_UI_Components::switch_row([
                 'id' => 'altos-fe-wc-protection',
                 'title' => __('WooCommerce protection', 'altos'),
-                'description' => __('Cart, checkout and account pages load every plugin. Shop and product pages always load WooCommerce and its extensions.', 'altos'),
+                'description' => __('Cart, checkout and account pages load every plugin, and so do the cart and checkout requests of the WooCommerce blocks. Shop and product pages always load WooCommerce and its extensions.', 'altos'),
                 'checked' => !empty($altos_set['wc_protection']),
                 'data' => [
                     'altos-key' => 'fs_wc_protection',

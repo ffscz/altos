@@ -122,7 +122,7 @@
         if (page) {
             return page;
         }
-        host = document.getElementById('altos-frontend-panel');
+        host = document.querySelector('altos-frontend-panel'); // not by ID: content of the page can have the same one
         if (!host) {
             return null;
         }

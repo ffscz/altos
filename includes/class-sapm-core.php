@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('SAPM_VERSION')) {
-    define('SAPM_VERSION', '2.0.3');
+    define('SAPM_VERSION', '2.0.4');
 }
 if (!defined('SAPM_OPTION_KEY')) {
     define('SAPM_OPTION_KEY', 'sapm_plugin_rules');
@@ -195,6 +195,29 @@ class SAPM_Core {
         'install-plugin', 'activate-plugin', 'update-plugin', 'delete-plugin', 'search-plugins', 'search-install-plugins',
         'edit-theme-plugin-file', 'check_plugin_dependencies',
     ];
+
+    /** Fields that make a request a WooCommerce form (WC_Form_Handler), all of one row together. */
+    private const WC_FORM_FIELDS = [
+        ['woocommerce_checkout_place_order'], ['woocommerce_checkout_update_totals'], ['wc_reset_password'],
+        ['login', 'username', 'password'], ['register', 'email'],
+        ['add-to-cart'], ['update_cart'], ['apply_coupon'],
+    ];
+
+    /** Update checks of WordPress and ALTOS: their list of updates needs the updaters of every plugin. */
+    private const UPDATE_CRON_HOOKS = ['wp_version_check', 'wp_update_plugins', 'wp_update_themes', 'sapm_cron_update_check', 'sapm_immediate_update_check'];
+
+    /** Set when a request with hidden plugins was not allowed to write .htaccess. */
+    private const PENDING_FLUSH_OPTION = 'altos_pending_rewrite_flush';
+
+    /** Only one admin page an hour loads every plugin for it: some plugins flush the rules on every page. */
+    private const FLUSHED_TRANSIENT = 'altos_rewrite_flushed';
+
+    /** @var array<string,array{0:array,1:array}> Plugin list of this request and what the rules left of it, by site. */
+    private $filtered_lists = [];
+    /** @var array<string,bool> Deferred plugins that loaded already. */
+    private $deferred_loaded = [];
+    /** @var bool|null needs_every_plugin() as it was when plugins loaded. */
+    private $needs_every_plugin = null;
     /** @var array Unfiltered active_plugins per blog id, as first seen by the filter in this request. */
     private $seen_active_plugins = [];
     /** @var bool Sampled request: profiled (ALTOS_Profiler) and stored. */
@@ -275,10 +298,21 @@ class SAPM_Core {
         $this->bootstrapped = true;
 
         // The MU loader runs on every site of a network: a site where ALTOS is not active keeps its plugins.
-        if (!$this->active_on_current_site()) {
+        if ($this->active_on_current_site()) {
+            $this->start();
             return;
         }
+        // An MU plugin that loads later can activate ALTOS with a filter.
+        add_action('muplugins_loaded', function (): void {
+            if ($this->active_on_current_site()) {
+                $this->start();
+                // The network plugins are loaded by now: a filtered list would call the running ones inactive.
+                remove_filter('site_option_active_sitewide_plugins', [$this, 'filter_plugins_multisite'], 1);
+            }
+        }, PHP_INT_MIN);
+    }
 
+    private function start(): void {
         // Signed access before any filtering: preview token, emergency link, admin safe-mode cookie.
         $this->detect_signed_access();
 
@@ -295,6 +329,12 @@ class SAPM_Core {
         add_action('deactivate_plugin', [$this, 'note_deactivation_target'], 0, 1);
         // add_option() runs no pre_update filter: repair right after the option is created.
         add_action('add_option_active_plugins', [$this, 'repair_added_active_plugins'], 5, 2);
+
+        // What WordPress rebuilds from the loaded plugins must not lose the hidden ones.
+        add_filter('pre_update_option_rewrite_rules', [$this, 'drop_partial_rewrite_rules'], PHP_INT_MAX);
+        add_filter('flush_rewrite_rules_hard', [$this, 'allow_hard_rewrite_flush'], PHP_INT_MAX);
+        add_action('admin_init', [$this, 'finish_rewrite_flush'], PHP_INT_MAX);
+        add_action('admin_init', [$this, 'skip_partial_update_check'], 0);
 
         // The rules copy in the object cache must follow every write of the option, also
         // from WP-CLI, imports or other plugins, not only from the ALTOS settings page.
@@ -340,15 +380,19 @@ class SAPM_Core {
     }
 
     /**
-     * Is ALTOS active on the site of this request, on the site itself or for the network? Always true on a single
-     * site (the loader is removed on deactivation there).
+     * Is ALTOS active on the site of this request, on the site itself or for the network? The loader file can stay
+     * behind when ALTOS is switched off without its deactivation hook (WP-CLI --skip-plugins, the database, a failed
+     * update): its rules must not apply then, nobody could change them.
      */
     private function active_on_current_site(): bool {
-        if (!function_exists('is_multisite') || !is_multisite()) {
-            return true;
+        $multisite = function_exists('is_multisite') && is_multisite();
+        if (!$multisite && defined('SAPM_PLUGIN_FILE')) {
+            return true; // altos.php itself runs
         }
         $self = $this->get_self_plugin_basename();
-        return isset($this->get_sitewide_plugins_raw()[$self]) || in_array($self, $this->get_active_plugins_raw(), true);
+        return ($multisite && isset($this->get_sitewide_plugins_raw()[$self]))
+            || in_array($self, $this->get_active_plugins_raw(), true)
+            || in_array($self, (array) get_option('active_plugins', []), true); // activated by a filter
     }
 
     /**
@@ -423,6 +467,9 @@ class SAPM_Core {
         $this->perf_sample_open = !$this->perf_visitor && !$admin_frontend_skipped;
         $this->perf_sampled = $this->perf_visitor;
         $this->start_perf_timing();
+        if (!$this->perf_visitor) {
+            add_action('plugins_loaded', [$this, 'stop_unverified_profiler'], PHP_INT_MIN);
+        }
         // Stored at the very end, after the whole request (M2), and verified there (the user is known by then).
         add_action('shutdown', [$this, 'store_perf_snapshot'], PHP_INT_MAX);
     }
@@ -479,6 +526,17 @@ class SAPM_Core {
         }
     }
 
+    /** The login cookie was only a hint: a customer or an editor is not measured, so their callbacks stay untouched. */
+    public function stop_unverified_profiler(): void {
+        if (!$this->perf_sampled || $this->perf_visitor || in_array($this->request_type, ['cron', 'cli'], true) || $this->is_admin_cookie()) {
+            return;
+        }
+        $this->perf_sampled = false;
+        if (class_exists('ALTOS_Profiler', false)) {
+            ALTOS_Profiler::stop();
+        }
+    }
+
     /**
      * @param mixed $value
      * @return mixed
@@ -513,6 +571,7 @@ class SAPM_Core {
 
     public function end_perf_includes(): void {
         $this->start_profiler();
+        $this->stop_unverified_profiler(); // without the loader file the profiler starts only here
         $this->perf_includes_done = true;
         $this->perf_pending_queries = 0;
         remove_filter('option_active_plugins', [$this, 'mark_include_start'], PHP_INT_MAX);
@@ -757,13 +816,18 @@ class SAPM_Core {
         if (!$plugins) {
             return;
         }
-        // Network rules count only when there are some, so the hash of a single site (and of a network without
-        // network rules) stays the same.
-        $hashed = [$this->rules, $this->conditional_rules];
-        if ($this->get_network_rules()) {
-            $hashed[] = $this->get_network_rules();
-            if ($this->get_network_enforced()) {
-                $hashed[] = $this->get_network_enforced();
+        if ($type === 'frontend') {
+            $settings = get_option('sapm_frontend_settings', []);
+            $hashed = [!empty($settings['enabled']) ? get_option('sapm_frontend_rules', []) : [], $this->conditional_rules];
+        } else {
+            // Network rules count only when there are some, so the hash of a single site (and of a network without
+            // network rules) stays the same.
+            $hashed = [$this->rules, $this->conditional_rules];
+            if ($this->get_network_rules()) {
+                $hashed[] = $this->get_network_rules();
+                if ($this->get_network_enforced()) {
+                    $hashed[] = $this->get_network_enforced();
+                }
             }
         }
         $rules_hash = substr(md5((string) wp_json_encode($hashed)), 0, 8);
@@ -966,6 +1030,7 @@ class SAPM_Core {
         // Enable performance tracking for this request
         $this->perf_enabled = true;
         $this->start_perf_timing();
+        add_action('plugins_loaded', [$this, 'stop_unverified_profiler'], PHP_INT_MIN);
         add_action('shutdown', [$this, 'store_request_type_perf_sample'], PHP_INT_MAX);
     }
 
@@ -1114,6 +1179,16 @@ class SAPM_Core {
      * Verify the current visitor is an administrator using the auth cookie only
      * (does not populate the global current user, safe to call before `init`).
      */
+    /**
+     * The login cookie of an administrator, read from the stored roles: plugins that filter capabilities may not be
+     * ready yet when this runs.
+     */
+    private function is_admin_cookie(): bool {
+        $user_id = function_exists('wp_validate_auth_cookie') ? (int) wp_validate_auth_cookie('', 'logged_in') : 0;
+        $user = $user_id ? get_userdata($user_id) : false;
+        return $user && (!empty($user->allcaps['manage_options']) || (is_multisite() && is_super_admin($user_id)));
+    }
+
     private function is_verified_admin_request(): bool {
         if (!function_exists('wp_validate_auth_cookie') || !function_exists('user_can')) {
             return false;
@@ -1355,6 +1430,58 @@ class SAPM_Core {
             array_map('strval', array_keys($this->disabled_this_request)),
             array_map('strval', array_keys($this->deferred_this_request))
         )));
+    }
+
+    /**
+     * pre_update_option_rewrite_rules: rules made without the hidden plugins lack the addresses of their content
+     * types, so every page of them would answer 404. Empty rules make WordPress build them again on the next request,
+     * where every plugin loads (see needs_every_plugin()).
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    public function drop_partial_rewrite_rules($value) {
+        return $this->disabled_this_request && $value ? '' : $value;
+    }
+
+    /**
+     * flush_rewrite_rules_hard: rules a hidden plugin adds to .htaccess would be lost. An admin page with
+     * every plugin writes the file soon (finish_rewrite_flush()).
+     *
+     * @param mixed $hard
+     * @return mixed
+     */
+    public function allow_hard_rewrite_flush($hard) {
+        if (!$this->disabled_this_request) {
+            return $hard;
+        }
+        if ($hard && function_exists('save_mod_rewrite_rules') && !is_multisite()) {
+            update_option(self::PENDING_FLUSH_OPTION, '1', true);
+        }
+        return false;
+    }
+
+    /** From the autoloaded options: get_option() would ask the database for the missing option on every admin page. */
+    private static function flush_is_pending(): bool {
+        return isset(wp_load_alloptions()[self::PENDING_FLUSH_OPTION]);
+    }
+
+    public function finish_rewrite_flush(): void {
+        if ($this->request_type === 'admin' && !$this->disabled_this_request && self::flush_is_pending()) {
+            delete_option(self::PENDING_FLUSH_OPTION);
+            set_transient(self::FLUSHED_TRANSIENT, 1, HOUR_IN_SECONDS);
+            flush_rewrite_rules();
+        }
+    }
+
+    /**
+     * An update check without a hidden plugin would drop the offer of its own updater. WP-Cron, Plugins and Updates
+     * check with every plugin loaded.
+     */
+    public function skip_partial_update_check(): void {
+        if ($this->disabled_this_request) {
+            remove_action('admin_init', '_maybe_update_plugins');
+        }
     }
 
     /**
@@ -2130,15 +2257,22 @@ class SAPM_Core {
     }
 
     /**
-     * Whether the current request comes from a mobile device (null = unknown).
-     * wp_is_mobile() lives in vars.php, which WordPress loads before the plugin
-     * list is read, so it is available when this runs from the MU loader.
+     * Whether the current request comes from a mobile device. wp_is_mobile() lives in vars.php, which WordPress loads
+     * after the network-activated plugins, so for them the same test runs here.
      */
-    private function is_mobile_request(): ?bool {
-        if (!function_exists('wp_is_mobile')) {
-            return null;
+    private function is_mobile_request(): bool {
+        if (function_exists('wp_is_mobile')) {
+            return (bool) wp_is_mobile();
         }
-        return (bool) wp_is_mobile();
+        // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- compared with fixed words only.
+        if (isset($_SERVER['HTTP_SEC_CH_UA_MOBILE'])) {
+            $mobile = $_SERVER['HTTP_SEC_CH_UA_MOBILE'] === '?1';
+        } else {
+            $mobile = (bool) preg_match('#Mobile|Android|Silk/|Kindle|BlackBerry|Opera Mini|Opera Mobi#', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        }
+        // phpcs:enable
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the filter of wp_is_mobile().
+        return (bool) apply_filters('wp_is_mobile', $mobile);
     }
 
     /**
@@ -2519,16 +2653,16 @@ class SAPM_Core {
             $frontend = SAPM_Frontend::init($this);
             $filtered = $frontend->filter_frontend_plugins($plugins);
             $filtered = $this->apply_frontend_conditional_rules($filtered, $frontend);
-            // If frontend returned a different list, use it
-            if ($filtered !== $plugins) {
-                // Remember what was hidden so prevent_auto_deactivation() can put it
-                // back should anything write active_plugins during this request.
-                foreach (array_diff($plugins, $filtered) as $hidden_plugin) {
-                    if (!isset($this->disabled_this_request[$hidden_plugin])) {
-                        $this->disabled_this_request[$hidden_plugin] = 'frontend';
-                    }
+            // Remember what was hidden so prevent_auto_deactivation() can put it
+            // back should anything write active_plugins during this request.
+            foreach (array_diff($plugins, $filtered) as $hidden_plugin) {
+                if (!isset($this->disabled_this_request[$hidden_plugin])) {
+                    $this->disabled_this_request[$hidden_plugin] = 'frontend';
                 }
-                $filtered = $this->apply_cascade($this->keep_protected($filtered, $plugins, $frontend), $plugins, $frontend);
+            }
+            // Also when no rule changed this list: a hidden network plugin blocks its add-ons on the site.
+            $filtered = $this->apply_cascade($this->keep_protected($filtered, $plugins, $frontend), $plugins, $frontend);
+            if ($filtered !== $plugins) {
                 $this->safelisted = $filtered;
                 return $filtered;
             }
@@ -2564,37 +2698,7 @@ class SAPM_Core {
 
         // Whitelist mode - only allowed plugins
         if ($mode === 'whitelist') {
-            $enabled = $type_rules['default_plugins'] ?? [];
-
-            // Smart detection for AJAX
-            if ($this->request_type === 'ajax' && !empty($type_rules['_detect_by_action'])) {
-                $action = $this->get_ajax_action();
-                if ($action) {
-                    $matched = $this->match_ajax_rule($action, $type_rules);
-                    if ($matched) {
-                        // Support both formats: ['plugin.php'] or ['enabled' => ['plugin.php']]
-                        $matched_plugins = isset($matched['enabled']) ? $matched['enabled'] : $matched;
-                        if (is_array($matched_plugins)) {
-                            $enabled = array_merge($enabled, $matched_plugins);
-                        }
-                    }
-                }
-            }
-
-            // Smart detection for REST
-            if ($this->request_type === 'rest' && !empty($type_rules['_detect_by_namespace'])) {
-                $namespace = $this->get_rest_namespace();
-                if ($namespace) {
-                    $matched = $this->match_rest_rule($namespace, $type_rules, $this->get_rest_route());
-                    if ($matched) {
-                        // Support both formats: ['plugin.php'] or ['enabled' => ['plugin.php']]
-                        $matched_plugins = isset($matched['enabled']) ? $matched['enabled'] : $matched;
-                        if (is_array($matched_plugins)) {
-                            $enabled = array_merge($enabled, $matched_plugins);
-                        }
-                    }
-                }
-            }
+            $enabled = $this->request_type_whitelist($type_rules);
 
             // Wildcard '*' = all plugins
             if (in_array('*', $enabled, true)) {
@@ -2621,6 +2725,26 @@ class SAPM_Core {
         // Fallback - passthrough
         $this->safelisted = $plugins;
         return $plugins;
+    }
+
+    /**
+     * Allow list of this request: the list of its type and the exception for its AJAX action or REST namespace.
+     *
+     * @return string[] Plugin files, "*" for all.
+     */
+    private function request_type_whitelist(array $type_rules): array {
+        $enabled = (array) ($type_rules['default_plugins'] ?? []);
+        $matched = null;
+        if ($this->request_type === 'ajax' && !empty($type_rules['_detect_by_action'])) {
+            $action = $this->get_ajax_action();
+            $matched = $action ? $this->match_ajax_rule($action, $type_rules) : null;
+        } elseif ($this->request_type === 'rest' && !empty($type_rules['_detect_by_namespace'])) {
+            $namespace = $this->get_rest_namespace();
+            $matched = $namespace ? $this->match_rest_rule($namespace, $type_rules, $this->get_rest_route()) : null;
+        }
+        // Both formats: ['plugin.php'] or ['enabled' => ['plugin.php']]
+        $matched = is_array($matched) && isset($matched['enabled']) ? $matched['enabled'] : $matched;
+        return is_array($matched) ? array_merge($enabled, $matched) : $enabled;
     }
 
     /**
@@ -2803,7 +2927,10 @@ class SAPM_Core {
      * Entry points that always load every plugin, whatever the rules say:
      * - update.php, update-core.php: the upgrader deactivates and reactivates plugins
      *   and writes active_plugins;
-     * - admin-post.php, async-upload.php: form and upload handlers of any plugin;
+     * - admin-post.php, async-upload.php, options.php and admin.php?action= or ?import=: form, upload and import
+     *   handlers of any plugin (a hidden one could not save its settings, although their page loads it);
+     * - plugin-install.php: offers to activate a plugin only when the plugins it requires are active;
+     * - options-permalink.php and other requests that build the addresses of the site (see needs_every_plugin());
      * - wp-login.php, xmlrpc.php, wp-signup.php, wp-activate.php: login and account
      *   flows (2FA, captcha, SSO) must never lose their plugins;
      * - the Network Admin and the user dashboard of multisite: the rules belong to a site,
@@ -2811,7 +2938,9 @@ class SAPM_Core {
      * - everything that asks WordPress whether a plugin is active before it changes the plugin: the plugins REST
      *   route, the plugin AJAX actions, the plugin file editor and the background updates. A hidden plugin would
      *   look inactive, so it could be deleted while active, or updated without the fatal error check (rollback);
-     * - the loopback of that check, which must run with the changed plugin loaded.
+     * - the loopback of that check, which must run with the changed plugin loaded;
+     * - the cart and checkout requests of the WooCommerce blocks (see is_rest_wc_checkout_route());
+     * - a WooCommerce form sent to admin-ajax.php or ?rest_route= (see is_wc_form_request()).
      */
     private function is_load_all_endpoint(): bool {
         if (doing_action('wp_maybe_auto_update')) {
@@ -2830,21 +2959,35 @@ class SAPM_Core {
             // "wp plugin ..." reads and writes active_plugins: a hidden plugin would look
             // inactive and could neither be deactivated nor updated correctly.
             $command = (string) $this->get_cli_command();
-            return $command === 'plugin' || strpos($command, 'plugin ') === 0;
+            return $command === 'plugin' || strpos($command, 'plugin ') === 0 || $this->needs_every_plugin();
         }
         if ($this->request_type === 'admin' && ((defined('WP_NETWORK_ADMIN') && WP_NETWORK_ADMIN) || (defined('WP_USER_ADMIN') && WP_USER_ADMIN))) {
             return true;
         }
-        if ($this->request_type === 'rest' && ($this->is_rest_media_upload() || $this->is_rest_plugins_route())) {
+        if ($this->request_type === 'rest' && ($this->is_rest_media_upload() || $this->is_rest_plugins_route() || $this->is_rest_wc_checkout_route())) {
             return true;
         }
         if ($this->request_type === 'ajax' && in_array($this->get_ajax_action(), self::PLUGIN_AJAX_ACTIONS, true)) {
             return true;
         }
-        return in_array($this->get_pagenow_early(), [
+        if (in_array($this->request_type, ['ajax', 'rest'], true) && self::is_wc_form_request()) {
+            return true;
+        }
+        if ($this->needs_every_plugin()) {
+            return true;
+        }
+        $pagenow = $this->get_pagenow_early();
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- routing only, the handler checks its nonce.
+        if ($pagenow === 'admin.php' && empty($_GET['page']) && (!empty($_REQUEST['action']) || !empty($_GET['import']))) {
+            return true;
+        }
+        return in_array($pagenow, [
             'update.php',
             'update-core.php',
             'plugin-editor.php',
+            'plugin-install.php',
+            'options.php',
+            'options-permalink.php',
             'admin-post.php',
             'async-upload.php',
             'wp-login.php',
@@ -2854,6 +2997,49 @@ class SAPM_Core {
             // Comment submissions: antispam and notification plugins blocked on posts must still run.
             'wp-comments-post.php',
         ], true);
+    }
+
+    /**
+     * Requests that work for the whole site and not for one page, whatever their address is:
+     * - WordPress builds the rewrite rules (none are stored): without a plugin its pages would answer 404;
+     * - an update check is due in this cron run: a hidden plugin with its own updater would lose its update;
+     * - ALTERNATE_WP_CRON runs the due events inside this page view: the event of a hidden plugin would be lost;
+     * - .htaccess waits to be written (see allow_hard_rewrite_flush()).
+     */
+    private function needs_every_plugin(): bool {
+        if ($this->needs_every_plugin === null) {
+            $this->needs_every_plugin = $this->find_need_of_every_plugin();
+        }
+        return $this->needs_every_plugin;
+    }
+
+    private function find_need_of_every_plugin(): bool {
+        if ($this->request_type === 'admin' && $this->has_logged_in_cookie_hint()
+            && self::flush_is_pending() && !get_transient(self::FLUSHED_TRANSIENT)) {
+            // Counted before the plugins load: a page that stops earlier than admin_init does not repeat it.
+            set_transient(self::FLUSHED_TRANSIENT, 1, HOUR_IN_SECONDS);
+            return true;
+        }
+        if (in_array($this->request_type, ['frontend', 'rest'], true)
+            && (string) get_option('permalink_structure', '') !== '' && !get_option('rewrite_rules')) {
+            return true;
+        }
+        $cron = $this->request_type === 'cron' || ($this->request_type === 'cli' && strpos((string) $this->get_cli_command(), 'cron') === 0);
+        $inline = in_array($this->request_type, ['frontend', 'admin'], true)
+            && defined('ALTERNATE_WP_CRON') && ALTERNATE_WP_CRON && !(defined('DISABLE_WP_CRON') && DISABLE_WP_CRON)
+            && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET';
+        if ((!$cron && !$inline) || !function_exists('wp_get_ready_cron_jobs')) {
+            return false;
+        }
+        // "wp cron event run <hook>" and "--all" run events that are not due too.
+        if ($this->request_type === 'cli' && array_intersect(array_merge(self::UPDATE_CRON_HOOKS, ['--all']), (array) ($GLOBALS['argv'] ?? []))) {
+            return true;
+        }
+        $due = [];
+        foreach (wp_get_ready_cron_jobs() as $events) {
+            $due += (array) $events;
+        }
+        return $inline ? $due !== [] : (bool) array_intersect_key($due, array_flip(self::UPDATE_CRON_HOOKS));
     }
 
     /**
@@ -2872,10 +3058,41 @@ class SAPM_Core {
         return $parts['namespace'] === 'wp/v2' && $parts['endpoint'] === 'media';
     }
 
-    /** The core REST route that lists, activates, deactivates and deletes plugins. */
+    /** REST routes that list, install, activate, deactivate and delete plugins: of core, WooCommerce, Jetpack and others. */
     private function is_rest_plugins_route(): bool {
-        $parts = self::rest_route_parts(strtolower($this->get_rest_route())); // the REST server matches routes without case
-        return $parts['namespace'] === 'wp/v2' && $parts['endpoint'] === 'plugins';
+        return (bool) preg_match('#/plugins?(?:/|$)#i', $this->get_rest_route());
+    }
+
+    /**
+     * WooCommerce handles its checkout, sign-in, registration, password and cart forms on wp_loaded at whatever
+     * address they are sent to, so they must not get the rules of AJAX or REST requests.
+     */
+    private static function is_wc_form_request(): bool {
+        // phpcs:ignore WordPress.Security.NonceVerification -- only the field names are read, to load every plugin.
+        $sent = (array) ($_GET ?? []) + (array) ($_POST ?? []);
+        foreach (self::WC_FORM_FIELDS as $fields) {
+            if (!array_diff_key(array_flip($fields), $sent)) {
+                return (string) get_option('woocommerce_db_version', '') !== '';
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The cart and checkout blocks calculate the cart and place the order through the Store API, so every plugin
+     * loads there as on the cart and checkout pages, while the WooCommerce protection is on. Product lists keep the
+     * REST rules. WooCommerce before 11.3.1 also takes an order through /batch/v1, where the inner routes are only
+     * in the request body.
+     */
+    private function is_rest_wc_checkout_route(): bool {
+        $route = (string) preg_replace('#/+#', '/', strtolower($this->get_rest_route())); // matched without case
+        $store = (bool) preg_match('#^/wc/store/(?!(?:v\d+/)?products(?:/|$))#', $route);
+        $batch = preg_match('#^/batch/v1[/\\\\]*$#', $route) && (string) get_option('woocommerce_db_version', '') !== '';
+        if (!$store && !$batch) {
+            return false;
+        }
+        $settings = get_option('sapm_frontend_settings', []); // same default as SAPM_Frontend::is_wc_protection_enabled()
+        return !is_array($settings) || !array_key_exists('wc_protection', $settings) || !empty($settings['wc_protection']);
     }
 
     /**
@@ -2980,7 +3197,7 @@ class SAPM_Core {
      * Matched the way core does: path only (before "?", so "//wp-json" survives and
      * "/wp-json/" in the query string does not count), URL-decoded, repeated slashes
      * collapsed, home path stripped case-insensitively, then optionally index.php/
-     * (PATHINFO permalinks) or, only when $multilingual is true (a multilingual plugin is
+     * (PATHINFO permalinks) and, only when $multilingual is true (a multilingual plugin is
      * active), a language segment like "en", "pt-br" or "pt_BR" (WPML / Polylang directory
      * URLs, whose home_url filter is not active yet in the MU phase; never "wp"), then the
      * prefix followed by "/" or the end.
@@ -3000,8 +3217,8 @@ class SAPM_Core {
             $path = substr($path, strlen($m[0]));
         }
 
-        $language = $multilingual ? '|(?![wW][pP]/)[a-zA-Z]{2,3}(?:[-_][a-zA-Z]{2,4})?/' : '';
-        $pattern = '#^/(?:index\.php/' . $language . ')?' . preg_quote($prefix, '#') . '(/.*)?\z#s';
+        $language = $multilingual ? '(?:(?![wW][pP]/)[a-zA-Z]{2,3}(?:[-_][a-zA-Z]{2,4})?/)?' : '';
+        $pattern = '#^/(?:index\.php/)?' . $language . preg_quote($prefix, '#') . '(/.*)?\z#s';
         return preg_match($pattern, $path, $m) ? ($m[1] ?? '') : null;
     }
 
@@ -3375,9 +3592,9 @@ class SAPM_Core {
         return !in_array($value, [false, 0, '0', '', 'off', 'no'], true);
     }
 
-    /** Is this an admin, AJAX or REST request while the admin filtering is switched off? */
+    /** Is this an admin, AJAX or REST request while the admin filtering is switched off? A preview shows its rules anyway. */
     private function admin_filtering_off(): bool {
-        return in_array($this->request_type, self::ADMIN_FILTERING_TYPES, true) && !self::admin_filtering_enabled();
+        return $this->preview_rules('admin') === null && in_array($this->request_type, self::ADMIN_FILTERING_TYPES, true) && !self::admin_filtering_enabled();
     }
 
     /**
@@ -3408,11 +3625,40 @@ class SAPM_Core {
             return $plugins;
         }
 
-        // Smart filtering for non-admin requests (AJAX/REST/Cron/CLI/Frontend)
-        if (in_array($this->request_type, ['cron', 'ajax', 'rest', 'cli', 'frontend'], true)) {
-            return $this->filter_non_admin_plugins($plugins);
+        // Read by an MU plugin or a network plugin before WordPress knows the screen: an answer for now only.
+        if (empty($GLOBALS['pagenow'])) {
+            $noted = [$this->disabled_this_request, $this->deferred_this_request, $this->enforced_this_request];
+            $early = $this->filter_site_plugins($plugins);
+            [$this->disabled_this_request, $this->deferred_this_request, $this->enforced_this_request] = $noted;
+            return $early;
         }
 
+        // One answer for the request: WordPress reads the list many times, and what loaded must not change when the
+        // context is known better later (after "wp" on the frontend) or when the stored list changes.
+        if (!isset($this->filtered_lists[$blog_key])) {
+            $this->filtered_lists[$blog_key] = [$plugins, $this->filter_site_plugins($plugins)];
+        }
+        [$first, $left] = $this->filtered_lists[$blog_key];
+        $filtered = $plugins === $first ? $left : array_values(array_diff($plugins, array_diff($first, $left)));
+        return $this->with_loaded_deferred($filtered, $plugins);
+    }
+
+    private function filter_site_plugins(array $plugins): array {
+        return $this->request_type === 'admin' ? $this->filter_admin_plugins($plugins) : $this->filter_non_admin_plugins($plugins);
+    }
+
+    /** A deferred plugin counts as active again once it loaded. */
+    private function with_loaded_deferred(array $filtered, array $plugins): array {
+        if (!$this->deferred_loaded) {
+            return $filtered;
+        }
+        return array_values(array_intersect($plugins, array_merge($filtered, array_keys($this->deferred_loaded))));
+    }
+
+    /**
+     * Rules of admin screens applied to the list of active plugins.
+     */
+    private function filter_admin_plugins(array $plugins): array {
         // Plugins page - always all
         $screen_id = $this->get_current_screen_early();
 
@@ -3496,6 +3742,10 @@ class SAPM_Core {
                 }
             }
             $filtered = array_values($custom);
+            // A plugin the callback brought back loads: it hides no add-ons and is not loaded late again.
+            $loads = array_flip(array_map('strval', $filtered));
+            $this->disabled_this_request = array_diff_key($this->disabled_this_request, $loads);
+            $this->deferred_this_request = array_diff_key($this->deferred_this_request, $loads);
         }
 
         // Protected plugins and their parents stay, whatever conditions or callbacks did.
@@ -3628,6 +3878,24 @@ class SAPM_Core {
             return $plugins;
         }
 
+        // WordPress loads these plugins before it knows the screen: the last answer from then stays.
+        $key = 'network|' . self::current_blog_key();
+        if (empty($GLOBALS['pagenow'])) {
+            $this->disabled_this_request = $this->deferred_this_request = $this->enforced_this_request = [];
+            unset($this->filtered_lists[$key]);
+        }
+        if (!isset($this->filtered_lists[$key])) {
+            $this->filtered_lists[$key] = [$plugins, $this->filter_network_plugins($plugins)];
+        }
+        [$first, $left] = $this->filtered_lists[$key];
+        $filtered = $plugins === $first ? $left : array_diff_key($plugins, array_diff_key($first, $left));
+        return $this->deferred_loaded ? array_intersect_key($plugins, $filtered + $this->deferred_loaded) : $filtered;
+    }
+
+    /**
+     * Rules of this request applied to the network-activated plugins, format [plugin => time].
+     */
+    private function filter_network_plugins(array $plugins): array {
         // Smart filtering for non-admin requests
         if (in_array($this->request_type, ['cron', 'ajax', 'rest', 'cli', 'frontend'], true)) {
             // Frontend: the same rules as for active_plugins apply to network-activated plugins.
@@ -3665,7 +3933,7 @@ class SAPM_Core {
                 $listed = $type_rules['disabled_plugins'] ?? [];
             } else {
                 // whitelist - keep only allowed
-                $listed = $type_rules['default_plugins'] ?? [];
+                $listed = $this->request_type_whitelist($type_rules);
                 if (in_array('*', $listed, true)) {
                     return $plugins;
                 }
@@ -3810,6 +4078,12 @@ class SAPM_Core {
 
         // Keys are the plugin files (values are only true).
         $deferred = array_map('strval', array_keys($this->deferred_this_request));
+        // WordPress paused a plugin that crashed: recovery mode must not load it here again.
+        if (function_exists('wp_is_recovery_mode') && wp_is_recovery_mode() && function_exists('wp_skip_paused_plugins')) {
+            $deferred = array_map('strval', array_keys(wp_skip_paused_plugins(array_combine($deferred, array_map(static function (string $plugin): string {
+                return WP_PLUGIN_DIR . '/' . $plugin;
+            }, $deferred)))));
+        }
 
         foreach ($deferred as $plugin) {
             $plugin = wp_normalize_path(wp_unslash($plugin));
@@ -3830,7 +4104,9 @@ class SAPM_Core {
                     $this->perf_start = hrtime(true);
                 }
                 $before = $this->snapshot_replay_hooks();
+                self::register_deferred_plugin($path);
                 self::include_deferred_plugin($path);
+                $this->deferred_loaded[$plugin] = true;
                 if (function_exists('do_action')) {
                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Triggering core WP hook used by WordPress itself.
                     do_action('plugin_loaded', $path);
@@ -3941,6 +4217,24 @@ class SAPM_Core {
      */
     public function get_deferred_load_costs(): array {
         return $this->perf_deferred_ms;
+    }
+
+    /**
+     * What wp-settings.php does before it includes a plugin: the real path of a linked folder (for plugin_basename())
+     * and the folder with its translations.
+     */
+    private static function register_deferred_plugin(string $path): void {
+        if (function_exists('wp_register_plugin_realpath')) {
+            wp_register_plugin_realpath($path);
+        }
+        $registry = $GLOBALS['wp_textdomain_registry'] ?? null;
+        if (!function_exists('get_plugin_data') || !is_object($registry) || !method_exists($registry, 'set_custom_path')) {
+            return;
+        }
+        $data = get_plugin_data($path, false, false);
+        if (!empty($data['TextDomain'])) {
+            $registry->set_custom_path($data['TextDomain'], dirname($path) . ($data['DomainPath'] ?? ''));
+        }
     }
 
     /**
@@ -4232,7 +4526,8 @@ class SAPM_Core {
     /**
      * Put back every protected plugin of $original that a rule, request-type list, condition or callback hid,
      * together with its active parents from the dependency map (a protected add-on keeps WooCommerce), so the
-     * cascade does not block it either. Keeps the stored load order.
+     * cascade does not block it either. On multisite a protected add-on of the site keeps its parent in the network
+     * list too. Keeps the stored load order.
      *
      * @param array              $loaded   Plugin files that will load (list).
      * @param array              $original Plugin files of the unfiltered list.
@@ -4242,7 +4537,11 @@ class SAPM_Core {
     private function keep_protected(array $loaded, array $original, $frontend = null): array {
         $original = array_values(array_map('strval', $original));
         $in_original = array_flip($original);
-        $keep = array_intersect_key($this->get_protected_set(), $in_original);
+        $active = $in_original;
+        if (function_exists('is_multisite') && is_multisite()) {
+            $active += array_flip(array_map('strval', $this->get_active_plugins_raw())) + $this->get_sitewide_plugins_raw();
+        }
+        $keep = array_intersect_key($this->get_protected_set(), $active);
         if (!$keep) {
             return $loaded;
         }
@@ -4265,13 +4564,14 @@ class SAPM_Core {
                 $plugin = (string) array_pop($queue);
                 foreach ((array) ($map[$plugin] ?? []) as $parent) {
                     $parent = (string) $parent;
-                    if (!isset($keep[$parent]) && isset($in_original[$parent])) {
+                    if (!isset($keep[$parent]) && isset($active[$parent])) {
                         $keep[$parent] = true;
                         $queue[] = $parent;
                     }
                 }
             }
         }
+        $keep = array_intersect_key($keep, $in_original);
         if (!array_diff_key($keep, $in_loaded)) {
             return $loaded;
         }

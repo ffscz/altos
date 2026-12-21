@@ -234,7 +234,7 @@ final class ALTOS_Signed_Access_UI {
         }
         $url = remove_query_arg([ALTOS_Signed_Access::PREVIEW_PARAM, ALTOS_Signed_Access::EMERGENCY_PARAM], $url);
         $parts = wp_parse_url($url);
-        $home = wp_parse_url(home_url('/'));
+        $home = wp_parse_url($scope === 'admin' ? $admin : home_url('/'));
         if (!is_array($parts) || !in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
             || strtolower((string) ($parts['host'] ?? '')) !== strtolower((string) ($home['host'] ?? ''))
             || (int) ($parts['port'] ?? 0) !== (int) ($home['port'] ?? 0) || isset($parts['user']) || isset($parts['pass'])) {

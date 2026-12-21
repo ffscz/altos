@@ -224,7 +224,7 @@ $altos_svg = static function (string $paths, int $size, string $stroke = '1.8'):
 
     <section class="altos-sm-box altos-sm-card" aria-labelledby="altos-sm-backup-title">
         <h2 id="altos-sm-backup-title"><?php esc_html_e('Back up your settings', 'altos'); ?></h2>
-        <p><?php esc_html_e('Save all ALTOS settings to a file, for safekeeping or to copy them to another site.', 'altos'); ?></p>
+        <p><?php esc_html_e('Save your ALTOS rules and settings to a file, for safekeeping or to copy them to another site.', 'altos'); ?></p>
         <div class="altos-sm-card__actions">
             <button type="button" class="altos-sm-btn" id="altos-sm-download"<?php echo isset($altos_actions['export']) ? '' : ' disabled'; ?>><?php echo $altos_svg('M12 4v11M7 10l5 5 5-5M5 20h14', 16); // phpcs:ignore WordPress.Security.EscapeOutput -- static icon ?><?php esc_html_e('Download settings', 'altos'); ?></button>
             <a class="altos-sm-btn" href="<?php echo esc_url($altos_link('maintenance') . '#altos-tools-import'); ?>"><?php esc_html_e('Restore from file', 'altos'); ?></a>

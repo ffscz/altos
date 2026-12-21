@@ -16,6 +16,7 @@ final class ALTOS_Change_Summary {
     private const REQUEST_TYPES = ['ajax' => 'AJAX', 'rest' => 'REST API', 'cron' => 'WP-Cron', 'cli' => 'WP-CLI'];
 
     private const BOOLEAN_OPTIONS = [
+        'sapm_admin_filtering',
         'sapm_cascade_blocking_enabled',
         'sapm_perf_enabled',
         'sapm_perf_frontend_enabled',

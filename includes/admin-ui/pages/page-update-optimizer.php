@@ -2,7 +2,7 @@
 /**
  * ALTOS page: Update Optimizer (Tools / Updates). Strategy, interval, stale indicator, third-party updater
  * blocking and the "Check now" action. Settings are saved through ALTOS_UI_Store into
- * sapm_update_optimizer_config; cron rescheduling stays in SAPM_Update_Optimizer::save_config().
+ * sapm_update_optimizer_config; the cron event follows in SAPM_Update_Optimizer::apply_saved_config().
  *
  * @package ALTOS
  */
@@ -38,7 +38,7 @@ final class ALTOS_Page_Update_Optimizer extends ALTOS_UI_Page {
     private const MAX_ENTRY_LENGTH = 200;
 
     /** Endpoint categories with their own "last successful check" timestamp. */
-    private const CATEGORIES = ['plugins', 'themes', 'core', 'translations'];
+    private const CATEGORIES = ['plugins', 'themes', 'core'];
 
     public function id(): string {
         return 'update-optimizer';
@@ -144,8 +144,7 @@ final class ALTOS_Page_Update_Optimizer extends ALTOS_UI_Page {
     }
 
     /**
-     * Save the changed settings (top-level keys of KEYS). Cron events follow the new strategy and interval
-     * through SAPM_Update_Optimizer::save_config(), which finds the option already written and does not write again.
+     * Save the changed settings (top-level keys of KEYS).
      *
      * @return array|WP_Error
      */
@@ -159,9 +158,6 @@ final class ALTOS_Page_Update_Optimizer extends ALTOS_UI_Page {
         if (is_wp_error($result)) {
             return $result;
         }
-        if (!empty($result['changed']) && is_array($result['value']) && !ALTOS_UI_Store::previewing()) {
-            $this->optimizer()->save_config($result['value']);
-        }
         $result['message'] = __('Settings saved', 'altos');
         $result['enabled'] = !empty($result['value']['enabled']);
         $result['freshness'] = $this->freshness();
@@ -170,7 +166,7 @@ final class ALTOS_Page_Update_Optimizer extends ALTOS_UI_Page {
 
     /**
      * Sanitizer of the stored config: SAPM_Admin::sanitize_update_optimizer_config(), but an unknown choice or an invalid host list is rejected first instead of silently replaced.
-     * The result is the full effective config (defaults plus stored keys), so save_config() sees no difference.
+     * The result is the full effective config (defaults plus stored keys).
      *
      * @param mixed $merged Stored value with the changes applied.
      * @return array|WP_Error
@@ -245,7 +241,6 @@ final class ALTOS_Page_Update_Optimizer extends ALTOS_UI_Page {
             'plugins' => __('Plugins', 'altos'),
             'themes' => __('Themes', 'altos'),
             'core' => __('WordPress core', 'altos'),
-            'translations' => __('Translations', 'altos'),
         ];
         $rows = [];
         foreach (self::CATEGORIES as $category) {
@@ -379,7 +374,7 @@ final class ALTOS_Page_Update_Optimizer extends ALTOS_UI_Page {
         if ($time <= 0) {
             return __('Never', 'altos');
         }
-        $date = date_i18n(get_option('date_format', 'Y-m-d') . ' ' . get_option('time_format', 'H:i'), $time);
+        $date = wp_date(get_option('date_format', 'Y-m-d') . ' ' . get_option('time_format', 'H:i'), $time);
         /* translators: 1: time span like "3 hours", 2: date and time */
         $pattern = $time <= $now ? __('%1$s ago (%2$s)', 'altos') : __('in %1$s (%2$s)', 'altos');
         return sprintf($pattern, human_time_diff($time, $now), $date);

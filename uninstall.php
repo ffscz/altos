@@ -142,6 +142,8 @@ function sapm_uninstall_option_names(): array {
         'sapm_migration_error',         // Migrations: last error
         'sapm_backup_index',            // Migrations: list of option backups
         'altos_change_log_db',          // Change log table version
+        'altos_pending_rewrite_flush',  // .htaccess waits for a request with every plugin
+        'altos_presence_since',         // Suggestions: since when a plugin loads again
         'altos_perf_db_version',        // Perf aggregate table version
         'altos_perf_full',              // Screens that reached the auto mode sample target
         'altos_dismissed_suggestions',  // Dismissed suggestion ids
@@ -198,6 +200,7 @@ function sapm_uninstall_flush_site_option_cache(array $options): void {
     }
     wp_cache_delete('alloptions', 'options');
     wp_cache_delete('notoptions', 'options');
+    wp_cache_delete('sapm_plugin_rules', 'sapm');
 }
 
 /**

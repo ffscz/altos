@@ -151,10 +151,10 @@ class SAPM_Database {
         // WooCommerce core - needs AJAX for cart, REST for app, cron for scheduled tasks
         'woocommerce' => [], // Empty = analyze via sampling (can be heavy but needed)
         
-        // AJAX search - obviously needs AJAX!
-        'ajax-search-for-woocommerce' => ['rest', 'cron'], // Block these, but NEVER ajax
-        'fibosearch' => ['rest', 'cron'],
-        'searchwp' => ['rest', 'cron'],
+        // Search plugins: AJAX and REST answer the search, cron and background requests build its index.
+        'ajax-search-for-woocommerce' => [],
+        'fibosearch' => [],
+        'searchwp' => [],
         
         // Form plugins: AJAX and REST take the submissions, cron or Action Scheduler sends their e-mails,
         // integrations and retries (a blocked cron run marks the job failed and the e-mail is lost). Never.
@@ -341,7 +341,7 @@ class SAPM_Database {
      * @return array<string, true> plugin file => true
      */
     public static function get_protected_plugins(): array {
-        $saved = function_exists('get_option') ? get_option(self::PROTECTED_OPTION, null) : null;
+        $saved = self::$assumed_protected ?? (function_exists('get_option') ? get_option(self::PROTECTED_OPTION, null) : null);
         $self = self::self_basename();
         if (self::$protected_cache !== null && self::$protected_cache[0] === $saved && self::$protected_cache[1] === $self) {
             return self::$protected_cache[2];
@@ -377,6 +377,24 @@ class SAPM_Database {
 
     public static function is_protected_plugin(string $plugin_file): bool {
         return isset(self::get_protected_plugins()[$plugin_file]);
+    }
+
+    /** @var array|null */
+    private static $assumed_protected = null;
+
+    /**
+     * Runs $check as if this list was the stored list of protected plugins (an import that brings its own list), null
+     * for the stored one.
+     *
+     * @return mixed
+     */
+    public static function with_protected(?array $plugins, callable $check) {
+        self::$assumed_protected = $plugins;
+        try {
+            return $check();
+        } finally {
+            self::$assumed_protected = null;
+        }
     }
 
     /**
@@ -680,7 +698,7 @@ class SAPM_Database {
         $core = SAPM_Core::init();
         $def_id = $core->match_screen_definition($screen);
         if ($def_id === null) {
-            return true;
+            return false; // Admin screens cannot show or change a rule stored for it
         }
         $defs = $core->get_screen_definitions();
         $def = $defs[$def_id] ?? [];
@@ -1294,7 +1312,9 @@ class SAPM_Database {
                 plugin_file,
                 sample_count,
                 avg_ms,
-                avg_queries
+                avg_queries,
+                first_sample,
+                last_sample
              FROM `{$table_name}` t1
              WHERE sample_count >= %d
              AND request_type IN ('ajax', 'rest', 'cron', 'cli')
@@ -1309,48 +1329,27 @@ class SAPM_Database {
             'cli' => ['suggested_blocks' => [], 'suggested_whitelist' => []],
         ];
 
-        $total_triggers_by_type = [
-            'ajax' => 0,
-            'rest' => 0,
-            'cron' => 0,
-            'cli' => 0,
-        ];
-
-        $trigger_totals = $wpdb->get_results(
-            "SELECT request_type, COUNT(DISTINCT trigger_name) AS total_triggers
-             FROM `{$table_name}`
-             WHERE request_type IN ('ajax', 'rest', 'cron', 'cli')
-             GROUP BY request_type",
-            ARRAY_A
-        );
-
-        foreach ((array) $trigger_totals as $row) {
-            $type = sanitize_key($row['request_type'] ?? '');
-            if (isset($total_triggers_by_type[$type])) {
-                $total_triggers_by_type[$type] = (int) ($row['total_triggers'] ?? 0);
-            }
-        }
-
         // Analyze patterns
         $plugin_trigger_map = [];
-        // Sampled requests per trigger: every sampled request stores a row for every loaded plugin,
-        // so the largest sample count of a trigger is its request count.
-        $trigger_requests = [];
+        $trigger_last = [];
         foreach ($results as $row) {
             $rt = $row['request_type'];
             $plugin = $row['plugin_file'];
             $trigger = $row['trigger_name'];
             $avg_ms = floatval($row['avg_ms']);
             $samples = intval($row['sample_count']);
-            $trigger_requests[$rt][$trigger] = max($trigger_requests[$rt][$trigger] ?? 0, $samples);
+            $first_sample = (string) ($row['first_sample'] ?? '');
+            $trigger_last[$rt][$trigger] = max($trigger_last[$rt][$trigger] ?? '', (string) ($row['last_sample'] ?? ''));
 
             if (!isset($plugin_trigger_map[$rt][$plugin])) {
                 $plugin_trigger_map[$rt][$plugin] = [
                     'triggers' => [],
                     'total_avg_ms' => 0,
                     'count' => 0,
+                    'first_sample' => $first_sample,
                 ];
             }
+            $plugin_trigger_map[$rt][$plugin]['first_sample'] = min($plugin_trigger_map[$rt][$plugin]['first_sample'], $first_sample);
 
             $plugin_trigger_map[$rt][$plugin]['triggers'][$trigger] = [
                 'avg_ms' => $avg_ms,
@@ -1361,9 +1360,9 @@ class SAPM_Database {
         }
 
         // Generate suggestions
+        $conditional = self::plugins_with_conditions();
         foreach ($plugin_trigger_map as $rt => $plugins) {
-            // Sampled requests of the request type: a block applies to all of them.
-            $type_samples = (int) array_sum($trigger_requests[$rt] ?? []);
+            $hidden = $conditional + self::plugins_hidden_on_type((string) $rt, array_keys($plugins));
             // Calculate average load time across all plugins for this request type
             $all_avg_ms = array_map(fn($p) => $p['count'] > 0 ? $p['total_avg_ms'] / $p['count'] : 0, $plugins);
             $global_avg_ms = count($all_avg_ms) > 0 ? array_sum($all_avg_ms) / count($all_avg_ms) : 0;
@@ -1371,10 +1370,19 @@ class SAPM_Database {
             foreach ($plugins as $plugin => $data) {
                 $avg_ms = $data['count'] > 0 ? $data['total_avg_ms'] / $data['count'] : 0;
                 $trigger_count = count($data['triggers']);
-                $total_triggers = (int) ($total_triggers_by_type[$rt] ?? 0);
+                // Sampled requests that loaded the plugin: the others were measured without it.
+                $plugin_samples = (int) array_sum(array_column($data['triggers'], 'samples'));
 
-                // Calculate confidence
-                $presence_ratio = $total_triggers > 0 ? $trigger_count / $total_triggers : 0;
+                // A trigger not sampled since the plugin loads there, or a plugin that a rule or a condition hides, says
+                // nothing about where the plugin is needed.
+                $since = max($data['first_sample'], ALTOS_Presence::since((string) $plugin));
+                $absent = isset($hidden[$plugin]) ? [] : array_filter(
+                    array_diff_key($trigger_last[$rt], $data['triggers']),
+                    static function (string $last) use ($since): bool {
+                        return $last >= $since;
+                    }
+                );
+                $presence_ratio = $trigger_count / ($trigger_count + count($absent));
                 
                 if (self::get_block_exclusion_reason($plugin, 'request_type', $rt) !== null) {
                     continue;
@@ -1400,7 +1408,7 @@ class SAPM_Database {
                             'source' => 'contextual', // Mark as contextually determined
                         ];
                         // Known patterns still need samples: High only with MIN_SAMPLES_HIGH requests of the type.
-                        $suggestion = self::scored($suggestion, (float) $suggestion['confidence'], $type_samples, $risk);
+                        $suggestion = self::scored($suggestion, (float) $suggestion['confidence'], $plugin_samples, $risk);
                         if ($suggestion['confidence'] >= $confidence_threshold) {
                             $auto_rules[$rt]['suggested_blocks'][] = $suggestion;
                         }
@@ -1432,7 +1440,7 @@ class SAPM_Database {
                         ),
                         'savings_ms' => round($avg_ms, 2),
                         'source' => 'sampling',
-                    ], $confidence, $type_samples, $risk);
+                    ], $confidence, $plugin_samples, $risk);
                     if ($suggestion['confidence'] >= $confidence_threshold) {
                         $auto_rules[$rt]['suggested_blocks'][] = $suggestion;
                     }
@@ -1459,7 +1467,7 @@ class SAPM_Database {
                         ),
                         'savings_ms' => round($avg_ms, 2),
                         'source' => 'sampling',
-                    ], $confidence, $type_samples, $risk);
+                    ], $confidence, $plugin_samples, $risk);
                     if ($suggestion['confidence'] >= $confidence_threshold) {
                         $auto_rules[$rt]['suggested_blocks'][] = $suggestion;
                     }
@@ -1561,13 +1569,17 @@ class SAPM_Database {
             $all_plugins[$plugin]['count']++;
         }
 
-        // A screen where a rule hides the plugin, or that was not sampled since the plugin is active, says nothing
-        // about where the plugin is needed: every Block would raise the confidence on the other screens.
+        // A screen where a rule or a condition hides the plugin, or that was not sampled since the plugin loads there,
+        // says nothing about where the plugin is needed: every Block would raise the confidence on the other screens.
         $unknown_screens = array_fill_keys(array_keys($all_plugins), 0);
+        foreach ($all_plugins as $plugin => $usage) {
+            $all_plugins[$plugin]['since'] = max($usage['first_sample'], ALTOS_Presence::since((string) $plugin));
+        }
+        $conditional = self::plugins_with_conditions();
         foreach ($screens as $screen => $data) {
-            $hidden = self::plugins_hidden_by_rules((string) $screen, array_keys($all_plugins));
+            $hidden = $conditional + self::plugins_hidden_by_rules((string) $screen, array_keys($all_plugins));
             foreach (array_diff_key($all_plugins, $data['plugins']) as $plugin => $usage) {
-                if (isset($hidden[$plugin]) || $data['last_sample'] < $usage['first_sample']) {
+                if (isset($hidden[$plugin]) || $data['last_sample'] < $usage['since']) {
                     $unknown_screens[$plugin]++;
                 }
             }
@@ -1600,8 +1612,7 @@ class SAPM_Database {
                 if (self::get_block_exclusion_reason((string) $plugin, 'screen', (string) $screen) !== null) {
                     continue;
                 }
-                // Sampled requests of the screen: the largest sample count of its plugin rows.
-                $screen_samples = (int) $data['samples'];
+                $plugin_samples = (int) $plugin_data['samples'];
                 $risk = self::content_type_risk((string) $plugin, 'screen', (string) $screen);
                 $plugin_screen_count = count($all_plugins[$plugin]['screens'] ?? []);
                 $known_screens = $total_screens - $unknown_screens[$plugin];
@@ -1625,7 +1636,7 @@ class SAPM_Database {
                         ),
                         'savings_ms' => round($avg_ms, 2),
                         'action' => 'block',
-                    ], $confidence, $screen_samples, $risk);
+                    ], $confidence, $plugin_samples, $risk);
                     if ($suggestion['confidence'] >= $confidence_threshold) {
                         $screen_suggestions['suggested_blocks'][] = $suggestion;
                     }
@@ -1651,7 +1662,7 @@ class SAPM_Database {
                         // so Defer changes the order, it saves no time.
                         'savings_ms' => 0.0,
                         'action' => 'defer',
-                    ], $confidence, $screen_samples, $risk);
+                    ], $confidence, $plugin_samples, $risk);
                     if ($suggestion['confidence'] >= $confidence_threshold) {
                         $screen_suggestions['suggested_defer'][] = $suggestion;
                     }
@@ -1678,6 +1689,21 @@ class SAPM_Database {
     }
 
     /**
+     * Plugins with a condition that applies outside the website: they load only for some users or devices.
+     *
+     * @return array<string,true>
+     */
+    private static function plugins_with_conditions(): array {
+        $out = [];
+        foreach ((array) get_option('sapm_conditional_rules', []) as $rule) {
+            if (is_array($rule) && !empty($rule['enabled']) && ($rule['scope'] ?? 'both') !== 'frontend') {
+                $out[(string) ($rule['plugin'] ?? '')] = true;
+            }
+        }
+        return $out;
+    }
+
+    /**
      * Plugins of the list that rules keep off an admin screen: Block, Defer (loads late, without a sample) or a
      * blocked parent plugin.
      *
@@ -1697,11 +1723,30 @@ class SAPM_Database {
                 $hidden[$plugin] = true;
             }
         }
-        // get_cascade_blocked() is empty while the cascade is off.
-        if ($blocked && class_exists('SAPM_Dependencies')) {
-            $hidden += array_fill_keys(SAPM_Dependencies::init()->get_cascade_blocked($blocked), true);
+        return $hidden + self::hidden_with($blocked);
+    }
+
+    /**
+     * Plugins of the list that the rules of a request type hide: the blocked ones, or all of them while an allow list
+     * decides (it differs by action).
+     *
+     * @return array<string,true>
+     */
+    private static function plugins_hidden_on_type(string $type, array $plugins): array {
+        $rules = (array) (((array) get_option('sapm_request_type_rules', []))[$type] ?? []);
+        $mode = $rules['_mode'] ?? 'passthrough';
+        if ($mode === 'whitelist') {
+            return array_fill_keys($plugins, true);
         }
-        return $hidden;
+        $blocked = $mode === 'blacklist' ? array_map('strval', (array) ($rules['disabled_plugins'] ?? [])) : [];
+        return array_fill_keys($blocked, true) + self::hidden_with($blocked);
+    }
+
+    /** Add-ons blocked together with these plugins, none while the cascade is off. */
+    private static function hidden_with(array $blocked): array {
+        return $blocked && class_exists('SAPM_Dependencies')
+            ? array_fill_keys(SAPM_Dependencies::init()->get_cascade_blocked($blocked), true)
+            : [];
     }
 
     /**

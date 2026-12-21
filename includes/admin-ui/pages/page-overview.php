@@ -1012,7 +1012,7 @@ final class ALTOS_Page_Overview extends ALTOS_UI_Page {
                 'source' => self::source_label((string) ($row['source'] ?? '')),
                 'sourceKey' => (string) ($row['source'] ?? ''),
                 'option' => (string) ($row['option_name'] ?? ''),
-                'canUndo' => !empty($row['can_undo']) && class_exists('ALTOS_UI_Store') && ALTOS_UI_Store::option_allowed((string) ($row['option_name'] ?? '')),
+                'canUndo' => !empty($row['can_undo']) && class_exists('ALTOS_Page_Change_Log') && ALTOS_Page_Change_Log::undo_allowed((string) ($row['option_name'] ?? '')),
                 'user' => $uid > 0 ? $users[$uid] : '',
                 'time' => $time !== false ? $time : 0,
                 'when' => $when,
@@ -1025,6 +1025,7 @@ final class ALTOS_Page_Overview extends ALTOS_UI_Page {
         $labels = [
             'sapm_plugin_rules' => __('Admin screen rules', 'altos'),
             'sapm_mode' => __('Sampling mode', 'altos'),
+            'sapm_admin_filtering' => __('Speed up the admin', 'altos'),
             'sapm_request_type_rules' => __('Request type rules', 'altos'),
             'sapm_conditional_rules' => __('Conditions', 'altos'),
             'sapm_frontend_rules' => __('Frontend rules', 'altos'),
