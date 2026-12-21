@@ -2,10 +2,10 @@
 # This file is distributed under the same license as the ALTOS plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: ALTOS 2.0.2\n"
+"Project-Id-Version: ALTOS 2.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/altos\n"
-"POT-Creation-Date: 2026-12-03 16:56+0000\n"
-"PO-Revision-Date: 2026-12-03 16:56+0000\n"
+"POT-Creation-Date: 2026-12-21 21:57+0000\n"
+"PO-Revision-Date: 2026-12-21 21:57+0000\n"
 "Last-Translator: SAPM <support@ffs.cz>\n"
 "Language-Team: Español\n"
 "Language: es_ES\n"
@@ -17,7 +17,7 @@ msgstr ""
 "X-Domain: altos\n"
 
 #. Plugin Name of the plugin
-#: altos.php
+#: altos.php:3
 #: includes/admin-ui/pages/page-assets.php:308
 #: includes/admin-ui/pages/page-assets.php:441
 #: includes/admin-ui/templates/views/network-sites.php:84
@@ -26,22 +26,22 @@ msgid "ALTOS"
 msgstr "ALTOS"
 
 #. Plugin URI of the plugin
-#: altos.php
+#: altos.php:4
 msgid "https://wordpress.org/plugins/altos/"
 msgstr "https://wordpress.org/plugins/altos/"
 
 #. Description of the plugin
-#: altos.php
+#: altos.php:5
 msgid "Per-screen control of which active plugins load in the WordPress admin (enable / disable / defer) to speed up admin pages."
 msgstr "Control por pantalla de qué plugins activos se cargan en la administración de WordPress (habilitar / deshabilitar / aplazar) para acelerar las páginas de administración."
 
 #. Author of the plugin
-#: altos.php
+#: altos.php:9
 msgid "FFS.cz"
 msgstr "FFS.cz"
 
 #. Author URI of the plugin
-#: altos.php
+#: altos.php:10
 msgid "https://ffs.cz"
 msgstr "https://ffs.cz"
 
@@ -130,8 +130,8 @@ msgstr "Tipos de solicitud"
 #: includes/admin-ui/class-altos-admin-app.php:230
 #: includes/admin-ui/class-altos-change-summary.php:523
 #: includes/admin-ui/class-altos-change-summary.php:539
-#: includes/admin-ui/class-altos-safety-check.php:525
-#: includes/admin-ui/class-altos-safety-check.php:527
+#: includes/admin-ui/class-altos-safety-check.php:528
+#: includes/admin-ui/class-altos-safety-check.php:530
 #: includes/admin-ui/pages/page-conditions.php:37
 #: includes/admin-ui/pages/page-conditions.php:41
 #: includes/admin-ui/pages/page-overview.php:1029
@@ -172,8 +172,8 @@ msgstr "Rendimiento"
 #: includes/admin-ui/pages/page-tools.php:62
 #: includes/admin-ui/pages/page-tools.php:66
 #: includes/admin-ui/templates/views/tools-maintenance.php:35
-#: includes/class-sapm-core.php:1842
-#: includes/class-sapm-database.php:1680
+#: includes/class-sapm-core.php:1850
+#: includes/class-sapm-database.php:1726
 msgid "Tools"
 msgstr "Herramientas"
 
@@ -652,8 +652,8 @@ msgstr "Esta carga"
 #: includes/admin-ui/class-altos-admin-drawer.php:453
 #: includes/admin-ui/class-altos-frontend-panel.php:136
 #: includes/admin-ui/pages/page-update-optimizer.php:245
-#: includes/class-sapm-core.php:1835
-#: includes/class-sapm-database.php:1677
+#: includes/class-sapm-core.php:1843
+#: includes/class-sapm-database.php:1723
 msgid "Plugins"
 msgstr "Plugins"
 
@@ -667,7 +667,7 @@ msgstr "Consultas"
 #. translators: 1: skipped plugins, 2: active plugins
 #: includes/admin-ui/class-altos-admin-drawer.php:456
 #: includes/admin-ui/class-altos-frontend-panel.php:138
-#: includes/admin-ui/pages/page-frontend.php:519
+#: includes/admin-ui/pages/page-frontend.php:505
 #, php-format
 msgid "%1$s of %2$s"
 msgstr "%1$s de %2$s"
@@ -702,7 +702,7 @@ msgstr "No hay plugins en esta lista."
 #: includes/admin-ui/class-altos-ui-components.php:242
 #: includes/admin-ui/pages/page-admin-screens.php:828
 #: includes/admin-ui/pages/page-change-log.php:343
-#: includes/admin-ui/pages/page-frontend.php:479
+#: includes/admin-ui/pages/page-frontend.php:465
 #: includes/admin-ui/pages/page-suggestions.php:942
 #: includes/admin-ui/templates/views/admin-screens.php:45
 #: includes/admin-ui/templates/views/admin-screens.php:271
@@ -720,7 +720,7 @@ msgstr "Habilitar"
 #: includes/admin-ui/pages/page-assets.php:298
 #: includes/admin-ui/pages/page-change-log.php:343
 #: includes/admin-ui/pages/page-conditions.php:324
-#: includes/admin-ui/pages/page-frontend.php:480
+#: includes/admin-ui/pages/page-frontend.php:466
 #: includes/admin-ui/pages/page-suggestions.php:942
 #: includes/admin-ui/templates/views/admin-screens.php:46
 #: includes/admin-ui/templates/views/admin-screens.php:272
@@ -740,7 +740,7 @@ msgstr "Aplazar"
 #: includes/admin-ui/pages/page-admin-screens.php:828
 #: includes/admin-ui/pages/page-change-log.php:343
 #: includes/admin-ui/pages/page-conditions.php:324
-#: includes/admin-ui/pages/page-frontend.php:481
+#: includes/admin-ui/pages/page-frontend.php:467
 #: includes/admin-ui/pages/page-suggestions.php:942
 #: includes/admin-ui/templates/views/admin-screens.php:47
 #: includes/admin-ui/templates/views/admin-screens.php:273
@@ -758,8 +758,8 @@ msgstr "Bloquear"
 #: includes/admin-ui/class-altos-frontend-panel.php:149
 #: includes/admin-ui/pages/page-assets.php:296
 #: includes/admin-ui/pages/page-change-log.php:341
-#: includes/admin-ui/pages/page-frontend.php:478
-#: includes/admin-ui/pages/page-frontend.php:776
+#: includes/admin-ui/pages/page-frontend.php:464
+#: includes/admin-ui/pages/page-frontend.php:768
 #: includes/admin-ui/templates/views/admin-screens.php:48
 #: includes/admin-ui/templates/views/frontend.php:50
 #: includes/class-altos-transfer.php:86
@@ -1816,19 +1816,19 @@ msgid "The link has expired. Reload the page and try again."
 msgstr "El enlace ha caducado. Recargue la página e inténtelo de nuevo."
 
 #: includes/admin-ui/class-altos-frontend-panel.php:386
-#: includes/admin-ui/class-altos-frontend-panel.php:786
+#: includes/admin-ui/class-altos-frontend-panel.php:798
 msgid "Unknown page type."
 msgstr "Tipo de página desconocido."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:779
+#: includes/admin-ui/class-altos-frontend-panel.php:791
 #: includes/admin-ui/class-altos-network-admin.php:91
 #: includes/admin-ui/class-altos-signed-access-ui.php:352
-#: includes/admin-ui/class-altos-ui-store.php:456
-#: includes/admin-ui/class-altos-ui-store.php:484
-#: includes/admin-ui/class-altos-ui-store.php:494
-#: includes/admin-ui/class-altos-ui-store.php:498
-#: includes/admin-ui/class-altos-ui-store.php:511
-#: includes/admin-ui/class-altos-ui-store.php:515
+#: includes/admin-ui/class-altos-ui-store.php:481
+#: includes/admin-ui/class-altos-ui-store.php:509
+#: includes/admin-ui/class-altos-ui-store.php:519
+#: includes/admin-ui/class-altos-ui-store.php:523
+#: includes/admin-ui/class-altos-ui-store.php:536
+#: includes/admin-ui/class-altos-ui-store.php:540
 #: includes/admin-ui/pages/page-admin-screens.php:141
 #: includes/admin-ui/pages/page-admin-screens.php:150
 #: includes/admin-ui/pages/page-admin-screens.php:992
@@ -1837,9 +1837,9 @@ msgstr "Tipo de página desconocido."
 #: includes/admin-ui/pages/page-assets.php:386
 #: includes/admin-ui/pages/page-change-log.php:513
 #: includes/admin-ui/pages/page-dependencies.php:175
-#: includes/admin-ui/pages/page-frontend.php:740
-#: includes/admin-ui/pages/page-frontend.php:790
-#: includes/admin-ui/pages/page-frontend.php:853
+#: includes/admin-ui/pages/page-frontend.php:732
+#: includes/admin-ui/pages/page-frontend.php:782
+#: includes/admin-ui/pages/page-frontend.php:845
 #: includes/admin-ui/pages/page-suggestions.php:200
 #: includes/admin-ui/pages/page-suggestions.php:1116
 #: includes/admin-ui/pages/page-suggestions.php:1221
@@ -1862,23 +1862,23 @@ msgstr "Tipo de página desconocido."
 msgid "The request is not valid. Reload the page and try again."
 msgstr "La solicitud no es válida. Recargue la página e inténtelo de nuevo."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:782
+#: includes/admin-ui/class-altos-frontend-panel.php:794
 msgid "Per-page rules cannot be changed in a batch."
 msgstr "Las reglas por página no se pueden cambiar en lote."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:803
+#: includes/admin-ui/class-altos-frontend-panel.php:815
 msgid "Unknown plugin in the changes."
 msgstr "Plugin desconocido en los cambios."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:806
+#: includes/admin-ui/class-altos-frontend-panel.php:818
 msgid "Unknown rule action."
 msgstr "Acción de regla desconocida."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:809
+#: includes/admin-ui/class-altos-frontend-panel.php:821
 msgid "ALTOS itself cannot be blocked."
 msgstr "ALTOS no se puede bloquear a sí mismo."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:848
+#: includes/admin-ui/class-altos-frontend-panel.php:860
 msgid "An allow list needs at least one plugin set to Enable."
 msgstr "Una lista de permitidos necesita al menos un plugin establecido en Habilitar."
 
@@ -1989,212 +1989,212 @@ msgid "Save or discard your changes first."
 msgstr "Guarde o descarte antes sus cambios."
 
 #. translators: %s: rule key of an admin screen
-#: includes/admin-ui/class-altos-safety-check.php:250
+#: includes/admin-ui/class-altos-safety-check.php:252
 #, php-format
 msgid "Rules for an admin screen that no longer exists: %s"
 msgstr "Reglas de una pantalla de administración que ya no existe: %s"
 
 #. translators: %d: number of rules
-#: includes/admin-ui/class-altos-safety-check.php:253
+#: includes/admin-ui/class-altos-safety-check.php:255
 #, php-format
 msgid "%d rule is stored for it and never applies."
 msgid_plural "%d rules are stored for it and never apply."
 msgstr[0] "Hay %d regla almacenada para ella y nunca se aplica."
 msgstr[1] "Hay %d reglas almacenadas para ella y nunca se aplican."
 
-#: includes/admin-ui/class-altos-safety-check.php:257
+#: includes/admin-ui/class-altos-safety-check.php:259
 msgid "Open Admin screens"
 msgstr "Abrir Pantallas de administración"
 
 #. translators: 1: plugin name, 2: admin screen
-#: includes/admin-ui/class-altos-safety-check.php:274
+#: includes/admin-ui/class-altos-safety-check.php:276
 #, php-format
 msgid "%1$s is set to Defer on %2$s, but other plugins need it"
 msgstr "%1$s está establecido en Aplazar en %2$s, pero otros plugins lo necesitan"
 
-#: includes/admin-ui/class-altos-safety-check.php:275
+#: includes/admin-ui/class-altos-safety-check.php:277
 msgid "Defer is ignored for plugins that others depend on, so it loads normally. Set it to Default or Block."
 msgstr "Aplazar se ignora en los plugins de los que dependen otros, por lo que se carga con normalidad. Establézcalo en Predeterminado o Bloquear."
 
-#: includes/admin-ui/class-altos-safety-check.php:277
-#: includes/admin-ui/class-altos-safety-check.php:305
-#: includes/admin-ui/class-altos-safety-check.php:316
-#: includes/admin-ui/class-altos-safety-check.php:483
+#: includes/admin-ui/class-altos-safety-check.php:279
+#: includes/admin-ui/class-altos-safety-check.php:307
+#: includes/admin-ui/class-altos-safety-check.php:318
+#: includes/admin-ui/class-altos-safety-check.php:486
 msgid "Fix the rule"
 msgstr "Corregir la regla"
 
 #. translators: 1: plugin name, 2: admin screen, 3: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:301
+#: includes/admin-ui/class-altos-safety-check.php:303
 #, php-format
 msgid "%1$s is set to Enable on %2$s, but %3$s is blocked there"
 msgstr "%1$s está establecido en Habilitar en %2$s, pero %3$s está bloqueado allí"
 
 #. translators: %s: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:303
+#: includes/admin-ui/class-altos-safety-check.php:305
 #, php-format
 msgid "It needs %s, so the dependency cascade skips it too. Enable the parent or set the child to Default."
 msgstr "Necesita %s, por lo que la cascada de dependencias también lo omite. Habilite el plugin principal o establezca el dependiente en Predeterminado."
 
 #. translators: 1: parent plugin name, 2: scope (Global or a group), 3: plugin name, 4: admin screen
-#: includes/admin-ui/class-altos-safety-check.php:312
+#: includes/admin-ui/class-altos-safety-check.php:314
 #, php-format
 msgid "%1$s is blocked on %2$s, while %3$s is set to Enable on %4$s"
 msgstr "%1$s está bloqueado en %2$s, mientras que %3$s está establecido en Habilitar en %4$s"
 
 #. translators: %s: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:314
+#: includes/admin-ui/class-altos-safety-check.php:316
 #, php-format
 msgid "The Enable has no effect: %s does not load there, so the cascade skips its add-on. Enable the parent on that screen as well."
 msgstr "Habilitar no tiene efecto: %s no se carga allí, por lo que la cascada omite su complemento. Habilite también el plugin principal en esa pantalla."
 
 #. translators: %s: request type, for example AJAX
-#: includes/admin-ui/class-altos-safety-check.php:347
+#: includes/admin-ui/class-altos-safety-check.php:349
 #, php-format
 msgid "The %s allow list loads no plugin"
 msgstr "La lista de permitidos de %s no carga ningún plugin"
 
-#: includes/admin-ui/class-altos-safety-check.php:348
+#: includes/admin-ui/class-altos-safety-check.php:350
 msgid "Only ALTOS and protected plugins load on these requests, apart from plugins added by action or namespace rules. Add the plugins they need or choose another mode."
 msgstr "En estas solicitudes solo se cargan ALTOS y los plugins protegidos, aparte de los plugins añadidos por reglas de acción o de espacio de nombres. Añada los plugins que necesiten o elija otro modo."
 
-#: includes/admin-ui/class-altos-safety-check.php:350
-#: includes/admin-ui/class-altos-safety-check.php:389
-#: includes/admin-ui/class-altos-safety-check.php:427
+#: includes/admin-ui/class-altos-safety-check.php:352
+#: includes/admin-ui/class-altos-safety-check.php:391
+#: includes/admin-ui/class-altos-safety-check.php:429
 msgid "Edit request types"
 msgstr "Editar tipos de solicitud"
 
 #. translators: %s: plugin names
-#: includes/admin-ui/class-altos-safety-check.php:386
+#: includes/admin-ui/class-altos-safety-check.php:388
 #, php-format
 msgid "Cron skips %s"
 msgstr "El cron omite %s"
 
-#: includes/admin-ui/class-altos-safety-check.php:387
+#: includes/admin-ui/class-altos-safety-check.php:389
 msgid "These plugins send form e-mails, run integrations or mail queues on cron. While cron skips them, these tasks fail and the e-mails are lost. Allow them on cron."
 msgstr "Estos plugins envían los correos de los formularios, ejecutan integraciones o colas de correo en el cron. Mientras el cron los omita, esas tareas fallan y los correos se pierden. Permítalos en el cron."
 
 #. translators: %s: plugin name
-#: includes/admin-ui/class-altos-safety-check.php:423
+#: includes/admin-ui/class-altos-safety-check.php:425
 #, php-format
 msgid "The REST allow list leaves out the routes of %s"
 msgstr "La lista permitida de REST omite las rutas de %s"
 
 #. translators: %s: REST namespaces
-#: includes/admin-ui/class-altos-safety-check.php:425
+#: includes/admin-ui/class-altos-safety-check.php:427
 #, php-format
 msgid "Its REST routes (%s) answer 404 for every visitor too, for example form submissions or consent and measurement calls. Add the plugin to the allow list or a namespace rule for it."
 msgstr "Sus rutas REST (%s) responden 404 también a todos los visitantes, por ejemplo al enviar formularios o en las llamadas de consentimiento y medición. Añada el plugin a la lista permitida o una regla de espacio de nombres para él."
 
-#: includes/admin-ui/class-altos-safety-check.php:436
+#: includes/admin-ui/class-altos-safety-check.php:438
 msgid "Frontend filtering is off, so this applies once you turn it on."
 msgstr "El filtrado del frontend está desactivado, por lo que esto se aplicará cuando lo active."
 
-#: includes/admin-ui/class-altos-safety-check.php:442
+#: includes/admin-ui/class-altos-safety-check.php:444
 msgid "Default (all page types)"
 msgstr "Predeterminado (todos los tipos de página)"
 
 #. translators: %s: page type
-#: includes/admin-ui/class-altos-safety-check.php:461
+#: includes/admin-ui/class-altos-safety-check.php:464
 #, php-format
 msgid "The allow list of %s loads no plugin"
 msgstr "La lista de permitidos de %s no carga ningún plugin"
 
-#: includes/admin-ui/class-altos-safety-check.php:462
+#: includes/admin-ui/class-altos-safety-check.php:465
 msgid "Only ALTOS and protected plugins load on these pages. Set the plugins they need to Enable or choose another mode."
 msgstr "En estas páginas solo se cargan ALTOS y los plugins protegidos. Establezca en Habilitar los plugins que necesiten o elija otro modo."
 
-#: includes/admin-ui/class-altos-safety-check.php:464
+#: includes/admin-ui/class-altos-safety-check.php:467
 msgid "Edit frontend rules"
 msgstr "Editar reglas del frontend"
 
 #. translators: 1: plugin name, 2: page type, 3: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:479
+#: includes/admin-ui/class-altos-safety-check.php:482
 #, php-format
 msgid "%1$s is set to Enable on %2$s, but %3$s is skipped there"
 msgstr "%1$s está establecido en Habilitar en %2$s, pero %3$s se omite allí"
 
 #. translators: %s: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:481
+#: includes/admin-ui/class-altos-safety-check.php:484
 #, php-format
 msgid "It needs %s, so the dependency cascade skips it too. Enable the parent on this page type as well."
 msgstr "Necesita %s, por lo que la cascada de dependencias también lo omite. Habilite también el plugin principal en este tipo de página."
 
 #. translators: %s: list of page types, for example Cart
-#: includes/admin-ui/class-altos-safety-check.php:510
+#: includes/admin-ui/class-altos-safety-check.php:513
 #, php-format
 msgid "WooCommerce is skipped on shop pages while the WooCommerce protection is off: %s"
 msgstr "WooCommerce se omite en las páginas de la tienda mientras la protección de WooCommerce está desactivada: %s"
 
 #. translators: %s: list of plugin names
-#: includes/admin-ui/class-altos-safety-check.php:512
+#: includes/admin-ui/class-altos-safety-check.php:515
 #, php-format
 msgid "Skipped there: %s. Cart, checkout and account pages can break. Turn the protection back on or allow these plugins."
 msgstr "Omitidos allí: %s. El carrito, el pago y las páginas de la cuenta pueden fallar. Vuelva a activar la protección o permita estos plugins."
 
-#: includes/admin-ui/class-altos-safety-check.php:514
+#: includes/admin-ui/class-altos-safety-check.php:517
 msgid "Open frontend settings"
 msgstr "Abrir ajustes del frontend"
 
 #. translators: %s: plugin file
-#: includes/admin-ui/class-altos-safety-check.php:537
+#: includes/admin-ui/class-altos-safety-check.php:540
 #, php-format
 msgid "Rules for a plugin that is not installed: %s"
 msgstr "Reglas de un plugin que no está instalado: %s"
 
 #. translators: %s: list of places
-#: includes/admin-ui/class-altos-safety-check.php:539
+#: includes/admin-ui/class-altos-safety-check.php:542
 #, php-format
 msgid "Stored in: %s. They do nothing until the plugin is installed again; remove them to keep the rules tidy."
 msgstr "Almacenadas en: %s. No hacen nada hasta que se vuelva a instalar el plugin; elimínelas para mantener las reglas ordenadas."
 
-#: includes/admin-ui/class-altos-safety-check.php:541
-#: includes/admin-ui/class-altos-safety-check.php:553
+#: includes/admin-ui/class-altos-safety-check.php:544
+#: includes/admin-ui/class-altos-safety-check.php:556
 msgid "Review the rules"
 msgstr "Revisar las reglas"
 
 #. translators: %s: plugin name
-#: includes/admin-ui/class-altos-safety-check.php:549
+#: includes/admin-ui/class-altos-safety-check.php:552
 #, php-format
 msgid "%s is protected, but rules block or defer it"
 msgstr "%s está protegido, pero hay reglas que lo bloquean o aplazan"
 
 #. translators: %s: list of places
-#: includes/admin-ui/class-altos-safety-check.php:551
+#: includes/admin-ui/class-altos-safety-check.php:554
 #, php-format
 msgid "Stored in: %s. Protected plugins always load, so these rules are ignored. Remove them or remove the protection."
 msgstr "Almacenadas en: %s. Los plugins protegidos se cargan siempre, por lo que estas reglas se ignoran. Elimínelas o quite la protección."
 
-#: includes/admin-ui/class-altos-safety-check.php:563
+#: includes/admin-ui/class-altos-safety-check.php:566
 msgid "No admin menu snapshot is stored"
 msgstr "No hay almacenada ninguna instantánea del menú de administración"
 
-#: includes/admin-ui/class-altos-safety-check.php:563
+#: includes/admin-ui/class-altos-safety-check.php:566
 msgid "The admin menu snapshot is out of date"
 msgstr "La instantánea del menú de administración está desactualizada"
 
-#: includes/admin-ui/class-altos-safety-check.php:564
+#: includes/admin-ui/class-altos-safety-check.php:567
 msgid "Skipped plugins may lose their admin menu items until the snapshot is captured again."
 msgstr "Los plugins omitidos pueden perder sus elementos del menú de administración hasta que se vuelva a capturar la instantánea."
 
-#: includes/admin-ui/class-altos-safety-check.php:566
+#: includes/admin-ui/class-altos-safety-check.php:569
 #: includes/admin-ui/templates/views/dependencies.php:107
 msgid "Rebuild snapshot"
 msgstr "Regenerar instantánea"
 
 #. translators: %d: number of further places
 #. translators: %d: number of further changes
-#: includes/admin-ui/class-altos-safety-check.php:587
+#: includes/admin-ui/class-altos-safety-check.php:590
 #: includes/admin-ui/pages/page-tools.php:702
 #, php-format
 msgid "and %d more"
 msgstr "y %d más"
 
-#: includes/admin-ui/class-altos-safety-check.php:606
+#: includes/admin-ui/class-altos-safety-check.php:609
 msgid "Global (all admin screens)"
 msgstr "Global (todas las pantallas de administración)"
 
 #. translators: %s: screen group
-#: includes/admin-ui/class-altos-safety-check.php:610
+#: includes/admin-ui/class-altos-safety-check.php:613
 #, php-format
 msgid "the %s group"
 msgstr "el grupo %s"
@@ -2234,9 +2234,9 @@ msgstr "No se pudo preparar la vista previa."
 #: includes/admin-ui/class-altos-signed-access-ui.php:297
 #: includes/admin-ui/class-altos-signed-access-ui.php:306
 #: includes/admin-ui/class-altos-signed-access-ui.php:331
-#: includes/admin-ui/pages/page-frontend.php:543
-#: includes/admin-ui/pages/page-frontend.php:737
-#: includes/admin-ui/pages/page-frontend.php:849
+#: includes/admin-ui/pages/page-frontend.php:529
+#: includes/admin-ui/pages/page-frontend.php:729
+#: includes/admin-ui/pages/page-frontend.php:841
 msgid "The frontend optimizer is not available."
 msgstr "El optimizador del frontend no está disponible."
 
@@ -2431,14 +2431,14 @@ msgstr "añade %s"
 #. translators: 1: plugin name, 2: time in seconds
 #: includes/admin-ui/class-altos-simple-mode.php:358
 #, php-format
-msgid "%1$s isn't used on this screen. Turning it off saves %2$s."
-msgstr "%1$s no se usa en esta pantalla. Desactivarlo ahorra %2$s."
+msgid "%1$s loads on few screens and may not be needed here. Turning it off saves %2$s."
+msgstr "%1$s se carga solo en unas pocas pantallas y puede que aquí no haga falta. Desactivarlo ahorra %2$s."
 
 #. translators: %s: plugin name
 #: includes/admin-ui/class-altos-simple-mode.php:360
 #, php-format
-msgid "%s isn't used on this screen."
-msgstr "%s no se usa en esta pantalla."
+msgid "%s loads on few screens and may not be needed here."
+msgstr "%s se carga solo en unas pocas pantallas y puede que aquí no haga falta."
 
 #: includes/admin-ui/class-altos-simple-mode.php:400
 msgid "1 change, it applies the next time this screen opens"
@@ -2474,8 +2474,8 @@ msgid "Off"
 msgstr "Desactivado"
 
 #: includes/admin-ui/class-altos-simple-mode.php:415
-#: includes/class-sapm-core.php:1825
-#: includes/class-sapm-database.php:1666
+#: includes/class-sapm-core.php:1833
+#: includes/class-sapm-database.php:1712
 msgid "Dashboard"
 msgstr "Escritorio"
 
@@ -2496,7 +2496,7 @@ msgid "Orders"
 msgstr "Pedidos"
 
 #: includes/admin-ui/class-altos-simple-mode.php:420
-#: includes/class-sapm-database.php:1678
+#: includes/class-sapm-database.php:1724
 msgid "Users"
 msgstr "Usuarios"
 
@@ -2597,7 +2597,7 @@ msgid "%d results, use the arrow keys to choose"
 msgstr "%d resultados, use las teclas de flecha para elegir"
 
 #: includes/admin-ui/class-altos-ui-search.php:137
-#: includes/admin-ui/pages/page-frontend.php:276
+#: includes/admin-ui/pages/page-frontend.php:262
 msgid "Page"
 msgstr "Página"
 
@@ -2622,8 +2622,8 @@ msgstr "Plugin"
 
 #: includes/admin-ui/class-altos-ui-store.php:239
 #: includes/admin-ui/class-altos-ui-store.php:242
-#: includes/admin-ui/class-altos-ui-store.php:322
-#: includes/admin-ui/class-altos-ui-store.php:519
+#: includes/admin-ui/class-altos-ui-store.php:324
+#: includes/admin-ui/class-altos-ui-store.php:544
 msgid "This setting cannot be saved here."
 msgstr "Este ajuste no se puede guardar aquí."
 
@@ -2633,15 +2633,15 @@ msgid "Nothing to save."
 msgstr "Nada que guardar."
 
 #: includes/admin-ui/class-altos-ui-store.php:256
-#: includes/admin-ui/class-altos-ui-store.php:292
+#: includes/admin-ui/class-altos-ui-store.php:293
 msgid "These settings are being saved somewhere else right now. Reload the page and try again."
 msgstr "Estos ajustes se están guardando ahora mismo en otro lugar. Recargue la página e inténtelo de nuevo."
 
-#: includes/admin-ui/class-altos-ui-store.php:341
+#: includes/admin-ui/class-altos-ui-store.php:343
 msgid "The settings could not be saved. Try again."
 msgstr "No se pudieron guardar los ajustes. Inténtelo de nuevo."
 
-#: includes/admin-ui/class-altos-ui-store.php:409
+#: includes/admin-ui/class-altos-ui-store.php:434
 #: includes/admin-ui/pages/page-admin-screens.php:168
 #: includes/admin-ui/pages/page-admin-screens.php:1123
 #: includes/admin-ui/pages/page-suggestions.php:668
@@ -2652,7 +2652,7 @@ msgstr "No se pudieron guardar los ajustes. Inténtelo de nuevo."
 msgid "These settings were changed somewhere else in the meantime. Reload the page and make your changes again."
 msgstr "Estos ajustes se han modificado en otro lugar mientras tanto. Recargue la página y vuelva a hacer sus cambios."
 
-#: includes/admin-ui/class-altos-ui-store.php:459
+#: includes/admin-ui/class-altos-ui-store.php:484
 msgid "The page is out of date. Reload it and try again."
 msgstr "La página está desactualizada. Recárguela e inténtelo de nuevo."
 
@@ -2709,7 +2709,7 @@ msgid "Custom post types"
 msgstr "Tipos de contenido personalizados"
 
 #: includes/admin-ui/pages/page-admin-screens.php:222
-#: includes/class-sapm-core.php:1851
+#: includes/class-sapm-core.php:1859
 msgid "Plugin pages"
 msgstr "Páginas de plugins"
 
@@ -2782,7 +2782,7 @@ msgstr "Otra pestaña u otro usuario guardó reglas desde que se cargó esta pá
 #: includes/admin-ui/pages/page-admin-screens.php:926
 #: includes/admin-ui/pages/page-assets.php:351
 #: includes/admin-ui/pages/page-conditions.php:705
-#: includes/admin-ui/pages/page-frontend.php:510
+#: includes/admin-ui/pages/page-frontend.php:496
 #: includes/admin-ui/pages/page-request-types.php:235
 msgid "Reload page"
 msgstr "Recargar la página"
@@ -3074,7 +3074,7 @@ msgid "No asset matches the filter."
 msgstr "Ningún recurso coincide con el filtro."
 
 #: includes/admin-ui/pages/page-assets.php:350
-#: includes/admin-ui/pages/page-frontend.php:509
+#: includes/admin-ui/pages/page-frontend.php:495
 #: includes/admin-ui/pages/page-request-types.php:234
 msgid "Changed somewhere else"
 msgstr "Modificado en otro lugar"
@@ -3179,7 +3179,7 @@ msgid "This change is no longer in the change log."
 msgstr "Este cambio ya no está en el registro de cambios."
 
 #: includes/admin-ui/pages/page-change-log.php:539
-#: includes/admin-ui/pages/page-change-log.php:634
+#: includes/admin-ui/pages/page-change-log.php:640
 #: includes/class-altos-change-log.php:452
 msgid "This change cannot be undone."
 msgstr "Este cambio no se puede deshacer."
@@ -3189,32 +3189,32 @@ msgstr "Este cambio no se puede deshacer."
 msgid "Only a network administrator can undo a change of the network rules."
 msgstr "Solo un administrador de la red puede deshacer un cambio de las reglas de la red."
 
-#: includes/admin-ui/pages/page-change-log.php:551
+#: includes/admin-ui/pages/page-change-log.php:557
 msgid "Undo this change on the Change log page in the ALTOS admin."
 msgstr "Deshaz este cambio en la página Registro de cambios de la administración de ALTOS."
 
-#: includes/admin-ui/pages/page-change-log.php:559
+#: includes/admin-ui/pages/page-change-log.php:565
 msgid "Change undone. Later changes of other rules were kept."
 msgstr "Cambio deshecho. Los cambios posteriores de otras reglas se mantienen."
 
-#: includes/admin-ui/pages/page-change-log.php:567
+#: includes/admin-ui/pages/page-change-log.php:573
 msgid "This change was already undone."
 msgstr "Este cambio ya se deshizo."
 
-#: includes/admin-ui/pages/page-change-log.php:568
+#: includes/admin-ui/pages/page-change-log.php:574
 msgid "This setting was changed again after this change. Undo the newer change first."
 msgstr "Este ajuste se modificó de nuevo después de este cambio. Deshaga primero el cambio más reciente."
 
-#: includes/admin-ui/pages/page-change-log.php:599
-#: includes/admin-ui/pages/page-change-log.php:645
+#: includes/admin-ui/pages/page-change-log.php:605
+#: includes/admin-ui/pages/page-change-log.php:651
 msgid "Change undone."
 msgstr "Cambio deshecho."
 
-#: includes/admin-ui/pages/page-change-log.php:622
+#: includes/admin-ui/pages/page-change-log.php:628
 msgid "The setting already has this value."
 msgstr "El ajuste ya tiene este valor."
 
-#: includes/admin-ui/pages/page-change-log.php:688
+#: includes/admin-ui/pages/page-change-log.php:694
 msgid "This setting was changed outside the change log after this change, so it cannot be undone safely. Reload the page."
 msgstr "Este ajuste se modificó fuera del registro de cambios después de este cambio, por lo que no se puede deshacer con seguridad. Recargue la página."
 
@@ -3965,303 +3965,307 @@ msgid "Archives"
 msgstr "Archivos"
 
 #: includes/admin-ui/pages/page-frontend.php:182
-#: includes/admin-ui/pages/page-frontend.php:293
+#: includes/admin-ui/pages/page-frontend.php:279
 msgid "Feeds"
 msgstr "Feeds"
 
-#: includes/admin-ui/pages/page-frontend.php:274
+#: includes/admin-ui/pages/page-frontend.php:260
 msgid "Home"
 msgstr "Inicio"
 
-#: includes/admin-ui/pages/page-frontend.php:275
+#: includes/admin-ui/pages/page-frontend.php:261
 msgid "Single post"
 msgstr "Entrada individual"
 
-#: includes/admin-ui/pages/page-frontend.php:277
+#: includes/admin-ui/pages/page-frontend.php:263
 msgid "Custom post"
 msgstr "Contenido personalizado"
 
-#: includes/admin-ui/pages/page-frontend.php:278
-#: includes/class-sapm-frontend.php:490
+#: includes/admin-ui/pages/page-frontend.php:264
+#: includes/class-sapm-frontend.php:507
 msgid "Attachment"
 msgstr "Adjunto"
 
-#: includes/admin-ui/pages/page-frontend.php:279
+#: includes/admin-ui/pages/page-frontend.php:265
 msgid "Archive"
 msgstr "Archivo"
 
-#: includes/admin-ui/pages/page-frontend.php:280
+#: includes/admin-ui/pages/page-frontend.php:266
 msgid "Tag archive"
 msgstr "Archivo de etiquetas"
 
-#: includes/admin-ui/pages/page-frontend.php:281
+#: includes/admin-ui/pages/page-frontend.php:267
 msgid "Author archive"
 msgstr "Archivo de autor"
 
-#: includes/admin-ui/pages/page-frontend.php:282
+#: includes/admin-ui/pages/page-frontend.php:268
 msgid "Date archive"
 msgstr "Archivo por fecha"
 
-#: includes/admin-ui/pages/page-frontend.php:283
+#: includes/admin-ui/pages/page-frontend.php:269
 msgid "Post type archive"
 msgstr "Archivo de tipo de contenido"
 
-#: includes/admin-ui/pages/page-frontend.php:284
+#: includes/admin-ui/pages/page-frontend.php:270
 msgid "Taxonomy archive"
 msgstr "Archivo de taxonomía"
 
-#: includes/admin-ui/pages/page-frontend.php:285
-#: includes/class-sapm-frontend.php:485
+#: includes/admin-ui/pages/page-frontend.php:271
+#: includes/class-sapm-frontend.php:502
 msgid "Search"
 msgstr "Búsqueda"
 
-#: includes/admin-ui/pages/page-frontend.php:286
+#: includes/admin-ui/pages/page-frontend.php:272
 msgid "404"
 msgstr "404"
 
-#: includes/admin-ui/pages/page-frontend.php:287
+#: includes/admin-ui/pages/page-frontend.php:273
 msgid "Product"
 msgstr "Producto"
 
-#: includes/admin-ui/pages/page-frontend.php:288
+#: includes/admin-ui/pages/page-frontend.php:274
 msgid "Shop"
 msgstr "Tienda"
 
-#: includes/admin-ui/pages/page-frontend.php:289
+#: includes/admin-ui/pages/page-frontend.php:275
 #: includes/admin-ui/templates/views/frontend.php:192
 msgid "Cart"
 msgstr "Carrito"
 
-#: includes/admin-ui/pages/page-frontend.php:290
+#: includes/admin-ui/pages/page-frontend.php:276
 #: includes/admin-ui/templates/views/frontend.php:193
 msgid "Checkout"
 msgstr "Pago"
 
-#: includes/admin-ui/pages/page-frontend.php:291
+#: includes/admin-ui/pages/page-frontend.php:277
 #: includes/admin-ui/templates/views/frontend.php:194
 msgid "My account"
 msgstr "Mi cuenta"
 
-#: includes/admin-ui/pages/page-frontend.php:292
+#: includes/admin-ui/pages/page-frontend.php:278
 msgid "Account pages"
 msgstr "Páginas de la cuenta"
 
-#: includes/admin-ui/pages/page-frontend.php:294
+#: includes/admin-ui/pages/page-frontend.php:280
 msgid "Other pages"
 msgstr "Otras páginas"
 
 #. translators: %s: rule label (Default, Enable or Block)
-#: includes/admin-ui/pages/page-frontend.php:483
+#: includes/admin-ui/pages/page-frontend.php:469
 #, php-format
 msgid "%s (loads)"
 msgstr "%s (se carga)"
 
 #. translators: %s: rule label (Default, Enable or Block)
-#: includes/admin-ui/pages/page-frontend.php:485
+#: includes/admin-ui/pages/page-frontend.php:471
 #, php-format
 msgid "%s (skipped)"
 msgstr "%s (omitido)"
 
 #. translators: %s: effect of the Default column (Enable or Block)
-#: includes/admin-ui/pages/page-frontend.php:487
+#: includes/admin-ui/pages/page-frontend.php:473
 #, php-format
 msgid "%s (default)"
 msgstr "%s (predeterminado)"
 
 #. translators: 1: plugin name, 2: page type, 3: rule with its effect
-#: includes/admin-ui/pages/page-frontend.php:489
+#: includes/admin-ui/pages/page-frontend.php:475
 #, php-format
 msgid "%1$s on %2$s: %3$s"
 msgstr "%1$s en %2$s: %3$s"
 
-#: includes/admin-ui/pages/page-frontend.php:490
+#: includes/admin-ui/pages/page-frontend.php:476
 msgid "Defer works on admin screens only. Public pages can Enable or Block a plugin."
 msgstr "Aplazar solo funciona en las pantallas de administración. Las páginas públicas pueden Habilitar o Bloquear un plugin."
 
 #. translators: 1: page type, 2: filtering mode
-#: includes/admin-ui/pages/page-frontend.php:492
+#: includes/admin-ui/pages/page-frontend.php:478
 #, php-format
 msgid "%1$s, filtering mode: %2$s"
 msgstr "%1$s, modo de filtrado: %2$s"
 
-#: includes/admin-ui/pages/page-frontend.php:493
+#: includes/admin-ui/pages/page-frontend.php:479
 msgid "Same as Default"
 msgstr "Igual que Predeterminado"
 
-#: includes/admin-ui/pages/page-frontend.php:494
+#: includes/admin-ui/pages/page-frontend.php:480
 msgid "Loads all"
 msgstr "Carga todos"
 
-#: includes/admin-ui/pages/page-frontend.php:495
+#: includes/admin-ui/pages/page-frontend.php:481
 msgid "Block list"
 msgstr "Lista de bloqueados"
 
-#: includes/admin-ui/pages/page-frontend.php:496
+#: includes/admin-ui/pages/page-frontend.php:482
 msgid "Allow list"
 msgstr "Lista de permitidos"
 
 #. translators: %d: number of plugins
-#: includes/admin-ui/pages/page-frontend.php:498
+#: includes/admin-ui/pages/page-frontend.php:484
 #, php-format
 msgid "%d skipped"
 msgstr "%d omitidos"
 
-#: includes/admin-ui/pages/page-frontend.php:499
+#: includes/admin-ui/pages/page-frontend.php:485
 msgid "none skipped"
 msgstr "ninguno omitido"
 
-#: includes/admin-ui/pages/page-frontend.php:500
+#: includes/admin-ui/pages/page-frontend.php:486
 msgid "protected"
 msgstr "protegido"
 
 #. translators: 1: page types with skipped plugins, 2: all page types
-#: includes/admin-ui/pages/page-frontend.php:502
+#: includes/admin-ui/pages/page-frontend.php:488
 #, php-format
 msgid "Active on %1$s of %2$s page types"
 msgstr "Activo en %1$s de %2$s tipos de página"
 
 #. translators: %s: number of plugins
-#: includes/admin-ui/pages/page-frontend.php:504
+#: includes/admin-ui/pages/page-frontend.php:490
 #, php-format
 msgid "%s plugins skipped on an average page"
 msgstr "%s plugins omitidos en una página media"
 
-#: includes/admin-ui/pages/page-frontend.php:505
+#: includes/admin-ui/pages/page-frontend.php:491
 msgid "Off: every plugin loads on every public page, the rules below are only stored. Asset rules still apply"
 msgstr "Desactivado: todos los plugins se cargan en cada página pública, las reglas de abajo solo se guardan. Las reglas de recursos siguen aplicándose"
 
-#: includes/admin-ui/pages/page-frontend.php:506
+#: includes/admin-ui/pages/page-frontend.php:492
 msgid "Use an allow list?"
 msgstr "¿Usar una lista de permitidos?"
 
-#: includes/admin-ui/pages/page-frontend.php:507
+#: includes/admin-ui/pages/page-frontend.php:493
 msgid "Only plugins set to Enable load on this page type. Every other plugin is skipped for visitors."
 msgstr "En este tipo de página solo se cargan los plugins establecidos en Habilitar. Todos los demás plugins se omiten para los visitantes."
 
-#: includes/admin-ui/pages/page-frontend.php:508
+#: includes/admin-ui/pages/page-frontend.php:494
 msgid "Use allow list"
 msgstr "Usar lista de permitidos"
 
-#: includes/admin-ui/pages/page-frontend.php:511
-#: includes/admin-ui/pages/page-frontend.php:702
+#: includes/admin-ui/pages/page-frontend.php:497
+#: includes/admin-ui/pages/page-frontend.php:694
 msgid "Frontend rules saved."
 msgstr "Reglas del frontend guardadas."
 
-#: includes/admin-ui/pages/page-frontend.php:512
+#: includes/admin-ui/pages/page-frontend.php:498
 #: includes/admin-ui/pages/page-performance.php:252
 #: includes/admin-ui/templates/views/performance.php:414
 msgid "Show all"
 msgstr "Mostrar todos"
 
-#: includes/admin-ui/pages/page-frontend.php:513
+#: includes/admin-ui/pages/page-frontend.php:499
 #: includes/admin-ui/pages/page-performance.php:253
 msgid "Show fewer"
 msgstr "Mostrar menos"
 
-#: includes/admin-ui/pages/page-frontend.php:514
+#: includes/admin-ui/pages/page-frontend.php:500
 msgid "Checking..."
 msgstr "Comprobando..."
 
-#: includes/admin-ui/pages/page-frontend.php:515
+#: includes/admin-ui/pages/page-frontend.php:501
 msgid "Detected as"
 msgstr "Detectado como"
 
-#: includes/admin-ui/pages/page-frontend.php:516
+#: includes/admin-ui/pages/page-frontend.php:502
 msgid "WordPress shows"
 msgstr "WordPress muestra"
 
-#: includes/admin-ui/pages/page-frontend.php:517
+#: includes/admin-ui/pages/page-frontend.php:503
 msgid "Plugins skipped"
 msgstr "Plugins omitidos"
 
-#: includes/admin-ui/pages/page-frontend.php:520
+#: includes/admin-ui/pages/page-frontend.php:506
 #: includes/admin-ui/pages/page-request-types.php:239
 msgid "None"
 msgstr "Ninguno"
 
 #. translators: %s: milliseconds
-#: includes/admin-ui/pages/page-frontend.php:522
+#: includes/admin-ui/pages/page-frontend.php:508
 #, php-format
 msgid "%s ms less"
 msgstr "%s ms menos"
 
-#: includes/admin-ui/pages/page-frontend.php:523
+#: includes/admin-ui/pages/page-frontend.php:509
 msgid "Skipped here:"
 msgstr "Omitidos aquí:"
 
-#: includes/admin-ui/pages/page-frontend.php:524
+#: includes/admin-ui/pages/page-frontend.php:510
 msgid "No plugin is skipped here."
 msgstr "Aquí no se omite ningún plugin."
 
-#: includes/admin-ui/pages/page-frontend.php:525
+#: includes/admin-ui/pages/page-frontend.php:511
 msgid "Not known before WordPress loads"
 msgstr "No se conoce antes de que cargue WordPress"
 
-#: includes/admin-ui/pages/page-frontend.php:526
+#: includes/admin-ui/pages/page-frontend.php:512
 msgid "The address could not be checked."
 msgstr "No se pudo comprobar la dirección."
 
-#: includes/admin-ui/pages/page-frontend.php:549
+#: includes/admin-ui/pages/page-frontend.php:535
 msgid "Enter an address of this site, for example /blog/ or the full URL."
 msgstr "Introduzca una dirección de este sitio, por ejemplo /blog/ o la URL completa."
 
-#: includes/admin-ui/pages/page-frontend.php:594
+#: includes/admin-ui/pages/page-frontend.php:580
 msgid "The frontend optimizer is off, so visitors get every plugin. The list shows what the rules would skip."
 msgstr "El optimizador del frontend está desactivado, por lo que los visitantes reciben todos los plugins. La lista muestra lo que omitirían las reglas."
 
-#: includes/admin-ui/pages/page-frontend.php:597
+#: includes/admin-ui/pages/page-frontend.php:583
 msgid "A URL pattern from the frontend settings decides the page type of this address."
 msgstr "Un patrón de URL de los ajustes del frontend decide el tipo de página de esta dirección."
 
 #. translators: 1: page type WordPress shows, 2: page type the plugin loader uses
-#: includes/admin-ui/pages/page-frontend.php:602
+#: includes/admin-ui/pages/page-frontend.php:588
 #, php-format
 msgid "WordPress shows a %1$s page here, but plugins load with the rules of %2$s."
 msgstr "WordPress muestra aquí una página %1$s, pero los plugins se cargan con las reglas de %2$s."
 
 #. translators: 1: page type WordPress shows, 2: page type the plugin loader uses
-#: includes/admin-ui/pages/page-frontend.php:604
+#: includes/admin-ui/pages/page-frontend.php:590
 #, php-format
 msgid "WordPress shows a %1$s page here, but plugins load with the rules of %2$s. Turn on Frontend fixes in Settings so the rules of %1$s apply."
 msgstr "WordPress muestra aquí una página %1$s, pero los plugins se cargan con las reglas de %2$s. Active Correcciones del frontend en Ajustes para que se apliquen las reglas de %1$s."
 
 #. translators: %s: page type
-#: includes/admin-ui/pages/page-frontend.php:607
+#: includes/admin-ui/pages/page-frontend.php:593
 #, php-format
 msgid "ALTOS cannot tell the page type of this address before WordPress loads, so the rules of %s apply."
 msgstr "ALTOS no puede conocer el tipo de página de esta dirección antes de que cargue WordPress, por lo que se aplican las reglas de %s."
 
-#: includes/admin-ui/pages/page-frontend.php:612
+#: includes/admin-ui/pages/page-frontend.php:598
 msgid "This page has own rules from the frontend panel. They are included."
 msgstr "Esta página tiene reglas propias del panel del frontend. Están incluidas."
 
-#: includes/admin-ui/pages/page-frontend.php:613
+#: includes/admin-ui/pages/page-frontend.php:599
 msgid "This page has own rules from the frontend panel, but they are not used while plugins load."
 msgstr "Esta página tiene reglas propias del panel del frontend, pero no se usan mientras se cargan los plugins."
 
-#: includes/admin-ui/pages/page-frontend.php:721
+#: includes/admin-ui/pages/page-frontend.php:608
+msgid "Every plugin loads at this address, whatever the rules say."
+msgstr "En esta dirección se cargan todos los plugins, digan lo que digan las reglas."
+
+#: includes/admin-ui/pages/page-frontend.php:713
 msgid "Frontend settings saved."
 msgstr "Ajustes del frontend guardados."
 
-#: includes/admin-ui/pages/page-frontend.php:745
+#: includes/admin-ui/pages/page-frontend.php:737
 msgid "The default rules cannot be removed."
 msgstr "Las reglas predeterminadas no se pueden eliminar."
 
 #. translators: %s: list of page types
-#: includes/admin-ui/pages/page-frontend.php:779
+#: includes/admin-ui/pages/page-frontend.php:771
 #, php-format
 msgid "An allow list needs at least one plugin set to Enable: %s."
 msgstr "Una lista de permitidos necesita al menos un plugin establecido en Habilitar: %s."
 
-#: includes/admin-ui/pages/page-frontend.php:795
+#: includes/admin-ui/pages/page-frontend.php:787
 msgid "Unknown filtering mode."
 msgstr "Modo de filtrado desconocido."
 
-#: includes/admin-ui/pages/page-frontend.php:805
+#: includes/admin-ui/pages/page-frontend.php:797
 msgid "Invalid plugin in the rules."
 msgstr "Plugin no válido en las reglas."
 
-#: includes/admin-ui/pages/page-frontend.php:811
+#: includes/admin-ui/pages/page-frontend.php:803
 msgid "A plugin cannot be set to Enable and Block on the same page type."
 msgstr "Un plugin no puede estar establecido en Habilitar y Bloquear en el mismo tipo de página."
 
@@ -5719,9 +5723,9 @@ msgstr "Más usadas"
 msgid "Often used:"
 msgstr "Más usadas:"
 
+#. translators: 1: page types with own rules, 2: page types
 #. translators: 1: plugins that load, 2: active plugins
 #. translators: 1: steps done, 2: all steps
-#. translators: 1: page types with own rules, 2: page types
 #. translators: 1: request types not set to Load all, 2: request types
 #: includes/admin-ui/templates/views/admin-screens-simple.php:56
 #: includes/admin-ui/templates/views/overview.php:112
@@ -6400,6 +6404,7 @@ msgid "Removed: %s"
 msgstr "Eliminado: %s"
 
 #. translators: %s: added items
+#. translators: %s: removed items
 #: includes/admin-ui/templates/views/change-log.php:171
 #, php-format
 msgid "Added: %s"
@@ -6612,8 +6617,9 @@ msgid "WooCommerce storefront"
 msgstr "Tienda WooCommerce"
 
 #: includes/admin-ui/templates/views/dependencies.php:126
-msgid "Shop, cart, checkout and My account are never filtered on the frontend."
-msgstr "La tienda, el carrito, el pago y Mi cuenta nunca se filtran en el frontend."
+#: includes/admin-ui/templates/views/frontend.php:225
+msgid "Cart, checkout and account pages load every plugin. Shop and product pages always load WooCommerce and its extensions."
+msgstr "Las páginas de carrito, pago y cuenta cargan todos los plugins. Las páginas de tienda y producto cargan siempre WooCommerce y sus extensiones."
 
 #. translators: %s: link to the frontend rules
 #: includes/admin-ui/templates/views/dependencies.php:129
@@ -6661,8 +6667,8 @@ msgid "Always loads everything:"
 msgstr "Carga siempre todo:"
 
 #: includes/admin-ui/templates/views/frontend.php:191
-msgid "WooCommerce and its extensions always load here."
-msgstr "WooCommerce y sus extensiones se cargan siempre aquí."
+msgid "Every plugin loads here."
+msgstr "Aquí se cargan todos los plugins."
 
 #: includes/admin-ui/templates/views/frontend.php:196
 msgid "Elementor, Bricks, Divi & Beaver Builder editing"
@@ -6699,10 +6705,6 @@ msgstr "Los administradores con sesión iniciada reciben todos los plugins, para
 #: includes/admin-ui/templates/views/frontend.php:218
 msgid "Every visitor with a login cookie gets every plugin, because Frontend fixes are off."
 msgstr "Todo visitante con una cookie de inicio de sesión recibe todos los plugins, porque las correcciones del frontend están desactivadas."
-
-#: includes/admin-ui/templates/views/frontend.php:225
-msgid "WooCommerce and its extensions always load on shop, product, cart, checkout and account pages."
-msgstr "WooCommerce y sus extensiones se cargan siempre en las páginas de tienda, producto, carrito, pago y cuenta."
 
 #: includes/admin-ui/templates/views/frontend.php:230
 msgid "Turn off WooCommerce protection?"
@@ -9150,13 +9152,13 @@ msgid "The import backup changed in the meantime. Reload the page and try again.
 msgstr "La copia de seguridad de la importación ha cambiado mientras tanto. Recargue la página e inténtelo de nuevo."
 
 #: includes/class-sapm-admin.php:111
-#: includes/class-sapm-frontend.php:2385
-#: includes/class-sapm-frontend.php:2575
+#: includes/class-sapm-frontend.php:2456
+#: includes/class-sapm-frontend.php:2646
 msgid "Insufficient permissions"
 msgstr "Permisos insuficientes"
 
 #: includes/class-sapm-admin.php:127
-#: includes/class-sapm-frontend.php:2401
+#: includes/class-sapm-frontend.php:2472
 msgid "Invalid data"
 msgstr "Datos no válidos"
 
@@ -9172,104 +9174,104 @@ msgstr "Este plugin está bloqueado en esta página por ALTOS."
 msgid "Open settings"
 msgstr "Abrir ajustes"
 
-#: includes/class-sapm-core.php:1826
+#: includes/class-sapm-core.php:1834
 msgid "Posts - list"
 msgstr "Entradas – lista"
 
-#: includes/class-sapm-core.php:1827
+#: includes/class-sapm-core.php:1835
 msgid "Post - edit"
 msgstr "Entrada – editar"
 
-#: includes/class-sapm-core.php:1828
+#: includes/class-sapm-core.php:1836
 msgid "Pages - list"
 msgstr "Páginas – lista"
 
-#: includes/class-sapm-core.php:1829
+#: includes/class-sapm-core.php:1837
 msgid "Page - edit"
 msgstr "Página – editar"
 
-#: includes/class-sapm-core.php:1830
+#: includes/class-sapm-core.php:1838
 msgid "Media - library"
 msgstr "Medios – biblioteca"
 
-#: includes/class-sapm-core.php:1831
+#: includes/class-sapm-core.php:1839
 msgid "Media - edit"
 msgstr "Medios – editar"
 
-#: includes/class-sapm-core.php:1832
-#: includes/class-sapm-database.php:1672
+#: includes/class-sapm-core.php:1840
+#: includes/class-sapm-database.php:1718
 msgid "Comments"
 msgstr "Comentarios"
 
-#: includes/class-sapm-core.php:1833
+#: includes/class-sapm-core.php:1841
 msgid "Users - list"
 msgstr "Usuarios – lista"
 
-#: includes/class-sapm-core.php:1834
+#: includes/class-sapm-core.php:1842
 msgid "User - edit"
 msgstr "Usuario – editar"
 
-#: includes/class-sapm-core.php:1836
+#: includes/class-sapm-core.php:1844
 msgid "Appearance - themes"
 msgstr "Apariencia – temas"
 
-#: includes/class-sapm-core.php:1837
-#: includes/class-sapm-database.php:1674
+#: includes/class-sapm-core.php:1845
+#: includes/class-sapm-database.php:1720
 msgid "Customizer"
 msgstr "Personalizador"
 
-#: includes/class-sapm-core.php:1838
-#: includes/class-sapm-database.php:1675
+#: includes/class-sapm-core.php:1846
+#: includes/class-sapm-database.php:1721
 msgid "Widgets"
 msgstr "Widgets"
 
-#: includes/class-sapm-core.php:1839
-#: includes/class-sapm-database.php:1676
+#: includes/class-sapm-core.php:1847
+#: includes/class-sapm-database.php:1722
 msgid "Menu"
 msgstr "Menú"
 
-#: includes/class-sapm-core.php:1840
+#: includes/class-sapm-core.php:1848
 msgid "Settings - general"
 msgstr "Ajustes – generales"
 
-#: includes/class-sapm-core.php:1841
+#: includes/class-sapm-core.php:1849
 msgid "Settings - other"
 msgstr "Ajustes – otros"
 
-#: includes/class-sapm-core.php:1843
+#: includes/class-sapm-core.php:1851
 msgid "WooCommerce - products list"
 msgstr "WooCommerce – lista de productos"
 
-#: includes/class-sapm-core.php:1844
+#: includes/class-sapm-core.php:1852
 msgid "WooCommerce - product edit"
 msgstr "WooCommerce – editar producto"
 
-#: includes/class-sapm-core.php:1845
+#: includes/class-sapm-core.php:1853
 msgid "WooCommerce - orders list"
 msgstr "WooCommerce – lista de pedidos"
 
-#: includes/class-sapm-core.php:1846
+#: includes/class-sapm-core.php:1854
 msgid "WooCommerce - order edit"
 msgstr "WooCommerce – editar pedido"
 
-#: includes/class-sapm-core.php:1847
+#: includes/class-sapm-core.php:1855
 msgid "WooCommerce - settings"
 msgstr "WooCommerce – ajustes"
 
-#: includes/class-sapm-core.php:1848
+#: includes/class-sapm-core.php:1856
 msgid "WooCommerce - other"
 msgstr "WooCommerce – otros"
 
-#: includes/class-sapm-core.php:1849
+#: includes/class-sapm-core.php:1857
 msgid "Custom Post Type - list"
 msgstr "Tipo de contenido personalizado – lista"
 
-#: includes/class-sapm-core.php:1850
+#: includes/class-sapm-core.php:1858
 msgid "Custom Post Type - edit"
 msgstr "Tipo de contenido personalizado – editar"
 
 #. translators: %s: plugin name
-#: includes/class-sapm-core.php:4106
+#: includes/class-sapm-core.php:4151
 #, php-format
 msgid "Set by the network administrator: the rule of %s here cannot be changed on this site."
 msgstr "Establecido por el administrador de la red: la regla de %s aquí no se puede cambiar en este sitio."
@@ -9382,162 +9384,162 @@ msgstr "El plugin tiene un tiempo medio de carga de %.1f ms, pero aparece solo e
 msgid "Plugin has %1$.1fms average load time (%2$.1f× more than average %3$.1fms) - optimization candidate"
 msgstr "El plugin tiene un tiempo medio de carga de %.1f ms (%.1f× más que la media %.1f ms): candidato a optimización"
 
-#. translators: 1: plugin load time in ms, 2: percentage of screens where plugin is used
-#: includes/class-sapm-database.php:1603
+#. translators: 1: plugin load time in ms, 2: percentage of the sampled screens where the plugin loads
+#: includes/class-sapm-database.php:1622
 #, php-format
-msgid "Plugin has %1$.1fms load on this screen and is only needed on %2$d%% of screens"
-msgstr "El plugin genera %.1f ms en esta pantalla y solo se necesita en el %d%% de las pantallas"
+msgid "Plugin has %1$.1fms load on this screen and loads on only %2$d%% of the sampled screens where no rule hides it"
+msgstr "El plugin genera %.1f ms en esta pantalla y solo se carga en el %d%% de las pantallas medidas donde ninguna regla lo oculta"
 
 #. translators: 1: plugin load time in ms, 2: multiplier vs screen average
-#: includes/class-sapm-database.php:1627
+#: includes/class-sapm-database.php:1646
 #, php-format
 msgid "Plugin has %1$.1fms load (%2$.1f× more than average) - consider deferring loading"
 msgstr "El plugin genera %.1f ms (%.1f× más que la media): considera diferir su carga"
 
-#: includes/class-sapm-database.php:1667
+#: includes/class-sapm-database.php:1713
 msgid "Posts (List)"
 msgstr "Entradas (lista)"
 
-#: includes/class-sapm-database.php:1668
+#: includes/class-sapm-database.php:1714
 msgid "Post Editor"
 msgstr "Editor de entradas"
 
-#: includes/class-sapm-database.php:1669
+#: includes/class-sapm-database.php:1715
 msgid "Pages (List)"
 msgstr "Páginas (lista)"
 
-#: includes/class-sapm-database.php:1670
+#: includes/class-sapm-database.php:1716
 msgid "Page Editor"
 msgstr "Editor de páginas"
 
-#: includes/class-sapm-database.php:1671
+#: includes/class-sapm-database.php:1717
 msgid "Media"
 msgstr "Medios"
 
-#: includes/class-sapm-database.php:1673
+#: includes/class-sapm-database.php:1719
 msgid "Appearance - Themes"
 msgstr "Apariencia – temas"
 
-#: includes/class-sapm-database.php:1679
+#: includes/class-sapm-database.php:1725
 msgid "Profile"
 msgstr "Perfil"
 
-#: includes/class-sapm-database.php:1681
+#: includes/class-sapm-database.php:1727
 msgid "Settings - General"
 msgstr "Ajustes – Generales"
 
-#: includes/class-sapm-database.php:1682
+#: includes/class-sapm-database.php:1728
 msgid "Settings - Writing"
 msgstr "Ajustes – Escritura"
 
-#: includes/class-sapm-database.php:1683
+#: includes/class-sapm-database.php:1729
 msgid "Settings - Reading"
 msgstr "Ajustes – Lectura"
 
-#: includes/class-sapm-database.php:1684
+#: includes/class-sapm-database.php:1730
 msgid "Settings - Discussion"
 msgstr "Ajustes – Comentarios"
 
-#: includes/class-sapm-database.php:1685
+#: includes/class-sapm-database.php:1731
 msgid "Settings - Media"
 msgstr "Ajustes – Medios"
 
-#: includes/class-sapm-database.php:1686
+#: includes/class-sapm-database.php:1732
 msgid "Settings - Permalinks"
 msgstr "Ajustes – Enlaces permanentes"
 
 #. translators: %s: post type slug
-#: includes/class-sapm-database.php:1694
+#: includes/class-sapm-database.php:1740
 #, php-format
 msgid "List: %s"
 msgstr "Lista: %s"
 
-#: includes/class-sapm-frontend.php:478
+#: includes/class-sapm-frontend.php:495
 msgid "WooCommerce – Checkout"
 msgstr "WooCommerce – Finalizar compra"
 
-#: includes/class-sapm-frontend.php:479
+#: includes/class-sapm-frontend.php:496
 msgid "WooCommerce – Cart"
 msgstr "WooCommerce – Carrito"
 
-#: includes/class-sapm-frontend.php:480
+#: includes/class-sapm-frontend.php:497
 msgid "WooCommerce – My Account"
 msgstr "WooCommerce – Mi cuenta"
 
-#: includes/class-sapm-frontend.php:481
+#: includes/class-sapm-frontend.php:498
 msgid "WooCommerce – Product"
 msgstr "WooCommerce – Producto"
 
-#: includes/class-sapm-frontend.php:482
+#: includes/class-sapm-frontend.php:499
 msgid "WooCommerce – Shop / Category"
 msgstr "WooCommerce – Tienda / Categoría"
 
-#: includes/class-sapm-frontend.php:483
+#: includes/class-sapm-frontend.php:500
 msgid "WooCommerce – Endpoint"
 msgstr "WooCommerce – Endpoint"
 
-#: includes/class-sapm-frontend.php:484
+#: includes/class-sapm-frontend.php:501
 msgid "Homepage"
 msgstr "Página de inicio"
 
-#: includes/class-sapm-frontend.php:486
+#: includes/class-sapm-frontend.php:503
 msgid "404 Page"
 msgstr "Página 404"
 
-#: includes/class-sapm-frontend.php:487
+#: includes/class-sapm-frontend.php:504
 msgid "Post (single)"
 msgstr "Entrada (individual)"
 
-#: includes/class-sapm-frontend.php:488
+#: includes/class-sapm-frontend.php:505
 msgid "Page (single)"
 msgstr "Página (individual)"
 
-#: includes/class-sapm-frontend.php:489
+#: includes/class-sapm-frontend.php:506
 msgid "Custom Post Type (single)"
 msgstr "Tipo de contenido personalizado (individual)"
 
-#: includes/class-sapm-frontend.php:491
+#: includes/class-sapm-frontend.php:508
 msgid "Archive – Category"
 msgstr "Archivo – Categoría"
 
-#: includes/class-sapm-frontend.php:492
+#: includes/class-sapm-frontend.php:509
 msgid "Archive – Tag"
 msgstr "Archivo – Etiqueta"
 
-#: includes/class-sapm-frontend.php:493
+#: includes/class-sapm-frontend.php:510
 msgid "Archive – Author"
 msgstr "Archivo – Autor"
 
-#: includes/class-sapm-frontend.php:494
+#: includes/class-sapm-frontend.php:511
 msgid "Archive – Date"
 msgstr "Archivo – Fecha"
 
-#: includes/class-sapm-frontend.php:495
+#: includes/class-sapm-frontend.php:512
 msgid "Archive – Custom Type"
 msgstr "Archivo – Tipo personalizado"
 
-#: includes/class-sapm-frontend.php:496
+#: includes/class-sapm-frontend.php:513
 msgid "Archive – Taxonomy"
 msgstr "Archivo – Taxonomía"
 
-#: includes/class-sapm-frontend.php:497
+#: includes/class-sapm-frontend.php:514
 msgid "RSS Feed"
 msgstr "Feed RSS"
 
-#: includes/class-sapm-frontend.php:498
+#: includes/class-sapm-frontend.php:515
 msgid "Other Pages"
 msgstr "Otras páginas"
 
-#: includes/class-sapm-frontend.php:2406
+#: includes/class-sapm-frontend.php:2477
 msgid "Invalid action"
 msgstr "Acción no válida"
 
-#: includes/class-sapm-frontend.php:2420
-#: includes/class-sapm-frontend.php:2583
+#: includes/class-sapm-frontend.php:2491
+#: includes/class-sapm-frontend.php:2654
 msgid "Invalid override target"
 msgstr "Destino de sustitución no válido"
 
-#: includes/class-sapm-frontend.php:2803
+#: includes/class-sapm-frontend.php:2874
 msgid "Unavailable"
 msgstr "No disponible"
 

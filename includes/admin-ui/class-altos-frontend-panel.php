@@ -504,6 +504,7 @@ final class ALTOS_Frontend_Panel {
         }
 
         $costs = self::sampled_costs($context);
+        $wc_full_load = $fe->is_wc_protection_enabled() && in_array($context, SAPM_Frontend::WC_FULL_LOAD_CONTEXTS, true);
         $plugins = [];
         $skipped = [];
         foreach ($active as $file) {
@@ -514,7 +515,7 @@ final class ALTOS_Frontend_Panel {
             if ($file === $self || $file === 'altos/altos.php') {
                 $protected = 'self';
             } elseif ($fe->is_protected_plugin($file, $context)) {
-                $protected = strpos($context, 'wc_') === 0 && self::is_wc_plugin($file) ? 'wc' : 'protected';
+                $protected = $wc_full_load || (strpos($context, 'wc_') === 0 && self::is_wc_plugin($file)) ? 'wc' : 'protected';
             }
 
             [$loads, $reason] = self::visitor_effect($file, $mode, $lists, $resolved, $fixes, $enabled, $protected);
@@ -726,18 +727,29 @@ final class ALTOS_Frontend_Panel {
         $result = self::apply_batch($fe, $context, $scope, $raw);
         if (is_wp_error($result)) {
             $data = $result->get_error_data();
-            wp_send_json_error(['message' => $result->get_error_message()], is_int($data) ? $data : 400);
+            wp_send_json_error(['message' => $result->get_error_message()], is_int($data) ? $data : (int) ($data['status'] ?? 400));
         }
         wp_send_json_success($result);
     }
 
     /**
-     * Validate and store a batch. Returns the response data or WP_Error.
+     * Validate and store a batch under the save lock of the rules. Returns the response data or WP_Error.
      *
      * @param mixed $raw JSON string or array of changes.
      * @return array|WP_Error
      */
     public static function apply_batch(SAPM_Frontend $fe, string $context, string $scope, $raw) {
+        require_once __DIR__ . '/class-altos-ui-store.php';
+        return ALTOS_UI_Store::with_locks(['sapm_frontend_rules'], static function () use ($fe, $context, $scope, $raw) {
+            return self::store_batch($fe, $context, $scope, $raw);
+        });
+    }
+
+    /**
+     * @param mixed $raw
+     * @return array|WP_Error
+     */
+    private static function store_batch(SAPM_Frontend $fe, string $context, string $scope, $raw) {
         $built = self::build_batch($fe, $context, $scope, $raw);
         if (is_wp_error($built)) {
             return $built;
@@ -814,7 +826,7 @@ final class ALTOS_Frontend_Panel {
             $clean[$plugin] = $action;
         }
 
-        // Fresh copy from the database, so changes saved meanwhile elsewhere are kept.
+        // apply_batch() holds the save lock, so this is the value in the database and not an older cached one.
         $rules = get_option('sapm_frontend_rules', SAPM_Frontend::get_default_rules());
         $rules = is_array($rules) ? $rules : SAPM_Frontend::get_default_rules();
         $global_mode = SAPM_Frontend::normalize_filter_mode((string) ($rules['_global']['_mode'] ?? 'passthrough'));

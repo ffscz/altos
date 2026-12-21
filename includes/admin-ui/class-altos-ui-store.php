@@ -259,6 +259,7 @@ final class ALTOS_UI_Store {
             );
         }
         try {
+            self::forget_cached($option, $network);
             return self::apply_locked($option, $changes, $version, $sanitize, $args);
         } finally {
             if ($network) {
@@ -294,6 +295,7 @@ final class ALTOS_UI_Store {
                     );
                 }
                 $held[] = $lock;
+                self::forget_cached((string) $option, $network);
             }
             return $callback();
         } finally {
@@ -361,6 +363,7 @@ final class ALTOS_UI_Store {
                 }
             }
             try {
+                self::forget_cached($lock, true);
                 if (add_site_option($lock, time())) {
                     return true;
                 }
@@ -377,16 +380,38 @@ final class ALTOS_UI_Store {
                 }
             }
         }
-        if (add_option($lock, time(), '', 'no')) {
+        // Not add_option(): it overwrites a row that appeared since its lookup, so two saves could both win.
+        global $wpdb;
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- the lock must be one step in the database.
+        if ($wpdb->query($wpdb->prepare("INSERT IGNORE INTO `{$wpdb->options}` (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $lock, (string) time()))) {
             return true;
         }
-        $since = (int) get_option($lock, 0);
-        if ($since > 0 && (time() - $since) < self::LOCK_TTL) {
+        $since = (string) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM `{$wpdb->options}` WHERE option_name = %s", $lock));
+        if ($since === '' || (time() - (int) $since) < self::LOCK_TTL) {
             return false;
         }
-        // Lock left by a request that died: take it over.
-        delete_option($lock);
-        return (bool) add_option($lock, time(), '', 'no');
+        // Lock left by a request that died: only one save takes it over.
+        return (bool) $wpdb->query($wpdb->prepare("UPDATE `{$wpdb->options}` SET option_value = %s WHERE option_name = %s AND option_value = %s", (string) time(), $lock, $since));
+        // phpcs:enable
+    }
+
+    /**
+     * The options cache of this request is older than the lock: without this, a save made meanwhile would pass the
+     * version check unseen and be overwritten.
+     */
+    private static function forget_cached(string $option, bool $network): void {
+        if (!function_exists('wp_cache_delete')) {
+            return;
+        }
+        if ($network) {
+            $id = get_current_network_id();
+            wp_cache_delete("{$id}:{$option}", 'site-options');
+            wp_cache_delete("{$id}:notoptions", 'site-options');
+            return;
+        }
+        wp_cache_delete($option, 'options');
+        wp_cache_delete('alloptions', 'options');
+        wp_cache_delete('notoptions', 'options');
     }
 
     /**

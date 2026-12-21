@@ -19,8 +19,8 @@ faster without breaking it, with the person in control of every change.
    the login cookie without checking it, so they are not access control.
 4. Safety guards always win: ALTOS itself and protected plugins always load, plugins that enabled plugins
    need are kept (cascade), menus of blocked plugins stay reachable, page builders in edit or preview mode,
-   the customizer, login, updates and uploads load everything, WooCommerce cart, checkout and account pages
-   keep WooCommerce.
+   the customizer, login, updates, uploads and submitted forms (POST) load everything, WooCommerce cart, checkout and account pages
+   load everything too and shop and product pages keep WooCommerce (WooCommerce protection, on by default).
 
 States in the stored rules: `enabled` = Enable (always load), `disabled` = Block (never load), `defer` =
 Defer (load after the others, only where it is safe), no entry = Default (inherit). Plugins that other

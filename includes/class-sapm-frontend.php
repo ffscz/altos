@@ -60,7 +60,10 @@ class SAPM_Frontend {
     /** @var string|null Request URI the early (pre-"wp") context was detected for */
     private $early_uri = null;
 
-    /** @var array<string,string>|null WooCommerce page slugs, see wc_page_slugs() */
+    /** Page type => page of the WooCommerce settings. */
+    private const WC_PAGE_CONTEXTS = ['wc_cart' => 'cart', 'wc_checkout' => 'checkout', 'wc_account' => 'myaccount', 'wc_shop' => 'shop'];
+
+    /** @var array<string,string[]>|null WooCommerce page slugs, see wc_page_slugs() */
     private $wc_page_slugs = null;
 
     /** @var array Plugins disabled on this frontend request */
@@ -157,6 +160,9 @@ class SAPM_Frontend {
     /** @var bool Page builder editor, customizer or preview request (always loads everything) */
     private $editor_request = false;
 
+    /** @var bool|null Decision for this request; REQUEST_URI may change later (slashes, language plugins) */
+    private static $full_load = null;
+
     /** @var string Option with sha256 hashes of administrator logins (early admin bypass check) */
     private const ADMIN_LOGINS_OPTION = 'sapm_frontend_admin_logins';
 
@@ -188,6 +194,17 @@ class SAPM_Frontend {
     private const WC_CRITICAL_CONTEXTS = [
         'wc_shop',
         'wc_product',
+        'wc_cart',
+        'wc_checkout',
+        'wc_account',
+        'wc_endpoint',
+    ];
+
+    /**
+     * WooCommerce pages that load every plugin while the WooCommerce protection is on: a payment, shipping or
+     * checkout plugin can have any name, so a name pattern cannot keep them all.
+     */
+    public const WC_FULL_LOAD_CONTEXTS = [
         'wc_cart',
         'wc_checkout',
         'wc_account',
@@ -297,21 +314,21 @@ class SAPM_Frontend {
                 'group' => 'woocommerce',
                 'priority' => 100,
                 'detector' => function (): bool {
-                    return function_exists('is_checkout') && is_checkout() && !is_wc_endpoint_url();
+                    return function_exists('is_checkout') && (is_checkout() || $this->is_wc_page('checkout')) && !is_wc_endpoint_url();
                 },
             ],
             'wc_cart' => [
                 'group' => 'woocommerce',
                 'priority' => 99,
                 'detector' => function (): bool {
-                    return function_exists('is_cart') && is_cart();
+                    return function_exists('is_cart') && (is_cart() || $this->is_wc_page('cart'));
                 },
             ],
             'wc_account' => [
                 'group' => 'woocommerce',
                 'priority' => 98,
                 'detector' => function (): bool {
-                    return function_exists('is_account_page') && is_account_page();
+                    return function_exists('is_account_page') && (is_account_page() || $this->is_wc_page('myaccount'));
                 },
             ],
             'wc_product' => [
@@ -325,7 +342,7 @@ class SAPM_Frontend {
                 'group' => 'woocommerce',
                 'priority' => 96,
                 'detector' => function (): bool {
-                    return function_exists('is_shop') && (is_shop() || is_product_category() || is_product_tag());
+                    return function_exists('is_shop') && (is_shop() || is_product_category() || is_product_tag() || $this->is_wc_page('shop'));
                 },
             ],
             'wc_endpoint' => [
@@ -641,6 +658,11 @@ class SAPM_Frontend {
     private function detect_context_legacy(string $uri): ?string {
         $path = wp_parse_url($uri, PHP_URL_PATH);
 
+        $wc_context = $this->wc_context_from_query($uri);
+        if ($wc_context !== null) {
+            return $wc_context;
+        }
+
         if (!$path || $path === '/') {
             // With plain permalinks (and for search / feed URLs) the path is "/" for
             // almost every page, so inspect the query string before assuming the homepage.
@@ -659,9 +681,11 @@ class SAPM_Frontend {
         // time too (before WooCommerce itself is loaded), so fall back to reading
         // the page IDs straight from the options when wc_get_page_id() is missing.
         if ($this->is_woocommerce_installed()) {
-            foreach ($this->wc_page_slugs() as $ctx => $page_slug) {
-                if ($page_slug !== '' && strpos($path, '/' . $page_slug) !== false) {
-                    return $ctx;
+            foreach ($this->wc_page_slugs() as $ctx => $page_slugs) {
+                foreach ($page_slugs as $page_slug) {
+                    if ($page_slug !== '' && stripos($path, '/' . $page_slug) !== false) {
+                        return $ctx;
+                    }
                 }
             }
 
@@ -692,18 +716,52 @@ class SAPM_Frontend {
      * is common after imports) gives an empty slug: get_post() does not cache a missing ID, so asking again
      * on every plugin list filter would repeat the same query.
      *
-     * @return array<string,string> context => slug
+     * @return array<string,string[]> context => slugs (with the translated pages the URL map knows)
      */
     private function wc_page_slugs(): array {
         if ($this->wc_page_slugs === null) {
             $this->wc_page_slugs = [];
-            foreach (['wc_cart' => 'cart', 'wc_checkout' => 'checkout', 'wc_account' => 'myaccount', 'wc_shop' => 'shop'] as $ctx => $page) {
+            foreach (self::WC_PAGE_CONTEXTS as $ctx => $page) {
                 $page_id = $this->get_wc_page_id($page);
                 $slug = $page_id > 0 ? get_post_field('post_name', $page_id) : '';
-                $this->wc_page_slugs[$ctx] = is_string($slug) ? $slug : '';
+                $known = class_exists('SAPM_URL_Map') ? array_values(SAPM_URL_Map::wc_pages($page)) : [];
+                $this->wc_page_slugs[$ctx] = array_unique(array_merge([is_string($slug) ? $slug : ''], $known));
             }
         }
         return $this->wc_page_slugs;
+    }
+
+    /**
+     * Page type of ?page_id= or ?pagename= with the cart, checkout, account or shop page.
+     */
+    private function wc_context_from_query(string $uri): ?string {
+        $query = (string) wp_parse_url($uri, PHP_URL_QUERY);
+        if ($query === '') {
+            return null;
+        }
+        wp_parse_str($query, $vars);
+        if (!array_intersect_key($vars, ['page_id' => 0, 'p' => 0, 'pagename' => 0]) || !$this->is_woocommerce_installed()) {
+            return null;
+        }
+        $id = (int) (is_scalar($vars['page_id'] ?? null) ? $vars['page_id'] : (is_scalar($vars['p'] ?? null) ? $vars['p'] : 0));
+        $slug = is_string($vars['pagename'] ?? null) ? strtolower(rawurlencode(basename($vars['pagename']))) : '';
+        foreach (self::WC_PAGE_CONTEXTS as $ctx => $page) {
+            if ($id > 0 && ($id === $this->get_wc_page_id($page) || (class_exists('SAPM_URL_Map') && isset(SAPM_URL_Map::wc_pages($page)[$id])))) {
+                return $ctx;
+            }
+            if ($slug !== '' && in_array($slug, $this->wc_page_slugs()[$ctx], true)) {
+                return $ctx;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Is this one of the pages the URL map lists for the shop, cart, checkout or account? WooCommerce itself
+     * recognises neither their translations nor a second page with the checkout block.
+     */
+    private function is_wc_page(string $page): bool {
+        return class_exists('SAPM_URL_Map') && is_page() && isset(SAPM_URL_Map::wc_pages($page)[(int) get_queried_object_id()]);
     }
 
     private function is_woocommerce_installed(): bool {
@@ -1226,7 +1284,7 @@ class SAPM_Frontend {
 
         // WooCommerce critical pages protection (can be switched off in the frontend settings)
         if (in_array($context, self::WC_CRITICAL_CONTEXTS, true) && $this->is_wc_protection_enabled()) {
-            if ($this->is_woocommerce_plugin($plugin)) {
+            if (in_array($context, self::WC_FULL_LOAD_CONTEXTS, true) || $this->is_woocommerce_plugin($plugin)) {
                 return true;
             }
         }
@@ -1244,7 +1302,7 @@ class SAPM_Frontend {
     /**
      * Whether the "WooCommerce protection" setting is on (default: on).
      */
-    private function is_wc_protection_enabled(): bool {
+    public function is_wc_protection_enabled(): bool {
         $settings = $this->get_settings();
         return !array_key_exists('wc_protection', $settings) || !empty($settings['wc_protection']);
     }
@@ -1804,14 +1862,22 @@ class SAPM_Frontend {
      *
      * WooCommerce API requests (?wc-ajax=, ?wc-api=, /wc-api/, ?add-to-cart=) load every plugin for anyone:
      * cart fragments, the checkout update and payment gateway callbacks run on any URL, so the page rules of
-     * that URL (for example the home page) must not apply to them. Comment submissions load everything in
-     * SAPM_Core::is_load_all_endpoint().
+     * that URL (for example the home page) must not apply to them. The same goes for every POST: forms (checkout,
+     * login, coupons, contact forms) are handled on any URL, and WordPress reads query variables from POST too.
+     * A request whose page type cannot be read from its URI loads every plugin as well
+     * (SAPM_URL_Map::is_ambiguous()).
      *
      * @param array|null  $query   Query parameters (defaults to $_GET)
      * @param array|null  $cookies Cookies (defaults to $_COOKIE)
      * @param string|null $uri     Request URI (defaults to REQUEST_URI)
      */
     public static function is_editor_or_preview_request(?array $query = null, ?array $cookies = null, ?string $uri = null, ?array $post = null): bool {
+        if (func_num_args() === 0) {
+            if (self::$full_load === null) {
+                self::$full_load = self::is_editor_or_preview_request(null);
+            }
+            return self::$full_load;
+        }
         if (defined('ALTOS_FORCE_FULL_LOAD') && ALTOS_FORCE_FULL_LOAD) {
             return true;
         }
@@ -1820,7 +1886,12 @@ class SAPM_Frontend {
         $query = $query ?? (isset($_GET) && is_array($_GET) ? $_GET : []);
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only detection, no state change.
         $post = $post ?? (isset($_POST) && is_array($_POST) ? $_POST : []);
-        $match = self::is_wc_api_request($query, $uri) || (isset($post['add-to-cart']) && $post['add-to-cart'] !== '');
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- only matched, never printed.
+        $uri = $uri ?? (isset($_SERVER['REQUEST_URI']) && is_string($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '');
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- compared with fixed method names only.
+        $method = isset($_SERVER['REQUEST_METHOD']) && is_string($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
+        $match = $post || !in_array($method, ['GET', 'HEAD'], true) || self::is_wc_api_request($query, $uri)
+            || (class_exists('SAPM_URL_Map') && SAPM_URL_Map::is_ambiguous($uri));
 
         if (!$match && self::has_logged_in_cookie($cookies ?? (isset($_COOKIE) && is_array($_COOKIE) ? $_COOKIE : []))) {
             if (isset($query['bricks']) && is_string($query['bricks']) && $query['bricks'] === 'run') {

@@ -4,7 +4,7 @@ Tags: performance, admin, optimization, speed, defer
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,7 +46,7 @@ ALTOS works at the WordPress core level through a small must-use loader file. Th
 * **Safe mode** – A 15 minute safe mode for the current session and a one-time emergency link that load every plugin if a rule breaks the admin.
 * **Dependencies** – Blocking a plugin keeps the plugins it needs, and a safety check lists problems with links to fix them. Admin menu entries of blocked plugins stay reachable.
 * **Protected plugins** – ALTOS (and ZiziCache on a new install) is never blocked or deferred. You can add more.
-* **Page builders and WooCommerce** – Frontend editor and preview requests of Elementor, Bricks, Divi, Beaver Builder and other builders, and the customizer, are not filtered. WooCommerce shop, product, cart, checkout and account pages can be locked so they keep WooCommerce (on by default).
+* **Page builders and WooCommerce** – Frontend editor and preview requests of Elementor, Bricks, Divi, Beaver Builder and other builders, and the customizer, are not filtered. The WooCommerce protection (on by default) loads every plugin on cart, checkout and account pages and keeps WooCommerce and its extensions on shop and product pages.
 
 **Tools**
 
@@ -100,7 +100,7 @@ Your rules, request-type rules, conditions and Update Optimizer settings stay as
 
 = How does ALTOS decide which plugins load? =
 
-In this order: the request type (admin screen, frontend page, AJAX, REST API, WP-Cron, WP-CLI), the rule of the screen or page type (Global, then the group, then the screen; on the frontend the Default column, then the page type), the conditions (device, visitor, role, user), and last the safety guards: ALTOS and protected plugins always load, plugins that enabled plugins need are kept, and login, updates, uploads, builder editors and WooCommerce cart, checkout and account pages load what they need. The Conditions page shows the same steps.
+In this order: the request type (admin screen, frontend page, AJAX, REST API, WP-Cron, WP-CLI), the rule of the screen or page type (Global, then the group, then the screen; on the frontend the Default column, then the page type), the conditions (device, visitor, role, user), and last the safety guards: ALTOS and protected plugins always load, plugins that enabled plugins need are kept, and login, updates, uploads, builder editors and WooCommerce cart, checkout and account pages load everything. The Conditions page shows the same steps.
 
 = Something broke after a change. What do I do? =
 
@@ -144,7 +144,7 @@ ALTOS has several safeguards:
 
 * Blocking a plugin keeps the plugins it needs, and Run safety check on the Dependencies page lists problems with links to fix them.
 * Admin menu entries of blocked plugins stay reachable.
-* Login, sign-up, XML-RPC, plugin and core updates, uploads and admin-post form handlers load every plugin. Frontend page-builder editor and preview requests are not filtered.
+* Login, sign-up, XML-RPC, plugin and core updates, uploads, admin-post form handlers and forms sent to a page of the site load every plugin. Frontend page-builder editor and preview requests are not filtered.
 * ALTOS is protected and cannot be blocked, on a new install also ZiziCache. You can protect more plugins.
 * Every change is recorded in the change log and can be undone. Safe mode and a one-time emergency link load every plugin if something breaks.
 
@@ -156,7 +156,9 @@ Frontend editor and preview requests of Elementor, Bricks, Divi, Beaver Builder 
 
 = What about WooCommerce? =
 
-Yes. WooCommerce shop, product, cart, checkout and account pages can be locked so ALTOS never blocks WooCommerce there (on by default). Admin screens are recognised per area (products, orders, settings, and so on), so you can keep WooCommerce active on its own screens while skipping it elsewhere.
+With the WooCommerce protection (on by default) every plugin loads on cart, checkout and account pages, so your rules cannot remove a payment, shipping or invoice plugin from them, and WooCommerce with its extensions always loads on shop and product pages. Admin screens are recognised per area (products, orders, settings, and so on), so you can keep WooCommerce active on its own screens while skipping it elsewhere.
+
+AJAX and REST API requests follow their own rules on the Request types page. The checkout block places the order through the REST API, so do not block payment or shipping plugins there.
 
 = Does it affect the frontend? =
 
@@ -212,6 +214,15 @@ English (source) plus Czech (cs_CZ), Slovak (sk_SK), Polish (pl_PL), German (de_
 10. Simple mode: Overview with three switches and safe suggestions in plain words.
 
 == Changelog ==
+
+= 2.0.3 – 2026-12-21 =
+* **CHANGED** WooCommerce: with the WooCommerce protection on (default), cart, checkout and account pages now load every plugin, as the documentation says. Before, only WooCommerce and plugins recognised as its extensions were kept there, so a Block could hide a payment, shipping or other plugin the checkout needs. Your rules for these pages stay stored and apply when you turn the protection off.
+* **SECURITY** Frontend and REST API: ALTOS now recognises the page type of more kinds of addresses the way WordPress does, and loads every plugin when an address does not say clearly which page it shows. Before, some requests could get the plugin rules of another page type. Test a URL says when every plugin loads.
+* **FIXED** WooCommerce in more languages: cart, checkout, account and shop pages are now recognised in every language (Polylang, WPML, TranslatePress, Weglot, NagataPress), and so is a second page with the checkout shortcode or block. Before, such a checkout got the rules of an ordinary page, so a Block could hide a payment plugin there. At an address with a translated slug that only the language plugin knows, every plugin loads. This needs Frontend fixes in Settings, which are off on sites updated from 1.x until you turn them on.
+* **CHANGED** Frontend: submitted forms (POST requests) load every plugin on any page, because WordPress and WooCommerce handle checkout, sign-in, coupon and contact forms on whatever address they are sent to. Forms sent through AJAX or the REST API follow the rules of those request types.
+* **FIXED** Plugins: deleting, updating and managing plugins through the REST API and AJAX (the Delete and Update now links), the plugin file editor and background updates now load every plugin. Before, a plugin blocked for that request type looked inactive to WordPress, so it could be deleted while active, and a failed background update of it was not rolled back.
+* **FIXED** Suggestions: a Block or Defer rule no longer raises the confidence of suggestions for the same plugin on other screens. The texts now say what was measured, not that the plugin is not needed. Most Block suggestions for admin screens disappear, and there can be more Defer suggestions.
+* **FIXED** Saving: two administrators who save the same settings at the same moment no longer overwrite each other. The second one gets the message to reload the page. This includes the panel on the site and Undo in the change log.
 
 = 2.0.2 – 2026-12-03 =
 * **FIXED** Admin menu: a plugin blocked on a screen kept its menu link only when its page address contained the plugin folder or name. Add-ons that put their page under WooCommerce, Settings or Tools with a different address (invoices, shipping, order export) lost the link on the screens where they were blocked. The menu snapshot now also finds each page by the plugin that registered it and is captured again on the next ALTOS page load.
@@ -387,6 +398,9 @@ English (source) plus Czech (cs_CZ), Slovak (sk_SK), Polish (pl_PL), German (de_
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.0.3 =
+Security and reliability fixes. With the WooCommerce protection on, cart, checkout and account pages now load every plugin.
 
 = 2.0.2 =
 Blocked plugins keep their admin menu links also when their page address differs from the plugin name, and frontend Performance sampling measures your visitors.

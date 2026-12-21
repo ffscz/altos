@@ -2,10 +2,10 @@
 # This file is distributed under the same license as the ALTOS plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: ALTOS 2.0.2\n"
+"Project-Id-Version: ALTOS 2.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/altos\n"
-"POT-Creation-Date: 2026-12-03 16:56+0000\n"
-"PO-Revision-Date: 2026-12-03 16:56+0000\n"
+"POT-Creation-Date: 2026-12-21 21:57+0000\n"
+"PO-Revision-Date: 2026-12-21 21:57+0000\n"
 "Last-Translator: SAPM <support@ffs.cz>\n"
 "Language-Team: Slovenčina\n"
 "Language: sk_SK\n"
@@ -17,7 +17,7 @@ msgstr ""
 "X-Domain: altos\n"
 
 #. Plugin Name of the plugin
-#: altos.php
+#: altos.php:3
 #: includes/admin-ui/pages/page-assets.php:308
 #: includes/admin-ui/pages/page-assets.php:441
 #: includes/admin-ui/templates/views/network-sites.php:84
@@ -26,22 +26,22 @@ msgid "ALTOS"
 msgstr "ALTOS"
 
 #. Plugin URI of the plugin
-#: altos.php
+#: altos.php:4
 msgid "https://wordpress.org/plugins/altos/"
 msgstr "https://wordpress.org/plugins/altos/"
 
 #. Description of the plugin
-#: altos.php
+#: altos.php:5
 msgid "Per-screen control of which active plugins load in the WordPress admin (enable / disable / defer) to speed up admin pages."
 msgstr "Ovládanie po obrazovkách, ktoré aktívne pluginy sa načítajú v administrácii WordPressu (povoliť / zakázať / odložiť), aby sa administrácia zrýchlila."
 
 #. Author of the plugin
-#: altos.php
+#: altos.php:9
 msgid "FFS.cz"
 msgstr "FFS.cz"
 
 #. Author URI of the plugin
-#: altos.php
+#: altos.php:10
 msgid "https://ffs.cz"
 msgstr "https://ffs.cz"
 
@@ -130,8 +130,8 @@ msgstr "Typy požiadaviek"
 #: includes/admin-ui/class-altos-admin-app.php:230
 #: includes/admin-ui/class-altos-change-summary.php:523
 #: includes/admin-ui/class-altos-change-summary.php:539
-#: includes/admin-ui/class-altos-safety-check.php:525
-#: includes/admin-ui/class-altos-safety-check.php:527
+#: includes/admin-ui/class-altos-safety-check.php:528
+#: includes/admin-ui/class-altos-safety-check.php:530
 #: includes/admin-ui/pages/page-conditions.php:37
 #: includes/admin-ui/pages/page-conditions.php:41
 #: includes/admin-ui/pages/page-overview.php:1029
@@ -172,8 +172,8 @@ msgstr "Výkon"
 #: includes/admin-ui/pages/page-tools.php:62
 #: includes/admin-ui/pages/page-tools.php:66
 #: includes/admin-ui/templates/views/tools-maintenance.php:35
-#: includes/class-sapm-core.php:1842
-#: includes/class-sapm-database.php:1680
+#: includes/class-sapm-core.php:1850
+#: includes/class-sapm-database.php:1726
 msgid "Tools"
 msgstr "Nástroje"
 
@@ -656,8 +656,8 @@ msgstr "Toto načítanie"
 #: includes/admin-ui/class-altos-admin-drawer.php:453
 #: includes/admin-ui/class-altos-frontend-panel.php:136
 #: includes/admin-ui/pages/page-update-optimizer.php:245
-#: includes/class-sapm-core.php:1835
-#: includes/class-sapm-database.php:1677
+#: includes/class-sapm-core.php:1843
+#: includes/class-sapm-database.php:1723
 msgid "Plugins"
 msgstr "Pluginy"
 
@@ -671,7 +671,7 @@ msgstr "Dopyty"
 #. translators: 1: skipped plugins, 2: active plugins
 #: includes/admin-ui/class-altos-admin-drawer.php:456
 #: includes/admin-ui/class-altos-frontend-panel.php:138
-#: includes/admin-ui/pages/page-frontend.php:519
+#: includes/admin-ui/pages/page-frontend.php:505
 #, php-format
 msgid "%1$s of %2$s"
 msgstr "%1$s z %2$s"
@@ -706,7 +706,7 @@ msgstr "V tomto zozname nie sú žiadne pluginy."
 #: includes/admin-ui/class-altos-ui-components.php:242
 #: includes/admin-ui/pages/page-admin-screens.php:828
 #: includes/admin-ui/pages/page-change-log.php:343
-#: includes/admin-ui/pages/page-frontend.php:479
+#: includes/admin-ui/pages/page-frontend.php:465
 #: includes/admin-ui/pages/page-suggestions.php:942
 #: includes/admin-ui/templates/views/admin-screens.php:45
 #: includes/admin-ui/templates/views/admin-screens.php:271
@@ -724,7 +724,7 @@ msgstr "Povoliť"
 #: includes/admin-ui/pages/page-assets.php:298
 #: includes/admin-ui/pages/page-change-log.php:343
 #: includes/admin-ui/pages/page-conditions.php:324
-#: includes/admin-ui/pages/page-frontend.php:480
+#: includes/admin-ui/pages/page-frontend.php:466
 #: includes/admin-ui/pages/page-suggestions.php:942
 #: includes/admin-ui/templates/views/admin-screens.php:46
 #: includes/admin-ui/templates/views/admin-screens.php:272
@@ -744,7 +744,7 @@ msgstr "Odložiť"
 #: includes/admin-ui/pages/page-admin-screens.php:828
 #: includes/admin-ui/pages/page-change-log.php:343
 #: includes/admin-ui/pages/page-conditions.php:324
-#: includes/admin-ui/pages/page-frontend.php:481
+#: includes/admin-ui/pages/page-frontend.php:467
 #: includes/admin-ui/pages/page-suggestions.php:942
 #: includes/admin-ui/templates/views/admin-screens.php:47
 #: includes/admin-ui/templates/views/admin-screens.php:273
@@ -762,8 +762,8 @@ msgstr "Blokovať"
 #: includes/admin-ui/class-altos-frontend-panel.php:149
 #: includes/admin-ui/pages/page-assets.php:296
 #: includes/admin-ui/pages/page-change-log.php:341
-#: includes/admin-ui/pages/page-frontend.php:478
-#: includes/admin-ui/pages/page-frontend.php:776
+#: includes/admin-ui/pages/page-frontend.php:464
+#: includes/admin-ui/pages/page-frontend.php:768
 #: includes/admin-ui/templates/views/admin-screens.php:48
 #: includes/admin-ui/templates/views/frontend.php:50
 #: includes/class-altos-transfer.php:86
@@ -1828,19 +1828,19 @@ msgid "The link has expired. Reload the page and try again."
 msgstr "Platnosť odkazu vypršala. Načítajte stránku znova a skúste to ešte raz."
 
 #: includes/admin-ui/class-altos-frontend-panel.php:386
-#: includes/admin-ui/class-altos-frontend-panel.php:786
+#: includes/admin-ui/class-altos-frontend-panel.php:798
 msgid "Unknown page type."
 msgstr "Neznámy typ stránky."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:779
+#: includes/admin-ui/class-altos-frontend-panel.php:791
 #: includes/admin-ui/class-altos-network-admin.php:91
 #: includes/admin-ui/class-altos-signed-access-ui.php:352
-#: includes/admin-ui/class-altos-ui-store.php:456
-#: includes/admin-ui/class-altos-ui-store.php:484
-#: includes/admin-ui/class-altos-ui-store.php:494
-#: includes/admin-ui/class-altos-ui-store.php:498
-#: includes/admin-ui/class-altos-ui-store.php:511
-#: includes/admin-ui/class-altos-ui-store.php:515
+#: includes/admin-ui/class-altos-ui-store.php:481
+#: includes/admin-ui/class-altos-ui-store.php:509
+#: includes/admin-ui/class-altos-ui-store.php:519
+#: includes/admin-ui/class-altos-ui-store.php:523
+#: includes/admin-ui/class-altos-ui-store.php:536
+#: includes/admin-ui/class-altos-ui-store.php:540
 #: includes/admin-ui/pages/page-admin-screens.php:141
 #: includes/admin-ui/pages/page-admin-screens.php:150
 #: includes/admin-ui/pages/page-admin-screens.php:992
@@ -1849,9 +1849,9 @@ msgstr "Neznámy typ stránky."
 #: includes/admin-ui/pages/page-assets.php:386
 #: includes/admin-ui/pages/page-change-log.php:513
 #: includes/admin-ui/pages/page-dependencies.php:175
-#: includes/admin-ui/pages/page-frontend.php:740
-#: includes/admin-ui/pages/page-frontend.php:790
-#: includes/admin-ui/pages/page-frontend.php:853
+#: includes/admin-ui/pages/page-frontend.php:732
+#: includes/admin-ui/pages/page-frontend.php:782
+#: includes/admin-ui/pages/page-frontend.php:845
 #: includes/admin-ui/pages/page-suggestions.php:200
 #: includes/admin-ui/pages/page-suggestions.php:1116
 #: includes/admin-ui/pages/page-suggestions.php:1221
@@ -1874,23 +1874,23 @@ msgstr "Neznámy typ stránky."
 msgid "The request is not valid. Reload the page and try again."
 msgstr "Požiadavka nie je platná. Načítajte stránku znova a skúste to ešte raz."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:782
+#: includes/admin-ui/class-altos-frontend-panel.php:794
 msgid "Per-page rules cannot be changed in a batch."
 msgstr "Pravidlá jednotlivých stránok sa nedajú meniť hromadne."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:803
+#: includes/admin-ui/class-altos-frontend-panel.php:815
 msgid "Unknown plugin in the changes."
 msgstr "V zmenách je neznámy plugin."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:806
+#: includes/admin-ui/class-altos-frontend-panel.php:818
 msgid "Unknown rule action."
 msgstr "Neznáma akcia pravidla."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:809
+#: includes/admin-ui/class-altos-frontend-panel.php:821
 msgid "ALTOS itself cannot be blocked."
 msgstr "Samotný ALTOS sa nedá zablokovať."
 
-#: includes/admin-ui/class-altos-frontend-panel.php:848
+#: includes/admin-ui/class-altos-frontend-panel.php:860
 msgid "An allow list needs at least one plugin set to Enable."
 msgstr "Zoznam povolených vyžaduje aspoň jeden plugin nastavený na Povoliť."
 
@@ -2002,13 +2002,13 @@ msgid "Save or discard your changes first."
 msgstr "Najprv uložte alebo zahoďte svoje zmeny."
 
 #. translators: %s: rule key of an admin screen
-#: includes/admin-ui/class-altos-safety-check.php:250
+#: includes/admin-ui/class-altos-safety-check.php:252
 #, php-format
 msgid "Rules for an admin screen that no longer exists: %s"
 msgstr "Pravidlá pre obrazovku administrácie, ktorá už neexistuje: %s"
 
 #. translators: %d: number of rules
-#: includes/admin-ui/class-altos-safety-check.php:253
+#: includes/admin-ui/class-altos-safety-check.php:255
 #, php-format
 msgid "%d rule is stored for it and never applies."
 msgid_plural "%d rules are stored for it and never apply."
@@ -2016,199 +2016,199 @@ msgstr[0] "Je preň uložené %d pravidlo, ktoré sa nikdy neuplatní."
 msgstr[1] "Sú preň uložené %d pravidlá, ktoré sa nikdy neuplatnia."
 msgstr[2] "Je preň uložených %d pravidiel, ktoré sa nikdy neuplatnia."
 
-#: includes/admin-ui/class-altos-safety-check.php:257
+#: includes/admin-ui/class-altos-safety-check.php:259
 msgid "Open Admin screens"
 msgstr "Otvoriť obrazovky administrácie"
 
 #. translators: 1: plugin name, 2: admin screen
-#: includes/admin-ui/class-altos-safety-check.php:274
+#: includes/admin-ui/class-altos-safety-check.php:276
 #, php-format
 msgid "%1$s is set to Defer on %2$s, but other plugins need it"
 msgstr "%1$s je na %2$s nastavený na Odložiť, ale potrebujú ho iné pluginy"
 
-#: includes/admin-ui/class-altos-safety-check.php:275
+#: includes/admin-ui/class-altos-safety-check.php:277
 msgid "Defer is ignored for plugins that others depend on, so it loads normally. Set it to Default or Block."
 msgstr "Odloženie sa pri pluginoch, od ktorých závisia iné, ignoruje, preto sa načíta normálne. Nastavte ho na Predvolené alebo Blokovať."
 
-#: includes/admin-ui/class-altos-safety-check.php:277
-#: includes/admin-ui/class-altos-safety-check.php:305
-#: includes/admin-ui/class-altos-safety-check.php:316
-#: includes/admin-ui/class-altos-safety-check.php:483
+#: includes/admin-ui/class-altos-safety-check.php:279
+#: includes/admin-ui/class-altos-safety-check.php:307
+#: includes/admin-ui/class-altos-safety-check.php:318
+#: includes/admin-ui/class-altos-safety-check.php:486
 msgid "Fix the rule"
 msgstr "Opraviť pravidlo"
 
 #. translators: 1: plugin name, 2: admin screen, 3: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:301
+#: includes/admin-ui/class-altos-safety-check.php:303
 #, php-format
 msgid "%1$s is set to Enable on %2$s, but %3$s is blocked there"
 msgstr "%1$s je na %2$s nastavený na Povoliť, ale %3$s je tam blokovaný"
 
 #. translators: %s: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:303
+#: includes/admin-ui/class-altos-safety-check.php:305
 #, php-format
 msgid "It needs %s, so the dependency cascade skips it too. Enable the parent or set the child to Default."
 msgstr "Potrebuje %s, preto ho kaskáda závislostí preskočí tiež. Povoľte nadradený plugin alebo nastavte podradený na Predvolené."
 
 #. translators: 1: parent plugin name, 2: scope (Global or a group), 3: plugin name, 4: admin screen
-#: includes/admin-ui/class-altos-safety-check.php:312
+#: includes/admin-ui/class-altos-safety-check.php:314
 #, php-format
 msgid "%1$s is blocked on %2$s, while %3$s is set to Enable on %4$s"
 msgstr "%1$s je na %2$s blokovaný, zatiaľ čo %3$s je na %4$s nastavený na Povoliť"
 
 #. translators: %s: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:314
+#: includes/admin-ui/class-altos-safety-check.php:316
 #, php-format
 msgid "The Enable has no effect: %s does not load there, so the cascade skips its add-on. Enable the parent on that screen as well."
 msgstr "Povolenie nemá účinok: %s sa tam nenačíta, preto kaskáda preskočí jeho doplnok. Povoľte nadradený plugin aj na tej obrazovke."
 
 #. translators: %s: request type, for example AJAX
-#: includes/admin-ui/class-altos-safety-check.php:347
+#: includes/admin-ui/class-altos-safety-check.php:349
 #, php-format
 msgid "The %s allow list loads no plugin"
 msgstr "Zoznam povolených pre %s nenačíta žiadny plugin"
 
-#: includes/admin-ui/class-altos-safety-check.php:348
+#: includes/admin-ui/class-altos-safety-check.php:350
 msgid "Only ALTOS and protected plugins load on these requests, apart from plugins added by action or namespace rules. Add the plugins they need or choose another mode."
 msgstr "Pri týchto požiadavkách sa načítajú iba ALTOS a chránené pluginy, okrem pluginov pridaných pravidlami akcií alebo menných priestorov. Pridajte pluginy, ktoré potrebujú, alebo zvoľte iný režim."
 
-#: includes/admin-ui/class-altos-safety-check.php:350
-#: includes/admin-ui/class-altos-safety-check.php:389
-#: includes/admin-ui/class-altos-safety-check.php:427
+#: includes/admin-ui/class-altos-safety-check.php:352
+#: includes/admin-ui/class-altos-safety-check.php:391
+#: includes/admin-ui/class-altos-safety-check.php:429
 msgid "Edit request types"
 msgstr "Upraviť typy požiadaviek"
 
 #. translators: %s: plugin names
-#: includes/admin-ui/class-altos-safety-check.php:386
+#: includes/admin-ui/class-altos-safety-check.php:388
 #, php-format
 msgid "Cron skips %s"
 msgstr "Cron preskakuje %s"
 
-#: includes/admin-ui/class-altos-safety-check.php:387
+#: includes/admin-ui/class-altos-safety-check.php:389
 msgid "These plugins send form e-mails, run integrations or mail queues on cron. While cron skips them, these tasks fail and the e-mails are lost. Allow them on cron."
 msgstr "Tieto pluginy odosielajú e-maily z formulárov, spúšťajú integrácie alebo frontu pošty na crone. Kým ich cron preskakuje, tieto úlohy zlyhajú a e-maily sa stratia. Povoľte ich na crone."
 
 #. translators: %s: plugin name
-#: includes/admin-ui/class-altos-safety-check.php:423
+#: includes/admin-ui/class-altos-safety-check.php:425
 #, php-format
 msgid "The REST allow list leaves out the routes of %s"
 msgstr "Allow list REST vynecháva routy pluginu %s"
 
 #. translators: %s: REST namespaces
-#: includes/admin-ui/class-altos-safety-check.php:425
+#: includes/admin-ui/class-altos-safety-check.php:427
 #, php-format
 msgid "Its REST routes (%s) answer 404 for every visitor too, for example form submissions or consent and measurement calls. Add the plugin to the allow list or a namespace rule for it."
 msgstr "Jeho REST routy (%s) vracajú 404 aj všetkým návštevníkom, napríklad odoslanie formulárov alebo volania súhlasu a merania. Pridajte plugin do allow listu alebo mu nastavte pravidlo podľa namespace."
 
-#: includes/admin-ui/class-altos-safety-check.php:436
+#: includes/admin-ui/class-altos-safety-check.php:438
 msgid "Frontend filtering is off, so this applies once you turn it on."
 msgstr "Filtrovanie frontendu je vypnuté, preto sa toto uplatní, keď ho zapnete."
 
-#: includes/admin-ui/class-altos-safety-check.php:442
+#: includes/admin-ui/class-altos-safety-check.php:444
 msgid "Default (all page types)"
 msgstr "Predvolené (všetky typy stránok)"
 
 #. translators: %s: page type
-#: includes/admin-ui/class-altos-safety-check.php:461
+#: includes/admin-ui/class-altos-safety-check.php:464
 #, php-format
 msgid "The allow list of %s loads no plugin"
 msgstr "Zoznam povolených pre %s nenačíta žiadny plugin"
 
-#: includes/admin-ui/class-altos-safety-check.php:462
+#: includes/admin-ui/class-altos-safety-check.php:465
 msgid "Only ALTOS and protected plugins load on these pages. Set the plugins they need to Enable or choose another mode."
 msgstr "Na týchto stránkach sa načítajú iba ALTOS a chránené pluginy. Pluginy, ktoré potrebujú, nastavte na Povoliť alebo zvoľte iný režim."
 
-#: includes/admin-ui/class-altos-safety-check.php:464
+#: includes/admin-ui/class-altos-safety-check.php:467
 msgid "Edit frontend rules"
 msgstr "Upraviť pravidlá frontendu"
 
 #. translators: 1: plugin name, 2: page type, 3: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:479
+#: includes/admin-ui/class-altos-safety-check.php:482
 #, php-format
 msgid "%1$s is set to Enable on %2$s, but %3$s is skipped there"
 msgstr "%1$s je na %2$s nastavený na Povoliť, ale %3$s je tam preskočený"
 
 #. translators: %s: parent plugin name
-#: includes/admin-ui/class-altos-safety-check.php:481
+#: includes/admin-ui/class-altos-safety-check.php:484
 #, php-format
 msgid "It needs %s, so the dependency cascade skips it too. Enable the parent on this page type as well."
 msgstr "Potrebuje %s, preto ho kaskáda závislostí preskočí tiež. Povoľte nadradený plugin aj pre tento typ stránky."
 
 #. translators: %s: list of page types, for example Cart
-#: includes/admin-ui/class-altos-safety-check.php:510
+#: includes/admin-ui/class-altos-safety-check.php:513
 #, php-format
 msgid "WooCommerce is skipped on shop pages while the WooCommerce protection is off: %s"
 msgstr "WooCommerce sa na stránkach obchodu preskakuje, kým je ochrana WooCommerce vypnutá: %s"
 
 #. translators: %s: list of plugin names
-#: includes/admin-ui/class-altos-safety-check.php:512
+#: includes/admin-ui/class-altos-safety-check.php:515
 #, php-format
 msgid "Skipped there: %s. Cart, checkout and account pages can break. Turn the protection back on or allow these plugins."
 msgstr "Tam preskočené: %s. Stránky košíka, pokladne a účtu sa môžu pokaziť. Zapnite ochranu znova alebo tieto pluginy povoľte."
 
-#: includes/admin-ui/class-altos-safety-check.php:514
+#: includes/admin-ui/class-altos-safety-check.php:517
 msgid "Open frontend settings"
 msgstr "Otvoriť nastavenia frontendu"
 
 #. translators: %s: plugin file
-#: includes/admin-ui/class-altos-safety-check.php:537
+#: includes/admin-ui/class-altos-safety-check.php:540
 #, php-format
 msgid "Rules for a plugin that is not installed: %s"
 msgstr "Pravidlá pre plugin, ktorý nie je nainštalovaný: %s"
 
 #. translators: %s: list of places
-#: includes/admin-ui/class-altos-safety-check.php:539
+#: includes/admin-ui/class-altos-safety-check.php:542
 #, php-format
 msgid "Stored in: %s. They do nothing until the plugin is installed again; remove them to keep the rules tidy."
 msgstr "Uložené v: %s. Nerobia nič, kým sa plugin znova nenainštaluje. Odstráňte ich, aby boli pravidlá prehľadné."
 
-#: includes/admin-ui/class-altos-safety-check.php:541
-#: includes/admin-ui/class-altos-safety-check.php:553
+#: includes/admin-ui/class-altos-safety-check.php:544
+#: includes/admin-ui/class-altos-safety-check.php:556
 msgid "Review the rules"
 msgstr "Skontrolovať pravidlá"
 
 #. translators: %s: plugin name
-#: includes/admin-ui/class-altos-safety-check.php:549
+#: includes/admin-ui/class-altos-safety-check.php:552
 #, php-format
 msgid "%s is protected, but rules block or defer it"
 msgstr "%s je chránený, ale pravidlá ho blokujú alebo odkladajú"
 
 #. translators: %s: list of places
-#: includes/admin-ui/class-altos-safety-check.php:551
+#: includes/admin-ui/class-altos-safety-check.php:554
 #, php-format
 msgid "Stored in: %s. Protected plugins always load, so these rules are ignored. Remove them or remove the protection."
 msgstr "Uložené v: %s. Chránené pluginy sa načítajú vždy, preto sa tieto pravidlá ignorujú. Odstráňte ich alebo odstráňte ochranu."
 
-#: includes/admin-ui/class-altos-safety-check.php:563
+#: includes/admin-ui/class-altos-safety-check.php:566
 msgid "No admin menu snapshot is stored"
 msgstr "Nie je uložená žiadna snímka ponuky administrácie"
 
-#: includes/admin-ui/class-altos-safety-check.php:563
+#: includes/admin-ui/class-altos-safety-check.php:566
 msgid "The admin menu snapshot is out of date"
 msgstr "Snímka ponuky administrácie je zastaraná"
 
-#: includes/admin-ui/class-altos-safety-check.php:564
+#: includes/admin-ui/class-altos-safety-check.php:567
 msgid "Skipped plugins may lose their admin menu items until the snapshot is captured again."
 msgstr "Preskočené pluginy môžu prísť o svoje položky v ponuke administrácie, kým sa snímka nezachytí znova."
 
-#: includes/admin-ui/class-altos-safety-check.php:566
+#: includes/admin-ui/class-altos-safety-check.php:569
 #: includes/admin-ui/templates/views/dependencies.php:107
 msgid "Rebuild snapshot"
 msgstr "Znova vytvoriť snímku"
 
 #. translators: %d: number of further places
 #. translators: %d: number of further changes
-#: includes/admin-ui/class-altos-safety-check.php:587
+#: includes/admin-ui/class-altos-safety-check.php:590
 #: includes/admin-ui/pages/page-tools.php:702
 #, php-format
 msgid "and %d more"
 msgstr "a ďalšie: %d"
 
-#: includes/admin-ui/class-altos-safety-check.php:606
+#: includes/admin-ui/class-altos-safety-check.php:609
 msgid "Global (all admin screens)"
 msgstr "Globálne (všetky obrazovky administrácie)"
 
 #. translators: %s: screen group
-#: includes/admin-ui/class-altos-safety-check.php:610
+#: includes/admin-ui/class-altos-safety-check.php:613
 #, php-format
 msgid "the %s group"
 msgstr "skupinu %s"
@@ -2248,9 +2248,9 @@ msgstr "Náhľad sa nepodarilo pripraviť."
 #: includes/admin-ui/class-altos-signed-access-ui.php:297
 #: includes/admin-ui/class-altos-signed-access-ui.php:306
 #: includes/admin-ui/class-altos-signed-access-ui.php:331
-#: includes/admin-ui/pages/page-frontend.php:543
-#: includes/admin-ui/pages/page-frontend.php:737
-#: includes/admin-ui/pages/page-frontend.php:849
+#: includes/admin-ui/pages/page-frontend.php:529
+#: includes/admin-ui/pages/page-frontend.php:729
+#: includes/admin-ui/pages/page-frontend.php:841
 msgid "The frontend optimizer is not available."
 msgstr "Optimalizátor frontendu nie je k dispozícii."
 
@@ -2446,14 +2446,14 @@ msgstr "pridá %s"
 #. translators: 1: plugin name, 2: time in seconds
 #: includes/admin-ui/class-altos-simple-mode.php:358
 #, php-format
-msgid "%1$s isn't used on this screen. Turning it off saves %2$s."
-msgstr "%1$s sa na tejto obrazovke nepoužíva. Vypnutím sa ušetrí %2$s."
+msgid "%1$s loads on few screens and may not be needed here. Turning it off saves %2$s."
+msgstr "%1$s sa načítava len na niekoľkých obrazovkách a tu možno nie je potrebný. Vypnutím sa ušetrí %2$s."
 
 #. translators: %s: plugin name
 #: includes/admin-ui/class-altos-simple-mode.php:360
 #, php-format
-msgid "%s isn't used on this screen."
-msgstr "%s sa na tejto obrazovke nepoužíva."
+msgid "%s loads on few screens and may not be needed here."
+msgstr "%s sa načítava len na niekoľkých obrazovkách a tu možno nie je potrebný."
 
 #: includes/admin-ui/class-altos-simple-mode.php:400
 msgid "1 change, it applies the next time this screen opens"
@@ -2489,8 +2489,8 @@ msgid "Off"
 msgstr "Vypnuté"
 
 #: includes/admin-ui/class-altos-simple-mode.php:415
-#: includes/class-sapm-core.php:1825
-#: includes/class-sapm-database.php:1666
+#: includes/class-sapm-core.php:1833
+#: includes/class-sapm-database.php:1712
 msgid "Dashboard"
 msgstr "Nástenka"
 
@@ -2511,7 +2511,7 @@ msgid "Orders"
 msgstr "Objednávky"
 
 #: includes/admin-ui/class-altos-simple-mode.php:420
-#: includes/class-sapm-database.php:1678
+#: includes/class-sapm-database.php:1724
 msgid "Users"
 msgstr "Používatelia"
 
@@ -2612,7 +2612,7 @@ msgid "%d results, use the arrow keys to choose"
 msgstr "Výsledky: %d, vyberte šípkami"
 
 #: includes/admin-ui/class-altos-ui-search.php:137
-#: includes/admin-ui/pages/page-frontend.php:276
+#: includes/admin-ui/pages/page-frontend.php:262
 msgid "Page"
 msgstr "Stránka"
 
@@ -2637,8 +2637,8 @@ msgstr "Plugin"
 
 #: includes/admin-ui/class-altos-ui-store.php:239
 #: includes/admin-ui/class-altos-ui-store.php:242
-#: includes/admin-ui/class-altos-ui-store.php:322
-#: includes/admin-ui/class-altos-ui-store.php:519
+#: includes/admin-ui/class-altos-ui-store.php:324
+#: includes/admin-ui/class-altos-ui-store.php:544
 msgid "This setting cannot be saved here."
 msgstr "Toto nastavenie sa tu nedá uložiť."
 
@@ -2648,15 +2648,15 @@ msgid "Nothing to save."
 msgstr "Nie je čo ukladať."
 
 #: includes/admin-ui/class-altos-ui-store.php:256
-#: includes/admin-ui/class-altos-ui-store.php:292
+#: includes/admin-ui/class-altos-ui-store.php:293
 msgid "These settings are being saved somewhere else right now. Reload the page and try again."
 msgstr "Tieto nastavenia sa práve ukladajú inde. Načítajte stránku znova a skúste to ešte raz."
 
-#: includes/admin-ui/class-altos-ui-store.php:341
+#: includes/admin-ui/class-altos-ui-store.php:343
 msgid "The settings could not be saved. Try again."
 msgstr "Nastavenia sa nepodarilo uložiť. Skúste to znova."
 
-#: includes/admin-ui/class-altos-ui-store.php:409
+#: includes/admin-ui/class-altos-ui-store.php:434
 #: includes/admin-ui/pages/page-admin-screens.php:168
 #: includes/admin-ui/pages/page-admin-screens.php:1123
 #: includes/admin-ui/pages/page-suggestions.php:668
@@ -2667,7 +2667,7 @@ msgstr "Nastavenia sa nepodarilo uložiť. Skúste to znova."
 msgid "These settings were changed somewhere else in the meantime. Reload the page and make your changes again."
 msgstr "Tieto nastavenia sa medzitým zmenili inde. Načítajte stránku znova a urobte svoje zmeny ešte raz."
 
-#: includes/admin-ui/class-altos-ui-store.php:459
+#: includes/admin-ui/class-altos-ui-store.php:484
 msgid "The page is out of date. Reload it and try again."
 msgstr "Stránka je zastaraná. Načítajte ju znova a skúste to ešte raz."
 
@@ -2724,7 +2724,7 @@ msgid "Custom post types"
 msgstr "Vlastné typy príspevkov"
 
 #: includes/admin-ui/pages/page-admin-screens.php:222
-#: includes/class-sapm-core.php:1851
+#: includes/class-sapm-core.php:1859
 msgid "Plugin pages"
 msgstr "Stránky pluginov"
 
@@ -2797,7 +2797,7 @@ msgstr "Od načítania tejto stránky uložila pravidlá iná karta alebo iný p
 #: includes/admin-ui/pages/page-admin-screens.php:926
 #: includes/admin-ui/pages/page-assets.php:351
 #: includes/admin-ui/pages/page-conditions.php:705
-#: includes/admin-ui/pages/page-frontend.php:510
+#: includes/admin-ui/pages/page-frontend.php:496
 #: includes/admin-ui/pages/page-request-types.php:235
 msgid "Reload page"
 msgstr "Načítať stránku znova"
@@ -3093,7 +3093,7 @@ msgid "No asset matches the filter."
 msgstr "Filtru nezodpovedá žiadny zdroj."
 
 #: includes/admin-ui/pages/page-assets.php:350
-#: includes/admin-ui/pages/page-frontend.php:509
+#: includes/admin-ui/pages/page-frontend.php:495
 #: includes/admin-ui/pages/page-request-types.php:234
 msgid "Changed somewhere else"
 msgstr "Zmenené inde"
@@ -3198,7 +3198,7 @@ msgid "This change is no longer in the change log."
 msgstr "Táto zmena už nie je v denníku zmien."
 
 #: includes/admin-ui/pages/page-change-log.php:539
-#: includes/admin-ui/pages/page-change-log.php:634
+#: includes/admin-ui/pages/page-change-log.php:640
 #: includes/class-altos-change-log.php:452
 msgid "This change cannot be undone."
 msgstr "Túto zmenu nie je možné vrátiť späť."
@@ -3208,32 +3208,32 @@ msgstr "Túto zmenu nie je možné vrátiť späť."
 msgid "Only a network administrator can undo a change of the network rules."
 msgstr "Zmenu pravidiel siete môže vrátiť späť iba správca siete."
 
-#: includes/admin-ui/pages/page-change-log.php:551
+#: includes/admin-ui/pages/page-change-log.php:557
 msgid "Undo this change on the Change log page in the ALTOS admin."
 msgstr "Túto zmenu vráťte na stránke Denník zmien v administrácii ALTOS."
 
-#: includes/admin-ui/pages/page-change-log.php:559
+#: includes/admin-ui/pages/page-change-log.php:565
 msgid "Change undone. Later changes of other rules were kept."
 msgstr "Zmena vrátená. Neskoršie zmeny iných pravidiel zostali."
 
-#: includes/admin-ui/pages/page-change-log.php:567
+#: includes/admin-ui/pages/page-change-log.php:573
 msgid "This change was already undone."
 msgstr "Táto zmena už bola vrátená späť."
 
-#: includes/admin-ui/pages/page-change-log.php:568
+#: includes/admin-ui/pages/page-change-log.php:574
 msgid "This setting was changed again after this change. Undo the newer change first."
 msgstr "Toto nastavenie sa po tejto zmene znova zmenilo. Najprv vráťte späť novšiu zmenu."
 
-#: includes/admin-ui/pages/page-change-log.php:599
-#: includes/admin-ui/pages/page-change-log.php:645
+#: includes/admin-ui/pages/page-change-log.php:605
+#: includes/admin-ui/pages/page-change-log.php:651
 msgid "Change undone."
 msgstr "Zmena bola vrátená späť."
 
-#: includes/admin-ui/pages/page-change-log.php:622
+#: includes/admin-ui/pages/page-change-log.php:628
 msgid "The setting already has this value."
 msgstr "Nastavenie už túto hodnotu má."
 
-#: includes/admin-ui/pages/page-change-log.php:688
+#: includes/admin-ui/pages/page-change-log.php:694
 msgid "This setting was changed outside the change log after this change, so it cannot be undone safely. Reload the page."
 msgstr "Toto nastavenie sa po tejto zmene zmenilo mimo denníka zmien, preto sa nedá bezpečne vrátiť späť. Načítajte stránku znova."
 
@@ -3993,303 +3993,307 @@ msgid "Archives"
 msgstr "Archívy"
 
 #: includes/admin-ui/pages/page-frontend.php:182
-#: includes/admin-ui/pages/page-frontend.php:293
+#: includes/admin-ui/pages/page-frontend.php:279
 msgid "Feeds"
 msgstr "Kanály"
 
-#: includes/admin-ui/pages/page-frontend.php:274
+#: includes/admin-ui/pages/page-frontend.php:260
 msgid "Home"
 msgstr "Domov"
 
-#: includes/admin-ui/pages/page-frontend.php:275
+#: includes/admin-ui/pages/page-frontend.php:261
 msgid "Single post"
 msgstr "Jednotlivý príspevok"
 
-#: includes/admin-ui/pages/page-frontend.php:277
+#: includes/admin-ui/pages/page-frontend.php:263
 msgid "Custom post"
 msgstr "Vlastný príspevok"
 
-#: includes/admin-ui/pages/page-frontend.php:278
-#: includes/class-sapm-frontend.php:490
+#: includes/admin-ui/pages/page-frontend.php:264
+#: includes/class-sapm-frontend.php:507
 msgid "Attachment"
 msgstr "Príloha"
 
-#: includes/admin-ui/pages/page-frontend.php:279
+#: includes/admin-ui/pages/page-frontend.php:265
 msgid "Archive"
 msgstr "Archív"
 
-#: includes/admin-ui/pages/page-frontend.php:280
+#: includes/admin-ui/pages/page-frontend.php:266
 msgid "Tag archive"
 msgstr "Archív štítku"
 
-#: includes/admin-ui/pages/page-frontend.php:281
+#: includes/admin-ui/pages/page-frontend.php:267
 msgid "Author archive"
 msgstr "Archív autora"
 
-#: includes/admin-ui/pages/page-frontend.php:282
+#: includes/admin-ui/pages/page-frontend.php:268
 msgid "Date archive"
 msgstr "Archív podľa dátumu"
 
-#: includes/admin-ui/pages/page-frontend.php:283
+#: includes/admin-ui/pages/page-frontend.php:269
 msgid "Post type archive"
 msgstr "Archív typu príspevku"
 
-#: includes/admin-ui/pages/page-frontend.php:284
+#: includes/admin-ui/pages/page-frontend.php:270
 msgid "Taxonomy archive"
 msgstr "Archív taxonómie"
 
-#: includes/admin-ui/pages/page-frontend.php:285
-#: includes/class-sapm-frontend.php:485
+#: includes/admin-ui/pages/page-frontend.php:271
+#: includes/class-sapm-frontend.php:502
 msgid "Search"
 msgstr "Vyhľadávanie"
 
-#: includes/admin-ui/pages/page-frontend.php:286
+#: includes/admin-ui/pages/page-frontend.php:272
 msgid "404"
 msgstr "404"
 
-#: includes/admin-ui/pages/page-frontend.php:287
+#: includes/admin-ui/pages/page-frontend.php:273
 msgid "Product"
 msgstr "Produkt"
 
-#: includes/admin-ui/pages/page-frontend.php:288
+#: includes/admin-ui/pages/page-frontend.php:274
 msgid "Shop"
 msgstr "Obchod"
 
-#: includes/admin-ui/pages/page-frontend.php:289
+#: includes/admin-ui/pages/page-frontend.php:275
 #: includes/admin-ui/templates/views/frontend.php:192
 msgid "Cart"
 msgstr "Košík"
 
-#: includes/admin-ui/pages/page-frontend.php:290
+#: includes/admin-ui/pages/page-frontend.php:276
 #: includes/admin-ui/templates/views/frontend.php:193
 msgid "Checkout"
 msgstr "Pokladňa"
 
-#: includes/admin-ui/pages/page-frontend.php:291
+#: includes/admin-ui/pages/page-frontend.php:277
 #: includes/admin-ui/templates/views/frontend.php:194
 msgid "My account"
 msgstr "Môj účet"
 
-#: includes/admin-ui/pages/page-frontend.php:292
+#: includes/admin-ui/pages/page-frontend.php:278
 msgid "Account pages"
 msgstr "Stránky účtu"
 
-#: includes/admin-ui/pages/page-frontend.php:294
+#: includes/admin-ui/pages/page-frontend.php:280
 msgid "Other pages"
 msgstr "Ostatné stránky"
 
 #. translators: %s: rule label (Default, Enable or Block)
-#: includes/admin-ui/pages/page-frontend.php:483
+#: includes/admin-ui/pages/page-frontend.php:469
 #, php-format
 msgid "%s (loads)"
 msgstr "%s (načíta sa)"
 
 #. translators: %s: rule label (Default, Enable or Block)
-#: includes/admin-ui/pages/page-frontend.php:485
+#: includes/admin-ui/pages/page-frontend.php:471
 #, php-format
 msgid "%s (skipped)"
 msgstr "%s (preskočené)"
 
 #. translators: %s: effect of the Default column (Enable or Block)
-#: includes/admin-ui/pages/page-frontend.php:487
+#: includes/admin-ui/pages/page-frontend.php:473
 #, php-format
 msgid "%s (default)"
 msgstr "%s (predvolené)"
 
 #. translators: 1: plugin name, 2: page type, 3: rule with its effect
-#: includes/admin-ui/pages/page-frontend.php:489
+#: includes/admin-ui/pages/page-frontend.php:475
 #, php-format
 msgid "%1$s on %2$s: %3$s"
 msgstr "%1$s na %2$s: %3$s"
 
-#: includes/admin-ui/pages/page-frontend.php:490
+#: includes/admin-ui/pages/page-frontend.php:476
 msgid "Defer works on admin screens only. Public pages can Enable or Block a plugin."
 msgstr "Odloženie funguje iba na obrazovkách administrácie. Na verejných stránkach možno plugin Povoliť alebo Blokovať."
 
 #. translators: 1: page type, 2: filtering mode
-#: includes/admin-ui/pages/page-frontend.php:492
+#: includes/admin-ui/pages/page-frontend.php:478
 #, php-format
 msgid "%1$s, filtering mode: %2$s"
 msgstr "%1$s, režim filtrovania: %2$s"
 
-#: includes/admin-ui/pages/page-frontend.php:493
+#: includes/admin-ui/pages/page-frontend.php:479
 msgid "Same as Default"
 msgstr "Rovnako ako Predvolené"
 
-#: includes/admin-ui/pages/page-frontend.php:494
+#: includes/admin-ui/pages/page-frontend.php:480
 msgid "Loads all"
 msgstr "Načíta všetko"
 
-#: includes/admin-ui/pages/page-frontend.php:495
+#: includes/admin-ui/pages/page-frontend.php:481
 msgid "Block list"
 msgstr "Zoznam blokovaných"
 
-#: includes/admin-ui/pages/page-frontend.php:496
+#: includes/admin-ui/pages/page-frontend.php:482
 msgid "Allow list"
 msgstr "Zoznam povolených"
 
 #. translators: %d: number of plugins
-#: includes/admin-ui/pages/page-frontend.php:498
+#: includes/admin-ui/pages/page-frontend.php:484
 #, php-format
 msgid "%d skipped"
 msgstr "Preskočené: %d"
 
-#: includes/admin-ui/pages/page-frontend.php:499
+#: includes/admin-ui/pages/page-frontend.php:485
 msgid "none skipped"
 msgstr "žiadne preskočené"
 
-#: includes/admin-ui/pages/page-frontend.php:500
+#: includes/admin-ui/pages/page-frontend.php:486
 msgid "protected"
 msgstr "chránené"
 
 #. translators: 1: page types with skipped plugins, 2: all page types
-#: includes/admin-ui/pages/page-frontend.php:502
+#: includes/admin-ui/pages/page-frontend.php:488
 #, php-format
 msgid "Active on %1$s of %2$s page types"
 msgstr "Aktívne na %1$s z %2$s typov stránok"
 
 #. translators: %s: number of plugins
-#: includes/admin-ui/pages/page-frontend.php:504
+#: includes/admin-ui/pages/page-frontend.php:490
 #, php-format
 msgid "%s plugins skipped on an average page"
 msgstr "Preskočené pluginy na priemernej stránke: %s"
 
-#: includes/admin-ui/pages/page-frontend.php:505
+#: includes/admin-ui/pages/page-frontend.php:491
 msgid "Off: every plugin loads on every public page, the rules below are only stored. Asset rules still apply"
 msgstr "Vypnuté: na každej verejnej stránke sa načítajú všetky pluginy, pravidlá nižšie sú len uložené. Pravidlá aktív platia ďalej"
 
-#: includes/admin-ui/pages/page-frontend.php:506
+#: includes/admin-ui/pages/page-frontend.php:492
 msgid "Use an allow list?"
 msgstr "Použiť zoznam povolených?"
 
-#: includes/admin-ui/pages/page-frontend.php:507
+#: includes/admin-ui/pages/page-frontend.php:493
 msgid "Only plugins set to Enable load on this page type. Every other plugin is skipped for visitors."
 msgstr "Na tomto type stránky sa načítajú iba pluginy nastavené na Povoliť. Každý ďalší plugin sa pre návštevníkov preskočí."
 
-#: includes/admin-ui/pages/page-frontend.php:508
+#: includes/admin-ui/pages/page-frontend.php:494
 msgid "Use allow list"
 msgstr "Použiť zoznam povolených"
 
-#: includes/admin-ui/pages/page-frontend.php:511
-#: includes/admin-ui/pages/page-frontend.php:702
+#: includes/admin-ui/pages/page-frontend.php:497
+#: includes/admin-ui/pages/page-frontend.php:694
 msgid "Frontend rules saved."
 msgstr "Pravidlá frontendu boli uložené."
 
-#: includes/admin-ui/pages/page-frontend.php:512
+#: includes/admin-ui/pages/page-frontend.php:498
 #: includes/admin-ui/pages/page-performance.php:252
 #: includes/admin-ui/templates/views/performance.php:414
 msgid "Show all"
 msgstr "Zobraziť všetko"
 
-#: includes/admin-ui/pages/page-frontend.php:513
+#: includes/admin-ui/pages/page-frontend.php:499
 #: includes/admin-ui/pages/page-performance.php:253
 msgid "Show fewer"
 msgstr "Zobraziť menej"
 
-#: includes/admin-ui/pages/page-frontend.php:514
+#: includes/admin-ui/pages/page-frontend.php:500
 msgid "Checking..."
 msgstr "Kontroluje sa..."
 
-#: includes/admin-ui/pages/page-frontend.php:515
+#: includes/admin-ui/pages/page-frontend.php:501
 msgid "Detected as"
 msgstr "Zistené ako"
 
-#: includes/admin-ui/pages/page-frontend.php:516
+#: includes/admin-ui/pages/page-frontend.php:502
 msgid "WordPress shows"
 msgstr "WordPress zobrazuje"
 
-#: includes/admin-ui/pages/page-frontend.php:517
+#: includes/admin-ui/pages/page-frontend.php:503
 msgid "Plugins skipped"
 msgstr "Preskočené pluginy"
 
-#: includes/admin-ui/pages/page-frontend.php:520
+#: includes/admin-ui/pages/page-frontend.php:506
 #: includes/admin-ui/pages/page-request-types.php:239
 msgid "None"
 msgstr "Žiadny"
 
 #. translators: %s: milliseconds
-#: includes/admin-ui/pages/page-frontend.php:522
+#: includes/admin-ui/pages/page-frontend.php:508
 #, php-format
 msgid "%s ms less"
 msgstr "O %s ms menej"
 
-#: includes/admin-ui/pages/page-frontend.php:523
+#: includes/admin-ui/pages/page-frontend.php:509
 msgid "Skipped here:"
 msgstr "Tu preskočené:"
 
-#: includes/admin-ui/pages/page-frontend.php:524
+#: includes/admin-ui/pages/page-frontend.php:510
 msgid "No plugin is skipped here."
 msgstr "Tu sa nepreskakuje žiadny plugin."
 
-#: includes/admin-ui/pages/page-frontend.php:525
+#: includes/admin-ui/pages/page-frontend.php:511
 msgid "Not known before WordPress loads"
 msgstr "Nie je známe pred načítaním WordPressu"
 
-#: includes/admin-ui/pages/page-frontend.php:526
+#: includes/admin-ui/pages/page-frontend.php:512
 msgid "The address could not be checked."
 msgstr "Adresu sa nepodarilo skontrolovať."
 
-#: includes/admin-ui/pages/page-frontend.php:549
+#: includes/admin-ui/pages/page-frontend.php:535
 msgid "Enter an address of this site, for example /blog/ or the full URL."
 msgstr "Zadajte adresu tohto webu, napríklad /blog/ alebo úplnú URL."
 
-#: includes/admin-ui/pages/page-frontend.php:594
+#: includes/admin-ui/pages/page-frontend.php:580
 msgid "The frontend optimizer is off, so visitors get every plugin. The list shows what the rules would skip."
 msgstr "Optimalizátor frontendu je vypnutý, preto návštevníci dostanú všetky pluginy. Zoznam ukazuje, čo by pravidlá preskočili."
 
-#: includes/admin-ui/pages/page-frontend.php:597
+#: includes/admin-ui/pages/page-frontend.php:583
 msgid "A URL pattern from the frontend settings decides the page type of this address."
 msgstr "Typ stránky tejto adresy určuje vzor URL z nastavení frontendu."
 
 #. translators: 1: page type WordPress shows, 2: page type the plugin loader uses
-#: includes/admin-ui/pages/page-frontend.php:602
+#: includes/admin-ui/pages/page-frontend.php:588
 #, php-format
 msgid "WordPress shows a %1$s page here, but plugins load with the rules of %2$s."
 msgstr "WordPress tu zobrazuje stránku typu %1$s, ale pluginy sa načítavajú podľa pravidiel pre %2$s."
 
 #. translators: 1: page type WordPress shows, 2: page type the plugin loader uses
-#: includes/admin-ui/pages/page-frontend.php:604
+#: includes/admin-ui/pages/page-frontend.php:590
 #, php-format
 msgid "WordPress shows a %1$s page here, but plugins load with the rules of %2$s. Turn on Frontend fixes in Settings so the rules of %1$s apply."
 msgstr "WordPress tu zobrazuje stránku typu %1$s, ale pluginy sa načítavajú podľa pravidiel pre %2$s. Zapnite v Nastaveniach Opravy frontendu, aby sa uplatnili pravidlá pre %1$s."
 
 #. translators: %s: page type
-#: includes/admin-ui/pages/page-frontend.php:607
+#: includes/admin-ui/pages/page-frontend.php:593
 #, php-format
 msgid "ALTOS cannot tell the page type of this address before WordPress loads, so the rules of %s apply."
 msgstr "ALTOS nevie určiť typ stránky tejto adresy pred načítaním WordPressu, preto sa uplatnia pravidlá pre %s."
 
-#: includes/admin-ui/pages/page-frontend.php:612
+#: includes/admin-ui/pages/page-frontend.php:598
 msgid "This page has own rules from the frontend panel. They are included."
 msgstr "Táto stránka má vlastné pravidlá z panela frontendu. Sú zahrnuté."
 
-#: includes/admin-ui/pages/page-frontend.php:613
+#: includes/admin-ui/pages/page-frontend.php:599
 msgid "This page has own rules from the frontend panel, but they are not used while plugins load."
 msgstr "Táto stránka má vlastné pravidlá z panela frontendu, ale pri načítaní pluginov sa nepoužijú."
 
-#: includes/admin-ui/pages/page-frontend.php:721
+#: includes/admin-ui/pages/page-frontend.php:608
+msgid "Every plugin loads at this address, whatever the rules say."
+msgstr "Na tejto adrese sa načítajú všetky pluginy bez ohľadu na pravidlá."
+
+#: includes/admin-ui/pages/page-frontend.php:713
 msgid "Frontend settings saved."
 msgstr "Nastavenia frontendu boli uložené."
 
-#: includes/admin-ui/pages/page-frontend.php:745
+#: includes/admin-ui/pages/page-frontend.php:737
 msgid "The default rules cannot be removed."
 msgstr "Predvolené pravidlá sa nedajú odstrániť."
 
 #. translators: %s: list of page types
-#: includes/admin-ui/pages/page-frontend.php:779
+#: includes/admin-ui/pages/page-frontend.php:771
 #, php-format
 msgid "An allow list needs at least one plugin set to Enable: %s."
 msgstr "Zoznam povolených vyžaduje aspoň jeden plugin nastavený na Povoliť: %s."
 
-#: includes/admin-ui/pages/page-frontend.php:795
+#: includes/admin-ui/pages/page-frontend.php:787
 msgid "Unknown filtering mode."
 msgstr "Neznámy režim filtrovania."
 
-#: includes/admin-ui/pages/page-frontend.php:805
+#: includes/admin-ui/pages/page-frontend.php:797
 msgid "Invalid plugin in the rules."
 msgstr "V pravidlách je neplatný plugin."
 
-#: includes/admin-ui/pages/page-frontend.php:811
+#: includes/admin-ui/pages/page-frontend.php:803
 msgid "A plugin cannot be set to Enable and Block on the same page type."
 msgstr "Plugin nemožno na rovnakom type stránky nastaviť na Povoliť aj Blokovať."
 
@@ -5762,9 +5766,9 @@ msgstr "Často používané"
 msgid "Often used:"
 msgstr "Často používané:"
 
+#. translators: 1: page types with own rules, 2: page types
 #. translators: 1: plugins that load, 2: active plugins
 #. translators: 1: steps done, 2: all steps
-#. translators: 1: page types with own rules, 2: page types
 #. translators: 1: request types not set to Load all, 2: request types
 #: includes/admin-ui/templates/views/admin-screens-simple.php:56
 #: includes/admin-ui/templates/views/overview.php:112
@@ -6452,6 +6456,7 @@ msgid "Removed: %s"
 msgstr "Odstránené: %s"
 
 #. translators: %s: added items
+#. translators: %s: removed items
 #: includes/admin-ui/templates/views/change-log.php:171
 #, php-format
 msgid "Added: %s"
@@ -6667,8 +6672,9 @@ msgid "WooCommerce storefront"
 msgstr "Obchod WooCommerce"
 
 #: includes/admin-ui/templates/views/dependencies.php:126
-msgid "Shop, cart, checkout and My account are never filtered on the frontend."
-msgstr "Obchod, košík, pokladňa a Môj účet sa na frontende nikdy nefiltrujú."
+#: includes/admin-ui/templates/views/frontend.php:225
+msgid "Cart, checkout and account pages load every plugin. Shop and product pages always load WooCommerce and its extensions."
+msgstr "Na stránkach košíka, pokladne a účtu sa načítajú všetky pluginy. Na stránkach obchodu a produktov sa vždy načíta WooCommerce a jeho rozšírenia."
 
 #. translators: %s: link to the frontend rules
 #: includes/admin-ui/templates/views/dependencies.php:129
@@ -6716,8 +6722,8 @@ msgid "Always loads everything:"
 msgstr "Vždy načíta všetko:"
 
 #: includes/admin-ui/templates/views/frontend.php:191
-msgid "WooCommerce and its extensions always load here."
-msgstr "WooCommerce a jeho rozšírenia sa tu načítajú vždy."
+msgid "Every plugin loads here."
+msgstr "Tu sa načítajú všetky pluginy."
 
 #: includes/admin-ui/templates/views/frontend.php:196
 msgid "Elementor, Bricks, Divi & Beaver Builder editing"
@@ -6754,10 +6760,6 @@ msgstr "Prihlásení správcovia dostanú všetky pluginy, aby web pri práci na
 #: includes/admin-ui/templates/views/frontend.php:218
 msgid "Every visitor with a login cookie gets every plugin, because Frontend fixes are off."
 msgstr "Každý návštevník s prihlasovacím cookie dostane všetky pluginy, pretože Opravy frontendu sú vypnuté."
-
-#: includes/admin-ui/templates/views/frontend.php:225
-msgid "WooCommerce and its extensions always load on shop, product, cart, checkout and account pages."
-msgstr "WooCommerce a jeho rozšírenia sa vždy načítajú na stránkach obchodu, produktu, košíka, pokladne a účtu."
 
 #: includes/admin-ui/templates/views/frontend.php:230
 msgid "Turn off WooCommerce protection?"
@@ -9225,13 +9227,13 @@ msgid "The import backup changed in the meantime. Reload the page and try again.
 msgstr "Záloha importu sa medzitým zmenila. Načítajte stránku znova a skúste to ešte raz."
 
 #: includes/class-sapm-admin.php:111
-#: includes/class-sapm-frontend.php:2385
-#: includes/class-sapm-frontend.php:2575
+#: includes/class-sapm-frontend.php:2456
+#: includes/class-sapm-frontend.php:2646
 msgid "Insufficient permissions"
 msgstr "Nedostatočné oprávnenia"
 
 #: includes/class-sapm-admin.php:127
-#: includes/class-sapm-frontend.php:2401
+#: includes/class-sapm-frontend.php:2472
 msgid "Invalid data"
 msgstr "Neplatné údaje"
 
@@ -9247,104 +9249,104 @@ msgstr "Tento plugin je na tejto stránke blokovaný pluginom ALTOS."
 msgid "Open settings"
 msgstr "Otvoriť nastavenia"
 
-#: includes/class-sapm-core.php:1826
+#: includes/class-sapm-core.php:1834
 msgid "Posts - list"
 msgstr "Príspevky – zoznam"
 
-#: includes/class-sapm-core.php:1827
+#: includes/class-sapm-core.php:1835
 msgid "Post - edit"
 msgstr "Príspevok – úpravy"
 
-#: includes/class-sapm-core.php:1828
+#: includes/class-sapm-core.php:1836
 msgid "Pages - list"
 msgstr "Stránky – zoznam"
 
-#: includes/class-sapm-core.php:1829
+#: includes/class-sapm-core.php:1837
 msgid "Page - edit"
 msgstr "Stránka – úpravy"
 
-#: includes/class-sapm-core.php:1830
+#: includes/class-sapm-core.php:1838
 msgid "Media - library"
 msgstr "Médiá – knižnica"
 
-#: includes/class-sapm-core.php:1831
+#: includes/class-sapm-core.php:1839
 msgid "Media - edit"
 msgstr "Médiá – úpravy"
 
-#: includes/class-sapm-core.php:1832
-#: includes/class-sapm-database.php:1672
+#: includes/class-sapm-core.php:1840
+#: includes/class-sapm-database.php:1718
 msgid "Comments"
 msgstr "Komentáre"
 
-#: includes/class-sapm-core.php:1833
+#: includes/class-sapm-core.php:1841
 msgid "Users - list"
 msgstr "Používatelia – zoznam"
 
-#: includes/class-sapm-core.php:1834
+#: includes/class-sapm-core.php:1842
 msgid "User - edit"
 msgstr "Používateľ – úpravy"
 
-#: includes/class-sapm-core.php:1836
+#: includes/class-sapm-core.php:1844
 msgid "Appearance - themes"
 msgstr "Vzhľad – šablóny"
 
-#: includes/class-sapm-core.php:1837
-#: includes/class-sapm-database.php:1674
+#: includes/class-sapm-core.php:1845
+#: includes/class-sapm-database.php:1720
 msgid "Customizer"
 msgstr "Prispôsobenie"
 
-#: includes/class-sapm-core.php:1838
-#: includes/class-sapm-database.php:1675
+#: includes/class-sapm-core.php:1846
+#: includes/class-sapm-database.php:1721
 msgid "Widgets"
 msgstr "Widgety"
 
-#: includes/class-sapm-core.php:1839
-#: includes/class-sapm-database.php:1676
+#: includes/class-sapm-core.php:1847
+#: includes/class-sapm-database.php:1722
 msgid "Menu"
 msgstr "Menu"
 
-#: includes/class-sapm-core.php:1840
+#: includes/class-sapm-core.php:1848
 msgid "Settings - general"
 msgstr "Nastavenia – všeobecné"
 
-#: includes/class-sapm-core.php:1841
+#: includes/class-sapm-core.php:1849
 msgid "Settings - other"
 msgstr "Nastavenia – ostatné"
 
-#: includes/class-sapm-core.php:1843
+#: includes/class-sapm-core.php:1851
 msgid "WooCommerce - products list"
 msgstr "WooCommerce – zoznam produktov"
 
-#: includes/class-sapm-core.php:1844
+#: includes/class-sapm-core.php:1852
 msgid "WooCommerce - product edit"
 msgstr "WooCommerce – úpravy produktu"
 
-#: includes/class-sapm-core.php:1845
+#: includes/class-sapm-core.php:1853
 msgid "WooCommerce - orders list"
 msgstr "WooCommerce – zoznam objednávok"
 
-#: includes/class-sapm-core.php:1846
+#: includes/class-sapm-core.php:1854
 msgid "WooCommerce - order edit"
 msgstr "WooCommerce – úpravy objednávky"
 
-#: includes/class-sapm-core.php:1847
+#: includes/class-sapm-core.php:1855
 msgid "WooCommerce - settings"
 msgstr "WooCommerce – nastavenia"
 
-#: includes/class-sapm-core.php:1848
+#: includes/class-sapm-core.php:1856
 msgid "WooCommerce - other"
 msgstr "WooCommerce – ostatné"
 
-#: includes/class-sapm-core.php:1849
+#: includes/class-sapm-core.php:1857
 msgid "Custom Post Type - list"
 msgstr "Vlastný typ obsahu – zoznam"
 
-#: includes/class-sapm-core.php:1850
+#: includes/class-sapm-core.php:1858
 msgid "Custom Post Type - edit"
 msgstr "Vlastný typ obsahu – úpravy"
 
 #. translators: %s: plugin name
-#: includes/class-sapm-core.php:4106
+#: includes/class-sapm-core.php:4151
 #, php-format
 msgid "Set by the network administrator: the rule of %s here cannot be changed on this site."
 msgstr "Nastavil správca siete: pravidlo pre %s tu na tomto webe nemožno zmeniť."
@@ -9458,162 +9460,162 @@ msgstr "Plugin má priemerný čas načítania %.1f ms, ale objavuje sa iba v %d
 msgid "Plugin has %1$.1fms average load time (%2$.1f× more than average %3$.1fms) - optimization candidate"
 msgstr "Plugin má priemerný čas načítania %.1f ms (%.1f× viac ako priemer %.1f ms) – kandidát na optimalizáciu"
 
-#. translators: 1: plugin load time in ms, 2: percentage of screens where plugin is used
-#: includes/class-sapm-database.php:1603
+#. translators: 1: plugin load time in ms, 2: percentage of the sampled screens where the plugin loads
+#: includes/class-sapm-database.php:1622
 #, php-format
-msgid "Plugin has %1$.1fms load on this screen and is only needed on %2$d%% of screens"
-msgstr "Plugin má na tejto obrazovke záťaž %.1f ms a je potrebný iba na %d %% obrazoviek"
+msgid "Plugin has %1$.1fms load on this screen and loads on only %2$d%% of the sampled screens where no rule hides it"
+msgstr "Plugin má na tejto obrazovke záťaž %.1f ms a načítava sa iba na %d %% meraných obrazoviek, kde ho neskrýva pravidlo"
 
 #. translators: 1: plugin load time in ms, 2: multiplier vs screen average
-#: includes/class-sapm-database.php:1627
+#: includes/class-sapm-database.php:1646
 #, php-format
 msgid "Plugin has %1$.1fms load (%2$.1f× more than average) - consider deferring loading"
 msgstr "Plugin má záťaž %.1f ms (%.1f× viac ako priemer) – zvážte odloženie načítania"
 
-#: includes/class-sapm-database.php:1667
+#: includes/class-sapm-database.php:1713
 msgid "Posts (List)"
 msgstr "Príspevky (zoznam)"
 
-#: includes/class-sapm-database.php:1668
+#: includes/class-sapm-database.php:1714
 msgid "Post Editor"
 msgstr "Editor príspevkov"
 
-#: includes/class-sapm-database.php:1669
+#: includes/class-sapm-database.php:1715
 msgid "Pages (List)"
 msgstr "Stránky (zoznam)"
 
-#: includes/class-sapm-database.php:1670
+#: includes/class-sapm-database.php:1716
 msgid "Page Editor"
 msgstr "Editor stránok"
 
-#: includes/class-sapm-database.php:1671
+#: includes/class-sapm-database.php:1717
 msgid "Media"
 msgstr "Médiá"
 
-#: includes/class-sapm-database.php:1673
+#: includes/class-sapm-database.php:1719
 msgid "Appearance - Themes"
 msgstr "Vzhľad – šablóny"
 
-#: includes/class-sapm-database.php:1679
+#: includes/class-sapm-database.php:1725
 msgid "Profile"
 msgstr "Profil"
 
-#: includes/class-sapm-database.php:1681
+#: includes/class-sapm-database.php:1727
 msgid "Settings - General"
 msgstr "Nastavenia – Všeobecné"
 
-#: includes/class-sapm-database.php:1682
+#: includes/class-sapm-database.php:1728
 msgid "Settings - Writing"
 msgstr "Nastavenia – Písanie"
 
-#: includes/class-sapm-database.php:1683
+#: includes/class-sapm-database.php:1729
 msgid "Settings - Reading"
 msgstr "Nastavenia – Čítanie"
 
-#: includes/class-sapm-database.php:1684
+#: includes/class-sapm-database.php:1730
 msgid "Settings - Discussion"
 msgstr "Nastavenia – Diskusia"
 
-#: includes/class-sapm-database.php:1685
+#: includes/class-sapm-database.php:1731
 msgid "Settings - Media"
 msgstr "Nastavenia – Médiá"
 
-#: includes/class-sapm-database.php:1686
+#: includes/class-sapm-database.php:1732
 msgid "Settings - Permalinks"
 msgstr "Nastavenia – Trvalé odkazy"
 
 #. translators: %s: post type slug
-#: includes/class-sapm-database.php:1694
+#: includes/class-sapm-database.php:1740
 #, php-format
 msgid "List: %s"
 msgstr "Zoznam: %s"
 
-#: includes/class-sapm-frontend.php:478
+#: includes/class-sapm-frontend.php:495
 msgid "WooCommerce – Checkout"
 msgstr "WooCommerce – Pokladňa"
 
-#: includes/class-sapm-frontend.php:479
+#: includes/class-sapm-frontend.php:496
 msgid "WooCommerce – Cart"
 msgstr "WooCommerce – Košík"
 
-#: includes/class-sapm-frontend.php:480
+#: includes/class-sapm-frontend.php:497
 msgid "WooCommerce – My Account"
 msgstr "WooCommerce – Môj účet"
 
-#: includes/class-sapm-frontend.php:481
+#: includes/class-sapm-frontend.php:498
 msgid "WooCommerce – Product"
 msgstr "WooCommerce – Produkt"
 
-#: includes/class-sapm-frontend.php:482
+#: includes/class-sapm-frontend.php:499
 msgid "WooCommerce – Shop / Category"
 msgstr "WooCommerce – Obchod / Kategória"
 
-#: includes/class-sapm-frontend.php:483
+#: includes/class-sapm-frontend.php:500
 msgid "WooCommerce – Endpoint"
 msgstr "WooCommerce – Endpoint"
 
-#: includes/class-sapm-frontend.php:484
+#: includes/class-sapm-frontend.php:501
 msgid "Homepage"
 msgstr "Domovská stránka"
 
-#: includes/class-sapm-frontend.php:486
+#: includes/class-sapm-frontend.php:503
 msgid "404 Page"
 msgstr "Stránka 404"
 
-#: includes/class-sapm-frontend.php:487
+#: includes/class-sapm-frontend.php:504
 msgid "Post (single)"
 msgstr "Príspevok (samostatný)"
 
-#: includes/class-sapm-frontend.php:488
+#: includes/class-sapm-frontend.php:505
 msgid "Page (single)"
 msgstr "Stránka (samostatná)"
 
-#: includes/class-sapm-frontend.php:489
+#: includes/class-sapm-frontend.php:506
 msgid "Custom Post Type (single)"
 msgstr "Vlastný typ obsahu (samostatný)"
 
-#: includes/class-sapm-frontend.php:491
+#: includes/class-sapm-frontend.php:508
 msgid "Archive – Category"
 msgstr "Archív – Kategória"
 
-#: includes/class-sapm-frontend.php:492
+#: includes/class-sapm-frontend.php:509
 msgid "Archive – Tag"
 msgstr "Archív – Štítok"
 
-#: includes/class-sapm-frontend.php:493
+#: includes/class-sapm-frontend.php:510
 msgid "Archive – Author"
 msgstr "Archív – Autor"
 
-#: includes/class-sapm-frontend.php:494
+#: includes/class-sapm-frontend.php:511
 msgid "Archive – Date"
 msgstr "Archív – Dátum"
 
-#: includes/class-sapm-frontend.php:495
+#: includes/class-sapm-frontend.php:512
 msgid "Archive – Custom Type"
 msgstr "Archív – Vlastný typ"
 
-#: includes/class-sapm-frontend.php:496
+#: includes/class-sapm-frontend.php:513
 msgid "Archive – Taxonomy"
 msgstr "Archív – Taxonómia"
 
-#: includes/class-sapm-frontend.php:497
+#: includes/class-sapm-frontend.php:514
 msgid "RSS Feed"
 msgstr "RSS kanál"
 
-#: includes/class-sapm-frontend.php:498
+#: includes/class-sapm-frontend.php:515
 msgid "Other Pages"
 msgstr "Ostatné stránky"
 
-#: includes/class-sapm-frontend.php:2406
+#: includes/class-sapm-frontend.php:2477
 msgid "Invalid action"
 msgstr "Neplatná akcia"
 
-#: includes/class-sapm-frontend.php:2420
-#: includes/class-sapm-frontend.php:2583
+#: includes/class-sapm-frontend.php:2491
+#: includes/class-sapm-frontend.php:2654
 msgid "Invalid override target"
 msgstr "Neplatný cieľ prepísania"
 
-#: includes/class-sapm-frontend.php:2803
+#: includes/class-sapm-frontend.php:2874
 msgid "Unavailable"
 msgstr "Nedostupné"
 

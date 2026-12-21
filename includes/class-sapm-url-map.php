@@ -58,6 +58,22 @@ if (!class_exists('SAPM_URL_Map', false)) {
             'taxonomy', 'term', 'cpage', 'post_type', 'embed',
         ];
 
+        /** Query variables that select one post or page (with the query variables of post types). */
+        private const SINGULAR_VARS = ['p', 'page_id', 'pagename', 'name', 'attachment', 'attachment_id', 'subpost', 'subpost_id'];
+
+        /** Plugins that serve /en/<page>/ as the page itself, often under a translated slug only they know. */
+        private const VIRTUAL_TRANSLATION_PLUGINS = ['nagatapress', 'weglot', 'translatepress-multilingual'];
+
+        /** Plugins with language directories; their translated pages are pages of their own. */
+        private const LANGUAGE_PLUGINS = ['sitepress-multilingual-cms', 'polylang', 'polylang-pro', 'translatepress-multilingual'];
+
+        /** Shortcodes and blocks that make a page the cart, checkout or account. */
+        private const WC_PAGE_CONTENT = [
+            'cart' => '#\[woocommerce_cart[\s\]]|wp:woocommerce/cart\s|wp:woocommerce/classic-shortcode\s(?!\s*\{[^}]*"shortcode":"checkout")#',
+            'checkout' => '#\[woocommerce_checkout[\s\]]|wp:woocommerce/checkout\s|wp:woocommerce/classic-shortcode\s+\{[^}]*"shortcode":"checkout"#',
+            'myaccount' => '#\[woocommerce_my_account[\s\]]#',
+        ];
+
         /** Query variables of the WooCommerce endpoints (WC_Query::init_query_vars()). */
         public const WC_ENDPOINTS = [
             'order-pay', 'order-received', 'orders', 'view-order', 'downloads', 'edit-account', 'edit-address',
@@ -70,6 +86,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
             'permalink_structure', 'category_base', 'tag_base', 'show_on_front', 'page_on_front', 'page_for_posts',
             'rewrite_rules', 'woocommerce_permalinks', 'woocommerce_shop_page_id', 'woocommerce_cart_page_id',
             'woocommerce_checkout_page_id', 'woocommerce_myaccount_page_id', 'home',
+            'nagatapress_options', 'trp_settings',
         ];
 
         /** @var array|false|null Map of this request (false: none) */
@@ -99,6 +116,80 @@ if (!class_exists('SAPM_URL_Map', false)) {
             }
             $uri = (string) preg_replace('/[\x00-\x1f\x7f]/', '', $raw);
             return strlen($uri) > self::MAX_URI ? substr($uri, 0, self::MAX_URI) : $uri;
+        }
+
+        /**
+         * Can WordPress show another page than the one resolve() names for this URI? With ?p= or ?name= on the
+         * address of another page (or two of them, or an array) WP_Query decides between them, after index.php/
+         * the path comes from PATH_INFO, and a translated slug is known only to the language plugin. A URI
+         * resolve() does not see as it was sent (length, control characters, fragment, backslashes) counts as
+         * well. Page rules must not apply to such a request.
+         *
+         * @param string $uri Raw request URI.
+         */
+        public static function is_ambiguous(string $uri): bool {
+            if ($uri !== self::clean_uri($uri) || strpbrk($uri, '#\\') !== false) {
+                return true;
+            }
+            if (stripos(rawurldecode(explode('?', $uri, 2)[0]), 'index.php/') !== false
+                && strpos((string) get_option('permalink_structure', ''), 'index.php') === false) {
+                return true;
+            }
+            $map = self::map() ?? [];
+            if (empty($map['virtual']) && strpos($uri, '?') === false) {
+                return false;
+            }
+            [$path, $get] = self::split_uri($uri, (string) get_option('home', ''));
+            if (!empty($map['virtual']) && (string) $path !== '') {
+                $page = self::resolve($uri);
+                $unsure = $page === null || empty($map['languages']);
+                if (($unsure && self::without_language($path, $map) !== null) || (($page['object'] ?? null) === null && self::on_other_domain())) {
+                    return true;
+                }
+            }
+            $public = array_flip(self::public_vars($map));
+            $singular = array_flip(self::SINGULAR_VARS) + (array) ($map['pt'] ?? []);
+            $selected = $path === '' ? 0 : 1;
+            foreach (array_intersect_key($get, $public) as $var => $value) {
+                if (is_array($value)) {
+                    return true;
+                }
+                if ($value !== '' && isset($singular[$var])) {
+                    $selected++;
+                }
+            }
+            return $selected > 1;
+        }
+
+        /**
+         * The path behind its language prefix ("en/shop" gives "shop"), null without one. Without the list of
+         * languages any prefix that looks like one counts for the plugins that translate slugs.
+         */
+        private static function without_language(string $path, array $map): ?string {
+            [$prefix, $rest] = explode('/', $path, 2) + ['', ''];
+            $languages = (array) ($map['languages'] ?? []);
+            $found = $languages ? in_array(strtolower($prefix), $languages, true)
+                : !empty($map['virtual']) && preg_match('/^[a-z]{2}(?:[-_][a-z]{2,4})?$/i', $prefix);
+            return $found ? $rest : null;
+        }
+
+        /**
+         * Is this request for another domain than the one of the site (one domain per language)?
+         */
+        private static function on_other_domain(): bool {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- only compared with the domain of the site.
+            $host = isset($_SERVER['HTTP_HOST']) && is_string($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+            $bare = static function (string $host): string {
+                return (string) preg_replace('/^www\.|:\d+$/', '', strtolower($host));
+            };
+            return $host !== '' && $bare($host) !== $bare((string) wp_parse_url((string) get_option('home', ''), PHP_URL_HOST));
+        }
+
+        /**
+         * Public query variables: from the map (with post types and taxonomies), or the ones of class WP.
+         */
+        private static function public_vars(array $map): array {
+            return isset($map['vars']) && is_array($map['vars']) ? $map['vars'] : self::CORE_VARS;
         }
 
         /**
@@ -205,12 +296,28 @@ if (!class_exists('SAPM_URL_Map', false)) {
             if ($path === null) {
                 return null;
             }
+            $result = self::resolve_path($path, $get, $map, $rules, $structure);
+            if ($result === null || (!empty($map['virtual']) && $result['object'] === null)) {
+                $rest = self::without_language($path, $map);
+                if ($rest !== null) {
+                    return self::resolve_path($rest, $get, ['lang' => true] + $map, $rules, $structure);
+                }
+            }
+            return $result;
+        }
 
+        /**
+         * Page type of a path relative to home (see resolve_with()).
+         */
+        private static function resolve_path(string $path, array $get, array $map, array $rules, string $structure): ?array {
             $perma = [];
             $error = false;
             if ($structure !== '') {
                 if (strpos($structure, 'index.php') !== false || !$rules) {
                     return null; // PATH_INFO permalinks or rules not generated yet
+                }
+                if ($path === '0') {
+                    $path = ''; // WP::parse_request() tests empty( path )
                 }
                 $verbose = (bool) preg_match('/^[^%]*%(?:postname|category|tag|author)%/', $structure);
                 $error = true;
@@ -255,6 +362,9 @@ if (!class_exists('SAPM_URL_Map', false)) {
                 }
                 if ($path === '') {
                     $error = false;
+                }
+                if (!$error) {
+                    unset($get['error']); // as WP::parse_request() does once a rule matched or the path is empty
                 }
             } elseif ($path !== '') {
                 return null; // plain permalinks: only the front script is routed by WordPress
@@ -349,7 +459,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
          * does not know (registered after the map was built).
          */
         private static function query_vars(array $map, array $perma, array $get, bool $error): ?array {
-            $public = isset($map['vars']) && is_array($map['vars']) ? $map['vars'] : self::CORE_VARS;
+            $public = self::public_vars($map);
             $known = array_flip($public);
             foreach (array_keys($perma) as $var) {
                 if (!isset($known[$var])) {
@@ -400,10 +510,14 @@ if (!class_exists('SAPM_URL_Map', false)) {
                 'feed' => false, 'home' => false, '404' => false,
             ];
             $taxonomies = [];
+            $language = !empty($map['lang']) && isset($q['lang']); // selects the language, never the page type
+            if ($language) {
+                unset($q['lang']);
+            }
             $error = $s('error') === '404';
 
             $p = $s('p');
-            if ($p !== '' && (!is_numeric($p) || (int) $p < 0)) {
+            if ((int) $p < 0) {
                 $error = true;
                 $p = '';
             }
@@ -457,7 +571,8 @@ if (!class_exists('SAPM_URL_Map', false)) {
                         $taxonomies[(string) $taxonomy] = is_scalar($q[$var]) ? (string) $q[$var] : '';
                     }
                 }
-                if (preg_replace('|[^0-9,-]|', '', $s('cat')) !== '') {
+                // Only excluded categories (cat=-3) are no category archive.
+                if (max(array_map('intval', explode(',', (string) preg_replace('|[^0-9,-]|', '', $s('cat'))))) > 0) {
                     $taxonomies['category'] = $taxonomies['category'] ?? '';
                 }
                 if ($s('tag') !== '' || self::uint($s('tag_id'))) {
@@ -494,6 +609,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
             $posts_id = (int) ($front['posts'] ?? 0);
             $queried = 0;
             $missing = false;
+            $translated_front = false;
 
             if ($f['home'] && $show_page && $front_id > 0) {
                 $keys = $q;
@@ -505,6 +621,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
                     $f['page'] = true;
                     $f['home'] = false;
                     $page_id = $front_id;
+                    $translated_front = $language; // same page type, but a page with another ID
                 }
             }
             if ($pagename !== '') {
@@ -540,7 +657,7 @@ if (!class_exists('SAPM_URL_Map', false)) {
 
             $single_type = $f['single'] && !$f['attachment'] ? ($s('post_type') !== '' ? $s('post_type') : 'post') : '';
             $object = null;
-            if ($f['page'] && $queried > 0) {
+            if ($f['page'] && $queried > 0 && !$translated_front) {
                 $object = ['type' => 'post', 'id' => $queried];
             } elseif ($single_type !== '' && $name !== '') {
                 $id = $map['objects']['post'][$single_type][self::normalize_path($name)] ?? null;
@@ -558,6 +675,9 @@ if (!class_exists('SAPM_URL_Map', false)) {
             };
             $context = 'other';
             $wc = isset($map['wc']) && is_array($map['wc']) ? $map['wc'] : null;
+            $is_wc_page = static function (string $page) use ($is_page, $f, $queried, $wc): bool {
+                return $is_page((int) ($wc[$page] ?? 0)) || ($f['page'] && isset($wc['pages'][$page][$queried]));
+            };
             $endpoint = false;
             if ($wc) {
                 foreach ((array) ($wc['endpoints'] ?? []) as $var) {
@@ -569,15 +689,15 @@ if (!class_exists('SAPM_URL_Map', false)) {
             }
             $front_page = ($show_page && $front_id > 0 && $is_page($front_id)) || (!$show_page && $f['home']);
 
-            if ($wc && $is_page((int) ($wc['checkout'] ?? 0)) && !$endpoint) {
+            if ($wc && $is_wc_page('checkout') && !$endpoint) {
                 $context = 'wc_checkout';
-            } elseif ($wc && $is_page((int) ($wc['cart'] ?? 0))) {
+            } elseif ($wc && $is_wc_page('cart')) {
                 $context = 'wc_cart';
-            } elseif ($wc && $is_page((int) ($wc['myaccount'] ?? 0))) {
+            } elseif ($wc && $is_wc_page('myaccount')) {
                 $context = 'wc_account';
             } elseif ($wc && $single_type === 'product') {
                 $context = 'wc_product';
-            } elseif ($wc && (($f['pta'] && $s('post_type') === 'product') || $is_page((int) ($wc['shop'] ?? 0))
+            } elseif ($wc && (($f['pta'] && $s('post_type') === 'product') || $is_wc_page('shop')
                 || isset($taxonomies['product_cat']) || isset($taxonomies['product_tag']))) {
                 $context = 'wc_shop';
             } elseif ($wc && $endpoint) {
@@ -746,7 +866,8 @@ if (!class_exists('SAPM_URL_Map', false)) {
             }
             self::schedule();
             $map = self::map();
-            if (!self::usable() || ($map['auto'] ?? true) === false) { // missing, stale or built on demand
+            $incomplete = (!isset($map['virtual']) || !empty($map['partial'])) && !self::plugins_skipped_now(); // of 2.0.2, or see build()
+            if (!self::usable() || $incomplete || ($map['auto'] ?? true) === false) { // or missing, stale, built on demand
                 if (self::can_collect()) {
                     self::rebuild();
                 }
@@ -959,7 +1080,15 @@ if (!class_exists('SAPM_URL_Map', false)) {
             [$objects, $overrides] = self::collect_overrides($wpdb, $previous);
 
             $rules = get_option('rewrite_rules', []);
-            $wc = self::collect_wc();
+            $wc = self::collect_wc($wpdb, $previous);
+            $folders = array_map(static function ($plugin): string {
+                return explode('/', (string) $plugin, 2)[0];
+            }, self::active_plugins());
+            $lang = (bool) array_intersect(self::LANGUAGE_PLUGINS, $folders);
+            $languages = self::collect_languages($folders);
+            if (!$languages && self::plugins_skipped_now()) {
+                $languages = (array) ($previous['languages'] ?? []);
+            }
             return [
                 'v' => self::VERSION,
                 'sig' => self::signature($wc !== null),
@@ -982,7 +1111,11 @@ if (!class_exists('SAPM_URL_Map', false)) {
                 'fp' => $fp,
                 'objects' => $objects,
                 'overrides' => $overrides,
-                'lang' => defined('ICL_SITEPRESS_VERSION') || defined('POLYLANG_VERSION') || class_exists('TRP_Translate_Press', false),
+                'lang' => $lang || defined('ICL_SITEPRESS_VERSION') || defined('POLYLANG_VERSION') || class_exists('TRP_Translate_Press', false),
+                'virtual' => (bool) array_intersect(self::VIRTUAL_TRANSLATION_PLUGINS, $folders),
+                'languages' => $languages,
+                // Made from a map without languages while plugins (maybe the language plugin) are skipped.
+                'partial' => self::plugins_skipped_now() && (!isset($previous['virtual']) || !empty($previous['partial'])),
             ];
         }
 
@@ -1119,9 +1252,35 @@ if (!class_exists('SAPM_URL_Map', false)) {
         }
 
         /**
-         * WooCommerce pages and endpoint query variables, null when WooCommerce is not active.
+         * Languages as they stand in the addresses ("en", "pt-br", "english"). Polylang answers the WPML filter too.
+         *
+         * @param string[] $folders Folders of the active plugins.
+         * @return string[]
          */
-        private static function collect_wc(): ?array {
+        private static function collect_languages(array $folders): array {
+            try {
+                $languages = array_keys((array) apply_filters('wpml_active_languages', null, ['skip_missing' => 0])); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML API.
+                if (in_array('nagatapress', $folders, true)) {
+                    $languages = array_merge($languages, (array) (get_option('nagatapress_options', [])['site_config']['targetLanguages'] ?? []));
+                }
+                if (in_array('translatepress-multilingual', $folders, true)) {
+                    $languages = array_merge($languages, array_values((array) (get_option('trp_settings', [])['url-slugs'] ?? [])));
+                }
+                if (function_exists('weglot_get_service')) {
+                    $languages = array_merge($languages, (array) weglot_get_service('Language_Service_Weglot')->get_destination_languages_external(true));
+                }
+            } catch (\Throwable $e) { // settings or an API of another plugin in an unexpected shape
+                $languages = []; // any prefix that looks like a language counts then
+            }
+            return array_values(array_unique(array_filter(array_map(static function ($language): string {
+                return is_string($language) ? strtolower($language) : '';
+            }, $languages), 'strlen')));
+        }
+
+        /**
+         * Active plugins, with the ones ALTOS skipped in this request.
+         */
+        private static function active_plugins(): array {
             $active = [];
             if (class_exists('SAPM_Core', false) && method_exists('SAPM_Core', 'init')) {
                 $core = SAPM_Core::init();
@@ -1130,7 +1289,16 @@ if (!class_exists('SAPM_URL_Map', false)) {
                     $active = array_merge($active, array_keys((array) $core->get_sitewide_plugins_raw()));
                 }
             }
-            $wc_active = in_array('woocommerce/woocommerce.php', $active, true) || function_exists('WC');
+            return $active;
+        }
+
+        /**
+         * WooCommerce pages and endpoint query variables, null when WooCommerce is not active.
+         *
+         * @param object $wpdb
+         */
+        private static function collect_wc($wpdb, array $previous): ?array {
+            $wc_active = in_array('woocommerce/woocommerce.php', self::active_plugins(), true) || function_exists('WC');
             if (!$wc_active) {
                 return null;
             }
@@ -1142,7 +1310,72 @@ if (!class_exists('SAPM_URL_Map', false)) {
             foreach (['shop', 'cart', 'checkout', 'myaccount'] as $page) {
                 $wc[$page] = (int) get_option('woocommerce_' . $page . '_page_id', 0);
             }
+            $wc['pages'] = self::collect_wc_pages($wpdb, $wc, $previous);
             return $wc;
+        }
+
+        /**
+         * Every page that shows the shop, cart, checkout or account: WooCommerce stores one ID of each, so their
+         * translations and other pages with the same shortcode or block have to be looked up.
+         *
+         * @param object $wpdb
+         * @return array<string,array<int,string>> page => [ID => slug]
+         */
+        private static function collect_wc_pages($wpdb, array $wc, array $previous): array {
+            $pages = [];
+            foreach (['shop', 'cart', 'checkout', 'myaccount'] as $page) {
+                $pages[$page] = [];
+                foreach ($wc[$page] > 0 ? array_merge([$wc[$page]], self::translations($wc[$page])) : [] as $id) {
+                    $pages[$page][$id] = (string) get_post_field('post_name', $id);
+                }
+                if (self::plugins_skipped_now()) { // the language plugin may be one of them
+                    $pages[$page] += (array) ($previous['wc']['pages'][$page] ?? []);
+                }
+            }
+            if (!is_object($wpdb)) {
+                return $pages;
+            }
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT ID, post_name, post_content FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' AND (post_content LIKE %s OR post_content LIKE %s OR post_content LIKE %s) LIMIT %d",
+                'page',
+                '%[woocommerce_c%',
+                '%[woocommerce_my_account%',
+                '%wp:woocommerce/c%',
+                self::MAX_OBJECTS
+            ), ARRAY_A);
+            foreach ((array) $rows as $row) {
+                foreach (self::WC_PAGE_CONTENT as $page => $pattern) {
+                    if (preg_match($pattern, (string) ($row['post_content'] ?? ''))) {
+                        $pages[$page] += [(int) $row['ID'] => (string) $row['post_name']];
+                    }
+                }
+            }
+            return $pages;
+        }
+
+        /**
+         * IDs of the translations of a page (Polylang, WPML), the page itself included.
+         *
+         * @return int[]
+         */
+        private static function translations(int $id): array {
+            $ids = function_exists('pll_get_post_translations') ? array_values((array) pll_get_post_translations($id)) : [];
+            $trid = apply_filters('wpml_element_trid', null, $id, 'post_page'); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML API.
+            if ($trid) {
+                foreach ((array) apply_filters('wpml_get_element_translations', null, $trid, 'post_page') as $translation) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML API.
+                    $ids[] = $translation->element_id ?? 0;
+                }
+            }
+            return array_values(array_filter(array_map('intval', $ids)));
+        }
+
+        /**
+         * Pages that show the shop, cart, checkout or myaccount, as the map knows them.
+         *
+         * @return array<int,string> ID => slug
+         */
+        public static function wc_pages(string $page): array {
+            return (array) (self::map()['wc']['pages'][$page] ?? []);
         }
 
         /**

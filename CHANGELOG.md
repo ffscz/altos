@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [![License](https://img.shields.io/badge/License-GPLv2-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![Status](https://img.shields.io/badge/Status-Stable-brightgreen.svg)](https://wordpress.org/plugins/altos/)
 
+## [2.0.3] - 2026-12-21
+
+### Security
+- Page type of a frontend request: the early URL resolver now follows `WP::parse_request()` for query variables that WordPress drops or reads differently, and a request whose URI does not decide the page loads every plugin (`SAPM_URL_Map::is_ambiguous()`). REST requests are recognised by the same condition as `rest_api_loaded()`
+
+### Changed
+- Frontend requests other than GET and HEAD load every plugin: WordPress reads query variables from the POST body too, and WooCommerce handles checkout, login, registration and coupon forms on any address, so the rules of the page the form was sent to must not apply
+- Test a URL says when every plugin loads at an address
+- WooCommerce protection (on by default): cart, checkout, account and WooCommerce endpoint pages load every plugin (`SAPM_Frontend::WC_FULL_LOAD_CONTEXTS`), as the documentation says. Before, only WooCommerce and plugins recognised as its extensions were kept, so a Block or an allow list could hide a payment, shipping or other plugin the checkout needs. Shop and product pages keep WooCommerce and its extensions as before. Stored rules of these pages stay and apply when the protection is off
+
+### Fixed
+- WooCommerce pages in more languages: the URL map (rebuilt at the next admin or cron request) lists every page that shows the shop, cart, checkout or account, with the translations from Polylang and WPML and other pages with the same shortcode or block. The resolver skips a language prefix (`/en/`) that a language plugin removes later, `?lang=` and the language home pages of Polylang are the home page, not a taxonomy archive, and with NagataPress, Weglot or TranslatePress an address whose page only the language plugin knows loads every plugin (also with one domain per language, and while the languages of the site are not known). The map is used with Frontend fixes on; sites updated from 1.x have them off until they are turned on. Without a usable map the shop pages are recognised by `page_id` and `pagename` too. REST requests behind the language prefix of NagataPress are recognised
+- Plugin management loads every plugin: REST route `wp/v2/plugins` (routes are matched without case, also for media uploads), the plugin AJAX actions of core (`update-plugin`, `delete-plugin` and others), the plugin file editor, background updates (`wp_maybe_auto_update`) and the loopback that checks an updated plugin for a fatal error (recognised by its stored key). A plugin blocked for the request type looked inactive to WordPress, so it could be deleted while active and an update of it skipped the check with the rollback
+- Suggestions for admin screens: screens where Block, Defer or a blocked parent plugin keeps a plugin off, and screens not sampled since the plugin is active, no longer count as screens where the plugin is not needed. Every Block raised the confidence on the other screens before. The reason and the tips in Simple mode say what was measured
+- `ALTOS_UI_Store`: the value and the lock are read from the database after the lock is taken, not from the options cache of the request, and the lock is one `INSERT IGNORE`. Two saves of one option at the same moment could both pass the version check, and the later one overwrote the first without a message. The batch save of the frontend panel and the two Undo branches that write through `ALTOS_Change_Log::undo()` take the same lock
+
 ## [2.0.2] - 2026-12-03
 
 ### Fixed

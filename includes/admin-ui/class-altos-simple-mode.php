@@ -355,9 +355,9 @@ final class ALTOS_Simple_Mode {
                     'plugin' => $row['file'],
                     'text' => $ms > 0
                         /* translators: 1: plugin name, 2: time in seconds */
-                        ? sprintf(__('%1$s isn\'t used on this screen. Turning it off saves %2$s.', 'altos'), $row['name'], self::seconds($ms))
+                        ? sprintf(__('%1$s loads on few screens and may not be needed here. Turning it off saves %2$s.', 'altos'), $row['name'], self::seconds($ms))
                         /* translators: %s: plugin name */
-                        : sprintf(__('%s isn\'t used on this screen.', 'altos'), $row['name']),
+                        : sprintf(__('%s loads on few screens and may not be needed here.', 'altos'), $row['name']),
                 ];
                 break;
             }

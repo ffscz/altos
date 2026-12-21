@@ -123,7 +123,7 @@ $altos_wc_on = !empty($altos_g['on']);
 $altos_guard_row(
     __('WooCommerce storefront', 'altos'),
     $altos_wc_on
-        ? __('Shop, cart, checkout and My account are never filtered on the frontend.', 'altos')
+        ? __('Cart, checkout and account pages load every plugin. Shop and product pages always load WooCommerce and its extensions.', 'altos')
         : sprintf(
             /* translators: %s: link to the frontend rules */
             __('Turned off: WooCommerce pages are filtered like any other page. Switch it in the <a href="%s">frontend settings</a>.', 'altos'),

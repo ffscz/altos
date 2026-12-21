@@ -3,7 +3,7 @@
  * Plugin Name: ALTOS
  * Plugin URI: https://wordpress.org/plugins/altos/
  * Description: Per-screen control of which active plugins load in the WordPress admin (enable / disable / defer) to speed up admin pages.
- * Version: 2.0.2
+ * Version: 2.0.3
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: FFS.cz
@@ -23,7 +23,7 @@ define('SAPM_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SAPM_PLUGIN_URL', plugin_dir_url(__FILE__));
 
 if (!defined('SAPM_VERSION')) {
-    define('SAPM_VERSION', '2.0.2');
+    define('SAPM_VERSION', '2.0.3');
 }
 if (!defined('SAPM_OPTION_KEY')) {
     define('SAPM_OPTION_KEY', 'sapm_plugin_rules');

@@ -544,6 +544,12 @@ class ALTOS_Page_Change_Log extends ALTOS_UI_Page {
             return new WP_Error('forbidden', __('Only a network administrator can undo a change of the network rules.', 'altos'), ['status' => 403]);
         }
 
+        // ALTOS_Change_Log::undo() reads and writes the setting itself, so it needs the save lock.
+        $undo = static function () use ($option, $id, $network) {
+            return ALTOS_UI_Store::with_locks([$option], static function () use ($id) {
+                return ALTOS_Change_Log::undo($id);
+            }, $network);
+        };
         $newer = self::newest_after($option, $id);
         // A preview or apply of the AI abilities must go through ALTOS_UI_Store: the two branches below write
         // with ALTOS_Change_Log::undo() directly, so they are left to the Change log page.
@@ -554,7 +560,7 @@ class ALTOS_Page_Change_Log extends ALTOS_UI_Page {
             $already = (int) $newer['undo_of'] === $id && $newer['source'] === 'undo';
             // Changed again since: revert only the keys this entry changed (later changes of other keys stay).
             // A key it changed that changed again is a conflict: undo the newer change first.
-            $done = $already ? null : ALTOS_Change_Log::undo($id);
+            $done = $already ? null : $undo();
             if ($done === true) {
                 return ['id' => $id, 'option' => $option, 'changed' => true, 'message' => __('Change undone. Later changes of other rules were kept.', 'altos')];
             }
@@ -592,7 +598,7 @@ class ALTOS_Page_Change_Log extends ALTOS_UI_Page {
         $note = 'Undo of #' . $id;
         if (!$entry['old_exists']) {
             // The setting did not exist before: remove it again (ALTOS_Change_Log::undo() logs it as undo).
-            $done = ALTOS_Change_Log::undo($id);
+            $done = $undo();
             if (is_wp_error($done)) {
                 return $done;
             }

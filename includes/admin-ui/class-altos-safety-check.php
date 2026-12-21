@@ -16,6 +16,8 @@ final class ALTOS_Safety_Check {
 
     /** Frontend page types where WooCommerce protection keeps WooCommerce loaded (SAPM_Frontend::WC_CRITICAL_CONTEXTS). */
     public const WC_CRITICAL_CONTEXTS = ['wc_shop', 'wc_product', 'wc_cart', 'wc_checkout', 'wc_account', 'wc_endpoint'];
+    /** Page types that load every plugin while the protection is on (SAPM_Frontend::WC_FULL_LOAD_CONTEXTS). */
+    public const WC_FULL_LOAD_CONTEXTS = ['wc_cart', 'wc_checkout', 'wc_account', 'wc_endpoint'];
 
     public const REQUEST_TYPES = ['ajax', 'rest', 'cron', 'cli'];
 
@@ -451,7 +453,8 @@ final class ALTOS_Safety_Check {
             $own = $ctx === '_global' ? [] : $entry;
             $mode = $ctx === '_global' ? $global_mode : self::fe_mode((string) ($entry['_mode'] ?? $global_mode));
             $lists = self::fe_lists($global, $own, $in['context_wins']);
-            if ($mode === 'whitelist' && !array_filter($lists['enabled'], static function ($p) use ($is_installed) {
+            $full_load = $in['wc_protection'] && in_array($ctx, self::WC_FULL_LOAD_CONTEXTS, true);
+            if (!$full_load && $mode === 'whitelist' && !array_filter($lists['enabled'], static function ($p) use ($is_installed) {
                 return $p === '*' || $is_installed((string) $p);
             })) {
                 $issues[] = self::issue(
@@ -672,9 +675,10 @@ final class ALTOS_Safety_Check {
         return !in_array('*', (array) $lists['enabled'], true) && !in_array($plugin, (array) $lists['enabled'], true);
     }
 
-    /** WooCommerce kept on a shop page by the WooCommerce protection. */
+    /** Plugin kept on a shop page by the WooCommerce protection. */
     private static function fe_wc_guarded(string $plugin, string $ctx, array $in): bool {
-        return $in['wc_protection'] && in_array($ctx, self::WC_CRITICAL_CONTEXTS, true) && self::is_woocommerce_plugin($plugin);
+        return $in['wc_protection'] && (in_array($ctx, self::WC_FULL_LOAD_CONTEXTS, true)
+            || (in_array($ctx, self::WC_CRITICAL_CONTEXTS, true) && self::is_woocommerce_plugin($plugin)));
     }
 
     /**

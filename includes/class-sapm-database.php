@@ -1506,7 +1506,9 @@ class SAPM_Database {
                 plugin_file,
                 sample_count,
                 avg_ms,
-                avg_queries
+                avg_queries,
+                first_sample,
+                last_sample
              FROM `{$table_name}`
              WHERE request_type = 'admin'
              AND trigger_name LIKE %s
@@ -1535,6 +1537,7 @@ class SAPM_Database {
                     'plugins' => [],
                     'total_ms' => 0,
                     'samples' => 0,
+                    'last_sample' => '',
                 ];
             }
             
@@ -1545,14 +1548,29 @@ class SAPM_Database {
             ];
             $screens[$screen]['total_ms'] += $avg_ms;
             $screens[$screen]['samples'] = max($screens[$screen]['samples'], $samples);
+            $screens[$screen]['last_sample'] = max($screens[$screen]['last_sample'], (string) ($row['last_sample'] ?? ''));
             
             // Track global plugin usage
+            $first_sample = (string) ($row['first_sample'] ?? '');
             if (!isset($all_plugins[$plugin])) {
-                $all_plugins[$plugin] = ['screens' => [], 'total_ms' => 0, 'count' => 0];
+                $all_plugins[$plugin] = ['screens' => [], 'total_ms' => 0, 'count' => 0, 'first_sample' => $first_sample];
             }
+            $all_plugins[$plugin]['first_sample'] = min($all_plugins[$plugin]['first_sample'], $first_sample);
             $all_plugins[$plugin]['screens'][] = $screen;
             $all_plugins[$plugin]['total_ms'] += $avg_ms;
             $all_plugins[$plugin]['count']++;
+        }
+
+        // A screen where a rule hides the plugin, or that was not sampled since the plugin is active, says nothing
+        // about where the plugin is needed: every Block would raise the confidence on the other screens.
+        $unknown_screens = array_fill_keys(array_keys($all_plugins), 0);
+        foreach ($screens as $screen => $data) {
+            $hidden = self::plugins_hidden_by_rules((string) $screen, array_keys($all_plugins));
+            foreach (array_diff_key($all_plugins, $data['plugins']) as $plugin => $usage) {
+                if (isset($hidden[$plugin]) || $data['last_sample'] < $usage['first_sample']) {
+                    $unknown_screens[$plugin]++;
+                }
+            }
         }
 
         $total_screens = count($screens);
@@ -1586,7 +1604,8 @@ class SAPM_Database {
                 $screen_samples = (int) $data['samples'];
                 $risk = self::content_type_risk((string) $plugin, 'screen', (string) $screen);
                 $plugin_screen_count = count($all_plugins[$plugin]['screens'] ?? []);
-                $presence_ratio = $total_screens > 0 ? $plugin_screen_count / $total_screens : 1;
+                $known_screens = $total_screens - $unknown_screens[$plugin];
+                $presence_ratio = $known_screens > 0 ? $plugin_screen_count / $known_screens : 1;
                 
                 // Strategy 1: Heavy plugin not needed on this screen
                 // Plugin has high load time but appears on few screens = candidate for selective blocking
@@ -1599,8 +1618,8 @@ class SAPM_Database {
                         'plugin' => $plugin,
                         'confidence' => round($confidence, 2),
                         'reason' => sprintf(
-                            /* translators: 1: plugin load time in ms, 2: percentage of screens where plugin is used */
-                            __('Plugin has %1$.1fms load on this screen and is only needed on %2$d%% of screens', 'altos'),
+                            /* translators: 1: plugin load time in ms, 2: percentage of the sampled screens where the plugin loads */
+                            __('Plugin has %1$.1fms load on this screen and loads on only %2$d%% of the sampled screens where no rule hides it', 'altos'),
                             $avg_ms,
                             round($presence_ratio * 100)
                         ),
@@ -1656,6 +1675,33 @@ class SAPM_Database {
         });
         
         return $suggestions;
+    }
+
+    /**
+     * Plugins of the list that rules keep off an admin screen: Block, Defer (loads late, without a sample) or a
+     * blocked parent plugin.
+     *
+     * @return array<string,true>
+     */
+    private static function plugins_hidden_by_rules(string $screen, array $plugins): array {
+        $core = SAPM_Core::init();
+        $definition = $core->match_screen_definition($screen);
+        $hidden = [];
+        $blocked = [];
+        foreach ($plugins as $plugin) {
+            $state = $core->get_effective_rule((string) $plugin, $screen, $definition)['state'];
+            if ($state === 'disabled') {
+                $blocked[] = (string) $plugin;
+            }
+            if ($state === 'disabled' || $state === 'defer') {
+                $hidden[$plugin] = true;
+            }
+        }
+        // get_cascade_blocked() is empty while the cascade is off.
+        if ($blocked && class_exists('SAPM_Dependencies')) {
+            $hidden += array_fill_keys(SAPM_Dependencies::init()->get_cascade_blocked($blocked), true);
+        }
+        return $hidden;
     }
 
     /**

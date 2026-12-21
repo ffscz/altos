@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('SAPM_VERSION')) {
-    define('SAPM_VERSION', '2.0.2');
+    define('SAPM_VERSION', '2.0.3');
 }
 if (!defined('SAPM_OPTION_KEY')) {
     define('SAPM_OPTION_KEY', 'sapm_plugin_rules');
@@ -188,7 +188,13 @@ class SAPM_Core {
     private $multilingual_cache = null;
 
     /** Plugin folders whose language directories ("/en/wp-json/") may precede the REST prefix. */
-    const MULTILINGUAL_PLUGINS = ['sitepress-multilingual-cms', 'polylang', 'polylang-pro', 'translatepress-multilingual', 'weglot'];
+    const MULTILINGUAL_PLUGINS = ['sitepress-multilingual-cms', 'polylang', 'polylang-pro', 'translatepress-multilingual', 'weglot', 'nagatapress'];
+
+    /** Core AJAX actions that check whether a plugin is active (see is_load_all_endpoint()). */
+    private const PLUGIN_AJAX_ACTIONS = [
+        'install-plugin', 'activate-plugin', 'update-plugin', 'delete-plugin', 'search-plugins', 'search-install-plugins',
+        'edit-theme-plugin-file', 'check_plugin_dependencies',
+    ];
     /** @var array Unfiltered active_plugins per blog id, as first seen by the filter in this request. */
     private $seen_active_plugins = [];
     /** @var bool Sampled request: profiled (ALTOS_Profiler) and stored. */
@@ -2379,14 +2385,26 @@ class SAPM_Core {
     }
 
     /**
+     * rest_route of the query string or the POST body, null when the request has none. An empty value (also "0")
+     * replaces the route of a /wp-json/ path, and rest_api_loaded() then lets WordPress show an ordinary page.
+     */
+    private static function rest_route_param(): ?string {
+        // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Read-only routing detection.
+        $rest_route = $_GET['rest_route'] ?? $_POST['rest_route'] ?? null;
+        if ($rest_route === null) {
+            return null;
+        }
+        return is_string($rest_route) ? (string) wp_unslash($rest_route) : '';
+    }
+
+    /**
      * REST route of the current request: rest_route from GET or POST (plain permalinks),
      * otherwise the part of the normalized path after the REST prefix. Empty when none.
      */
     private function get_rest_route(): string {
-        // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Read-only routing detection.
-        $rest_route = $_GET['rest_route'] ?? $_POST['rest_route'] ?? '';
-        if (is_string($rest_route) && $rest_route !== '') {
-            return '/' . ltrim((string) wp_unslash($rest_route), '/');
+        $rest_route = self::rest_route_param();
+        if ($rest_route !== null) {
+            return empty($rest_route) ? '' : '/' . ltrim($rest_route, '/');
         }
 
         $request_uri = (string) wp_unslash($_SERVER['REQUEST_URI'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parsed to a path and compared only.
@@ -2789,9 +2807,25 @@ class SAPM_Core {
      * - wp-login.php, xmlrpc.php, wp-signup.php, wp-activate.php: login and account
      *   flows (2FA, captcha, SSO) must never lose their plugins;
      * - the Network Admin and the user dashboard of multisite: the rules belong to a site,
-     *   these screens do not.
+     *   these screens do not;
+     * - everything that asks WordPress whether a plugin is active before it changes the plugin: the plugins REST
+     *   route, the plugin AJAX actions, the plugin file editor and the background updates. A hidden plugin would
+     *   look inactive, so it could be deleted while active, or updated without the fatal error check (rollback);
+     * - the loopback of that check, which must run with the changed plugin loaded.
      */
     private function is_load_all_endpoint(): bool {
+        if (doing_action('wp_maybe_auto_update')) {
+            return true;
+        }
+        // The same key as in wp_start_scraping_edited_file_errors(): a made-up one must not get around the rules.
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the stored key is the check.
+        if (isset($_REQUEST['wp_scrape_key'], $_REQUEST['wp_scrape_nonce']) && is_string($_REQUEST['wp_scrape_key'])) {
+            $key = substr(sanitize_key(wp_unslash($_REQUEST['wp_scrape_key'])), 0, 32);
+            if ($key !== '' && get_transient('scrape_key_' . $key) === wp_unslash($_REQUEST['wp_scrape_nonce'])) {
+                return true;
+            }
+        }
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         if ($this->request_type === 'cli') {
             // "wp plugin ..." reads and writes active_plugins: a hidden plugin would look
             // inactive and could neither be deactivated nor updated correctly.
@@ -2801,12 +2835,16 @@ class SAPM_Core {
         if ($this->request_type === 'admin' && ((defined('WP_NETWORK_ADMIN') && WP_NETWORK_ADMIN) || (defined('WP_USER_ADMIN') && WP_USER_ADMIN))) {
             return true;
         }
-        if ($this->request_type === 'rest' && $this->is_rest_media_upload()) {
+        if ($this->request_type === 'rest' && ($this->is_rest_media_upload() || $this->is_rest_plugins_route())) {
+            return true;
+        }
+        if ($this->request_type === 'ajax' && in_array($this->get_ajax_action(), self::PLUGIN_AJAX_ACTIONS, true)) {
             return true;
         }
         return in_array($this->get_pagenow_early(), [
             'update.php',
             'update-core.php',
+            'plugin-editor.php',
             'admin-post.php',
             'async-upload.php',
             'wp-login.php',
@@ -2830,8 +2868,14 @@ class SAPM_Core {
         if (!in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
             return false;
         }
-        $parts = self::rest_route_parts($this->get_rest_route());
+        $parts = self::rest_route_parts(strtolower($this->get_rest_route())); // the REST server matches routes without case
         return $parts['namespace'] === 'wp/v2' && $parts['endpoint'] === 'media';
+    }
+
+    /** The core REST route that lists, activates, deactivates and deletes plugins. */
+    private function is_rest_plugins_route(): bool {
+        $parts = self::rest_route_parts(strtolower($this->get_rest_route())); // the REST server matches routes without case
+        return $parts['namespace'] === 'wp/v2' && $parts['endpoint'] === 'plugins';
     }
 
     /**
@@ -2889,10 +2933,9 @@ class SAPM_Core {
         // Plain permalinks: index.php?rest_route=/namespace/route (core also reads it from
         // POST). Otherwise only the path counts: "/wp-json/" in the query string must not
         // turn an ordinary page into a REST request with REST plugin rules.
-        // phpcs:ignore WordPress.Security.NonceVerification -- Read-only routing detection.
-        $rest_route = $_GET['rest_route'] ?? $_POST['rest_route'] ?? '';
-        if (is_string($rest_route) && $rest_route !== '') {
-            return true;
+        $rest_route = self::rest_route_param();
+        if ($rest_route !== null) {
+            return !empty($rest_route);
         }
 
         $request_uri = (string) wp_unslash($_SERVER['REQUEST_URI'] ?? ''); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parsed to a path and compared only.
@@ -2902,7 +2945,7 @@ class SAPM_Core {
     }
 
     /**
-     * Is a plugin with language directories (WPML, Polylang, TranslatePress, Weglot) active?
+     * Is a plugin with language directories (WPML, Polylang, TranslatePress, Weglot, NagataPress) active?
      * Read from the stored lists, so our own option filter is not triggered.
      */
     private function multilingual_active(): bool {

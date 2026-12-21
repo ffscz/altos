@@ -188,7 +188,7 @@ $altos_cell = static function (string $state, string $effect) use ($altos_state_
         <?php
         $altos_chips = [];
         if ($altos_wc_guard) {
-            $altos_wc_title = __('WooCommerce and its extensions always load here.', 'altos');
+            $altos_wc_title = __('Every plugin loads here.', 'altos');
             $altos_chips[] = [__('Cart', 'altos'), $altos_wc_title];
             $altos_chips[] = [__('Checkout', 'altos'), $altos_wc_title];
             $altos_chips[] = [__('My account', 'altos'), $altos_wc_title];
@@ -222,7 +222,7 @@ $altos_cell = static function (string $state, string $effect) use ($altos_state_
             ALTOS_UI_Components::switch_row([
                 'id' => 'altos-fe-wc-protection',
                 'title' => __('WooCommerce protection', 'altos'),
-                'description' => __('WooCommerce and its extensions always load on shop, product, cart, checkout and account pages.', 'altos'),
+                'description' => __('Cart, checkout and account pages load every plugin. Shop and product pages always load WooCommerce and its extensions.', 'altos'),
                 'checked' => !empty($altos_set['wc_protection']),
                 'data' => [
                     'altos-key' => 'fs_wc_protection',
@@ -306,7 +306,7 @@ if (!$altos_plugins) {
                         $altos_is_global = $altos_ctx === '_global';
                         $altos_has_entry = isset($altos_rules[$altos_ctx]) && is_array($altos_rules[$altos_ctx]);
                         $altos_mode_value = ($altos_is_global || $altos_has_entry) ? ALTOS_Page_Frontend::mode_of($altos_rules, $altos_ctx) : 'inherit';
-                        $altos_guarded = $altos_wc_guard && in_array($altos_ctx, ['wc_cart', 'wc_checkout', 'wc_account'], true);
+                        $altos_guarded = $altos_wc_guard && in_array($altos_ctx, $altos_wc_ctx, true);
                         $altos_tone = $altos_is_global ? 'default' : ($altos_guarded ? 'protected' : '');
                         $altos_late_ctx = in_array($altos_ctx, $altos_late, true);
                         $altos_col_title = $altos_is_global ? '' : $altos_def['label'] . ($altos_late_ctx ? ' – ' . __('Not applied yet with pretty permalinks', 'altos') : '');
@@ -365,7 +365,7 @@ if (!$altos_plugins) {
                         foreach ($altos_columns as $altos_ctx => $altos_def) :
                             $altos_ctx = (string) $altos_ctx;
                             $altos_is_global = $altos_ctx === '_global';
-                            $altos_tone = $altos_is_global ? 'default' : (($altos_wc_guard && in_array($altos_ctx, ['wc_cart', 'wc_checkout', 'wc_account'], true)) ? 'protected' : '');
+                            $altos_tone = $altos_is_global ? 'default' : (($altos_wc_guard && in_array($altos_ctx, $altos_wc_ctx, true)) ? 'protected' : '');
                             $altos_attrs = ' data-fe-ctx="' . esc_attr($altos_ctx) . '"' . $altos_group_attr($altos_ctx, $altos_def) . ($altos_tone !== '' ? ' data-fe-tone="' . esc_attr($altos_tone) . '"' : '');
                             if (in_array($altos_p['file'], $altos_protected[$altos_ctx] ?? [], true)) {
                                 echo '<div role="cell" class="altos-fe-cellbox"' . $altos_attrs . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above

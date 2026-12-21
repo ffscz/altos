@@ -218,8 +218,8 @@ final class ALTOS_Page_Frontend extends ALTOS_UI_Page {
 
     /**
      * Protected cells: context => [plugin, ...] where SAPM_Frontend::is_protected_plugin() keeps the plugin
-     * loaded (ALTOS itself, WooCommerce on its critical pages while wc_protection is on, the
-     * sapm_frontend_plugin_protected filter). '_global' covers the Default column.
+     * loaded (ALTOS itself, every plugin on cart, checkout and account pages and WooCommerce on shop pages while
+     * wc_protection is on, the sapm_frontend_plugin_protected filter). '_global' covers the Default column.
      */
     private function protected_cells(array $plugins, array $contexts): array {
         $fe = $this->frontend();
@@ -235,20 +235,6 @@ final class ALTOS_Page_Frontend extends ALTOS_UI_Page {
             }
         }
         return $out;
-    }
-
-    /**
-     * WooCommerce critical contexts (SAPM_Frontend::WC_CRITICAL_CONTEXTS).
-     *
-     * @return string[]
-     */
-    private static function wc_contexts(): array {
-        if (!class_exists('SAPM_Frontend')) {
-            return [];
-        }
-        $ref = new ReflectionClass('SAPM_Frontend');
-        $list = $ref->hasConstant('WC_CRITICAL_CONTEXTS') ? $ref->getConstant('WC_CRITICAL_CONTEXTS') : [];
-        return is_array($list) ? array_values(array_map('strval', $list)) : [];
     }
 
     /**
@@ -451,7 +437,7 @@ final class ALTOS_Page_Frontend extends ALTOS_UI_Page {
             'labels' => self::short_labels($contexts),
             'costs' => $this->plugin_costs(),
             'safeLink' => (string) get_option('sapm_frontend_safe_key', '') !== '',
-            'wcContexts' => self::wc_contexts(),
+            'wcContexts' => class_exists('SAPM_Frontend') ? SAPM_Frontend::WC_FULL_LOAD_CONTEXTS : [],
             'wcInstalled' => $wc_installed,
             'lateContexts' => $late,
             'conditions' => $conditions,
@@ -615,6 +601,12 @@ final class ALTOS_Page_Frontend extends ALTOS_UI_Page {
 
         $path = (string) wp_parse_url($uri, PHP_URL_PATH);
         $query = (string) wp_parse_url($uri, PHP_URL_QUERY);
+        parse_str($query, $get);
+        if (SAPM_URL_Map::is_ambiguous($uri) || SAPM_Frontend::is_wc_api_request($get, $uri)) {
+            $skipped = [];
+            $sampled = false;
+            $notes = [__('Every plugin loads at this address, whatever the rules say.', 'altos')];
+        }
         return [
             'uri' => $uri,
             'url' => self::page_url($path, $query),
